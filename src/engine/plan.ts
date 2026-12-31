@@ -8,6 +8,8 @@ import { compareRules } from './compare';
 import type { CompareEntry, CompareOptions } from './compare';
 import { planYears } from './components';
 import { DEFAULT_COLLAR, DEFAULT_GUARDRAILS, DEFAULT_SHOCK } from './defaults';
+import { MARKET_DEFAULTS } from './market';
+import type { MarketDefaults } from './market';
 import { replayStartYear, simulateFixed, simulateHistorical } from './simulate';
 import { highestSafeFloor, portfolioForFloor } from './solvers';
 import { thisYear } from './thisYear';
@@ -196,8 +198,13 @@ function defaultSocialSecurity(): SocialSecurityPlan {
   return { mode: 'none', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8 };
 }
 
-/** The plan's defaults. Replace capeUS/capeEx (and bondReturn if newer) from src/data/defaults.json. */
-export function defaultPlan(currentYear: number): Plan {
+/**
+ * The plan's defaults. CAPE US/ex-US and the bond real return come from the dated values in
+ * src/data/defaults.json (or the `market` passed in); last year's inflation is pre-filled when the
+ * file's figure is for currentYear - 1. Show their dates and sources from MARKET_DEFAULTS.
+ */
+export function defaultPlan(currentYear: number, market: MarketDefaults = MARKET_DEFAULTS): Plan {
+  const infl = market.lastYearInflation;
   return {
     version: PLAN_VERSION,
     currentYear,
@@ -206,10 +213,10 @@ export function defaultPlan(currentYear: number): Plan {
     person2: null,
     usShare: 0.6,
     stockShare: 1,
-    capeUS: 39.8,
-    capeEx: 21.5,
+    capeUS: market.capeUS.value,
+    capeEx: market.capeEx.value,
     returnOverride: null,
-    bondReturn: 0.02,
+    bondReturn: market.bondRealReturn.value,
     fee: 0.001,
     floorOn: true,
     floor: 30_000,
@@ -235,7 +242,7 @@ export function defaultPlan(currentYear: number): Plan {
     oneOffs: [],
     january: {
       lastYearBase: null,
-      lastYearInflation: null,
+      lastYearInflation: infl.year === currentYear - 1 ? infl.value : null,
       lastYearReturn: null,
       returnYearBefore: null,
       inflationYearBefore: null,
@@ -670,6 +677,7 @@ export function planToEngine(plan: Plan, opts: PlanInputsOptions = {}): PlanEngi
     ruleParams: {},
     portfolio: plan.portfolio,
     age: plan.person1.age,
+    youngerAge: Math.min(...planPeople(plan).map((x) => x.age)),
     horizon: planHorizon(plan),
     capeUS: plan.capeUS,
     capeEx: plan.capeEx,
@@ -717,7 +725,7 @@ export function planToEngine(plan: Plan, opts: PlanInputsOptions = {}): PlanEngi
       }
       inputs.retPrev2 = toBasis(j.returnYearBefore, infl2, plan.shock.basis);
     }
-    if (j.peakBalance !== null) inputs.peakBalance = j.peakBalance;
+    if (j.peakBalance !== null) inputs.peak = j.peakBalance;
   }
   return { inputs, streams: [...st.recurring, ...st.oneOffs], warnings };
 }

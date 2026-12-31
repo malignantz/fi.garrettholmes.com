@@ -17,7 +17,7 @@ export const DEFAULT_SHOCK: Readonly<ShockParams> = Object.freeze({
   recoveryShare: 0.5,
   basis: 'nominal',
   variant: 'cliff',
-  gradedFrom: 0.1,
+  gradStart: 0.1,
   halfShare: 0.5,
   drawdown: 0.2,
 });

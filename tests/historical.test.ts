@@ -21,7 +21,8 @@ import type { ReturnsData } from '../src/engine';
 const data: ReturnsData = JSON.parse(
   readFileSync(fileURLToPath(new URL('./fixtures/returns-synthetic.json', import.meta.url)), 'utf8'),
 );
-const plan = defaultPlan(2027);
+// Pinned market values: tests never depend on src/data/defaults.json's numbers.
+const plan = { ...defaultPlan(2027), capeUS: 39.8, capeEx: 21.5, bondReturn: 0.02 };
 
 describe('historical simulation on the synthetic fixture', () => {
   const sim = planSimulate(plan, data);

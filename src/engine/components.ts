@@ -219,7 +219,7 @@ export function shockStatus(a: ShockArgs): ShockOutcome {
         else if (a.retPrev <= -p.bunker) shockShare = p.halfShare ?? DEFAULT_SHOCK.halfShare!;
         break;
       case 'graduated': {
-        const from = p.gradedFrom ?? DEFAULT_SHOCK.gradedFrom!;
+        const from = p.gradStart ?? DEFAULT_SHOCK.gradStart!;
         if (fall > from) shockShare = clamp((p.deep - fall) / (p.deep - from), 0, 1);
         break;
       }
@@ -284,7 +284,7 @@ export interface WithdrawSettlement {
   withdrawal: number;
   /** Scheduled minus paid. */
   shortfall: number;
-  /** Scheduled + income. */
+  /** Spending as section 11 defines it: w + income, with w the amount actually paid. */
   spend: number;
   /** Paid + income. */
   spendActual: number;
@@ -303,7 +303,7 @@ export function settleWithdrawal(wScheduled: number, income: number, oneOff: num
   return {
     withdrawal,
     shortfall,
-    spend: wScheduled + income,
+    spend: withdrawal + income,
     spendActual: withdrawal + income,
     failed: withdrawal < wScheduled - CENT_TOLERANCE,
     afterWithdrawal: Math.max(left, 0),

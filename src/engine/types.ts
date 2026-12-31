@@ -38,7 +38,7 @@ export interface ShockParams {
   /** Variant; default 'cliff'. */
   variant: ShockVariant;
   /** 'graduated' only: fall (decimal) at which the bonus starts to shrink; default 0.10. */
-  gradedFrom?: number;
+  gradStart?: number;
   /** 'half' only: share of the bonus paid after a fall between bunker and deep; default 0.5. */
   halfShare?: number;
   /** 'cliff-drawdown' only: how far (decimal) below its earlier peak the balance must be; default 0.20. */
@@ -184,7 +184,7 @@ export interface EngineInputs {
   /** Last year's planned total spending, real $ (collar and guardrails only). */
   spendPrev?: number | null;
   /** Highest earlier start-of-year balance, real $ ('cliff-drawdown' only). */
-  peakBalance?: number | null;
+  peak?: number | null;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -331,12 +331,14 @@ export interface YearRow {
   base: number;
   /** Bonus, real $ (0 for comparison rules). */
   bonus: number;
-  /** Planned spending, real $. Comparison rules: scheduled withdrawal + income. */
+  /** Planned spending, real $. Comparison rules: w + income with w the amount paid (spec section 11). */
   spend: number;
   /** Spending actually paid, real $. */
   spendActual: number;
   /** Portfolio withdrawal, real $ (negative = deposit of surplus income). */
   withdrawal: number;
+  /** Comparison rules: the withdrawal the rule scheduled before the money-available limit, real $. Null for the combined rule. */
+  scheduled: number | null;
   /** Shortfall (planned minus paid), real $. */
   shortfall: number;
   /** Counted recurring outside income this year, real $. */

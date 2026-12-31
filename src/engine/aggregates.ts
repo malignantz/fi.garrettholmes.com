@@ -257,3 +257,63 @@ export function representativeBadYear(run: HistoricalRun | readonly PathResult[]
   }
   return { startYear: best.startYear, lifetimeAverage: best.value, p10 };
 }
+
+export interface StartYearStats {
+  /** Start year. */
+  startYear: number | null;
+  /** Lowest actual spending in the path, real $/year. */
+  minSpend: number;
+  /** Largest one-year fall in actual spending as a share of the prior year (0 if it never fell). */
+  maxCut: number;
+  /** Years that failed (floor not paid). */
+  failedYears: number;
+  /** Years at the floor (spendActual <= F + 0.005; 0 when F is 0). */
+  floorYears: number;
+  /** Shock and recovery years. */
+  shock: number;
+  recovery: number;
+  /** Balance at the end of the last year, real $. */
+  endBalance: number;
+  /** Annualised (geometric) real portfolio return over the path, after fee and haircut. */
+  lifetimeRealReturn: number;
+  /** Mean actual spending over the path, real $/year. */
+  lifetimeAverage: number;
+}
+
+/** One line per start year, for the risk table. */
+export function perStartYear(run: HistoricalRun | readonly PathResult[], floor: number): StartYearStats[] {
+  return fullPaths(run).map((p) => {
+    let minSpend = Infinity;
+    let maxCut = 0;
+    let failedYears = 0;
+    let floorYears = 0;
+    let shock = 0;
+    let recovery = 0;
+    let growth = 1;
+    for (let k = 0; k < p.rows.length; k++) {
+      const row = p.rows[k];
+      if (row.spendActual < minSpend) minSpend = row.spendActual;
+      if (k > 0) {
+        const from = p.rows[k - 1].spendActual;
+        if (from > 0 && row.spendActual < from) maxCut = Math.max(maxCut, (from - row.spendActual) / from);
+      }
+      if (row.failed) failedYears++;
+      if (floor > 0 && row.spendActual <= floor + CENT_TOLERANCE) floorYears++;
+      if (row.status === 'shock') shock++;
+      else if (row.status === 'recovery') recovery++;
+      growth *= 1 + row.realReturn;
+    }
+    return {
+      startYear: p.startYear,
+      minSpend,
+      maxCut,
+      failedYears,
+      floorYears,
+      shock,
+      recovery,
+      endBalance: p.rows[p.rows.length - 1].endBalance,
+      lifetimeRealReturn: growth ** (1 / p.rows.length) - 1,
+      lifetimeAverage: mean(p.rows.map((r) => r.spendActual)),
+    };
+  });
+}

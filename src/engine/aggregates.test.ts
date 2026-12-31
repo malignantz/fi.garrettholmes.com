@@ -44,7 +44,7 @@ describe('percentile (numpy default linear interpolation)', () => {
 function row(k: number, spendActual: number, extra: Partial<YearRow> = {}): YearRow {
   return {
     year: 2000 + k, k, age: 40 + k, balance: 1000 - k, r: 0.04, H: 10, pv: 0, target: spendActual, total: spendActual,
-    base: 0, bonus: 0, spend: spendActual, spendActual, withdrawal: spendActual, shortfall: 0, income: 0, oneOff: 0,
+    base: 0, bonus: 0, spend: spendActual, spendActual, withdrawal: spendActual, scheduled: null, shortfall: 0, income: 0, oneOff: 0,
     status: 'normal', bonusShare: 1, stockShare: 1, realReturn: 0, nominalReturn: 0, inflation: 0,
     endBalance: 1000 - k - 1, failed: false, ranOut: false, ...extra,
   };

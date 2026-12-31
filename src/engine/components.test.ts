@@ -284,7 +284,7 @@ describe('withdrawal, shortfall, failure (section 9)', () => {
     expect(s.withdrawal).toBe(3000);
     expect(s.failed).toBe(true);
     expect(s.spendActual).toBe(4000);
-    expect(s.spend).toBe(6000);
+    expect(s.spend).toBe(4000); // section 11: spend = w + income with w limited to the money available
     expect(s.afterWithdrawal).toBe(0);
     const ok = settleWithdrawal(400, 0, -100, 1000);
     expect(ok.withdrawal).toBe(400);

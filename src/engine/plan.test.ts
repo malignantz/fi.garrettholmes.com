@@ -13,13 +13,23 @@ import {
   validatePlan,
 } from './plan';
 import type { Plan } from './plan';
+import { MARKET_DEFAULTS, monthsSince, parseMarketDefaults, staleMarketValues } from './market';
 
 const cents = (x: number) => Math.round(x * 100) / 100;
-const plan = (over: Partial<Plan> = {}): Plan => ({ ...defaultPlan(2027), ...over });
+// Tests pin their own market values (the build plan's 39.8 / 21.5) and never read defaults.json's numbers.
+const dv = (value: number, asOf: string) => ({ value, asOf, source: 'test', url: '', note: null });
+const PINNED = parseMarketDefaults({
+  asOf: '2026-12-31',
+  capeUS: dv(39.8, '2026-02'),
+  capeEx: dv(21.5, '2026-08'),
+  bondRealReturn: dv(0.02, '2026-12'),
+  lastYearInflation: { ...dv(0.03, '2026-12'), year: 2026 },
+}).defaults;
+const plan = (over: Partial<Plan> = {}): Plan => ({ ...defaultPlan(2027, PINNED), ...over });
 
 describe('defaultPlan', () => {
   it('has the documented defaults', () => {
-    const p = defaultPlan(2027);
+    const p = defaultPlan(2027, PINNED);
     expect(p.version).toBe(PLAN_VERSION);
     expect(p.currentYear).toBe(2027);
     expect(p.portfolio).toBe(1_000_000);
@@ -30,10 +40,40 @@ describe('defaultPlan', () => {
     expect(p.socialSecurity.person1).toEqual({ mode: 'known', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8 });
     expect(effectiveFloor(p)).toBe(30000);
     expect(p.taxRate).toBe(0);
+    expect(p.bondReturn).toBe(0.02);
+    expect(p.january.lastYearInflation).toBe(0.03); // the file's figure is for 2026 = 2027 - 1
+    expect(defaultPlan(2028, PINNED).january.lastYearInflation).toBeNull();
+  });
+
+  it('takes its market values from src/data/defaults.json by default', () => {
+    const p = defaultPlan(2027);
+    expect(p.capeUS).toBe(MARKET_DEFAULTS.capeUS.value);
+    expect(p.capeEx).toBe(MARKET_DEFAULTS.capeEx.value);
+    expect(p.bondReturn).toBe(MARKET_DEFAULTS.bondRealReturn.value);
+    for (const k of ['capeUS', 'capeEx', 'bondRealReturn', 'lastYearInflation'] as const) {
+      expect(typeof MARKET_DEFAULTS[k].asOf).toBe('string');
+      expect(typeof MARKET_DEFAULTS[k].source).toBe('string');
+    }
+  });
+
+  it('flags dated values more than a year old', () => {
+    expect(monthsSince('2026-02', { year: 2027, month: 2 })).toBe(12);
+    expect(monthsSince('2026-12-29', { year: 2027, month: 1 })).toBe(1);
+    expect(monthsSince('nonsense', { year: 2027, month: 1 })).toBeNull();
+    expect(staleMarketValues({ year: 2027, month: 1 }, PINNED).map((x) => x.key)).toEqual([]);
+    expect(staleMarketValues({ year: 2027, month: 3 }, PINNED).map((x) => x.key)).toEqual(['capeUS']);
+    expect(staleMarketValues({ year: 2028, month: 1 }, PINNED).length).toBe(4);
+  });
+
+  it('reads a damaged defaults file without throwing', () => {
+    const r = parseMarketDefaults({ capeUS: { value: 'x' } });
+    expect(r.warnings.length).toBeGreaterThan(0);
+    expect(r.defaults.capeUS.value).toBe(39.8);
+    expect(parseMarketDefaults(null).defaults.capeEx.value).toBe(21.5);
   });
 
   it('survives JSON and sanitizePlan unchanged, with no warnings', () => {
-    const p = defaultPlan(2027);
+    const p = defaultPlan(2027, PINNED);
     const { plan: q, warnings } = sanitizePlan(JSON.parse(JSON.stringify(p)), 2027);
     expect(warnings).toEqual([]);
     expect(q).toEqual(p);
@@ -94,6 +134,7 @@ describe('plan -> engine conversion', () => {
     expect(inputs.horizon).toBe(45);
     expect(inputs.income.length).toBe(55);
     expect(inputs.age).toBe(60);
+    expect(inputs.youngerAge).toBe(55);
   });
 
   it('person 2 Social Security is dated by person 2 age', () => {
@@ -174,7 +215,7 @@ describe('plan -> engine conversion', () => {
     expect(n.spendPrev).toBe(45000 * 1.03);
     expect(n.retPrev).toBe(-0.1);
     expect(n.retPrev2).toBe(0.2);
-    expect(n.peakBalance).toBe(1_200_000);
+    expect(n.peak).toBe(1_200_000);
     p.shock = { ...p.shock, basis: 'real' };
     const r = planToEngine(p).inputs;
     expect(r.retPrev).toBe(0.9 / 1.03 - 1);
@@ -253,7 +294,7 @@ describe('sanitizePlan on bad data', () => {
     expect(p.portfolio).toBe(2_500_000);
     expect(p.person1).toEqual({ age: 41, planToAge: 41 });
     expect(p.capeUS).toBe(2);
-    expect(p.capeEx).toBe(21.5); // Infinity is not a finite number: reset to the default
+    expect(p.capeEx).toBe(MARKET_DEFAULTS.capeEx.value); // Infinity is not a finite number: reset to the default
     expect(p.returnOverride).toBe(0.06);
     expect(p.fee).toBe(0);
     expect(p.floorOn).toBe(true);
@@ -271,7 +312,7 @@ describe('sanitizePlan on bad data', () => {
   });
 
   it('reads plans from a JSON string, uses the saved year only when none is passed', () => {
-    const s = JSON.stringify({ ...defaultPlan(2026), portfolio: 1234 });
+    const s = JSON.stringify({ ...defaultPlan(2026, PINNED), portfolio: 1234 });
     expect(sanitizePlan(s).plan.currentYear).toBe(2026);
     expect(sanitizePlan(s, 2028).plan.currentYear).toBe(2028);
     expect(sanitizePlan(s).plan.portfolio).toBe(1234);

@@ -138,7 +138,7 @@ export function combinedInitialState(inputs: EngineInputs): CombinedState {
     spendPrev: num(inputs.spendPrev),
     ret1: num(inputs.retPrev),
     ret2: num(inputs.retPrev2),
-    peak: num(inputs.peakBalance),
+    peak: num(inputs.peak),
   };
 }
 

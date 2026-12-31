@@ -5,7 +5,7 @@ import type { EngineInputs, StreamInput, StreamPv, ThisYearResult } from './type
 
 /**
  * The combined rule's decision for year 0 using today's CAPE readings. January values
- * (basePrev, retPrev, retPrev2, spendPrev, peakBalance) are read from the inputs when present.
+ * (basePrev, retPrev, retPrev2, spendPrev, peak) are read from the inputs when present.
  * Pass `streams` to get the PV of each income stream as well.
  */
 export function thisYear(inputs: EngineInputs, streams?: readonly StreamInput[]): ThisYearResult {
