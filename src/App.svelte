@@ -1,89 +1,87 @@
-<script>
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from './assets/vite.svg'
-  import heroImg from './assets/hero.png'
-  import Counter from './lib/Counter.svelte'
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { app } from './lib/state/app.svelte';
+  import Header from './lib/header/Header.svelte';
+  import PlansMenu from './lib/header/PlansMenu.svelte';
+  import Footer from './lib/Footer.svelte';
+  import Hero from './lib/hero/Hero.svelte';
+  import JanuaryPanel from './lib/january/JanuaryPanel.svelte';
+  import Assumptions from './lib/assumptions/Assumptions.svelte';
+  import Notice from './lib/ui/Notice.svelte';
+  import Working from './lib/sections/Working.svelte';
+  import Projection from './lib/sections/Projection.svelte';
+  import Balance from './lib/sections/Balance.svelte';
+  import Risk from './lib/sections/Risk.svelte';
+  import Replay from './lib/sections/Replay.svelte';
+  import Compare from './lib/sections/Compare.svelte';
+  import FloorSolver from './lib/sections/FloorSolver.svelte';
+  import Sensitivity from './lib/sections/Sensitivity.svelte';
+  import TakeAway from './lib/sections/TakeAway.svelte';
+  import Limits from './lib/sections/Limits.svelte';
+  import PrintSummary from './lib/print/PrintSummary.svelte';
+
+  app.start();
+
+  let printing = $state(false);
+  onMount(() => {
+    const before = () => (printing = true);
+    const after = () => (printing = false);
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  });
 </script>
 
-<section id="center">
-  <div class="hero">
-    <img src={heroImg} class="base" width="170" height="179" alt="" />
-    <img src={svelteLogo} class="framework" alt="Svelte logo" />
-    <img src={viteLogo} class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/App.svelte</code> and save to test <code>HMR</code></p>
-  </div>
-  <Counter />
-</section>
+<a class="skip-link" href="#answer">Skip to the answer</a>
 
-<div class="ticks"></div>
+<Header mode={app.mode} onmode={(m) => app.setMode(m)}>
+  {#snippet plans()}<PlansMenu />{/snippet}
+</Header>
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#documentation-icon"></use>
-    </svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank" rel="noreferrer">
-          <img class="logo" src={viteLogo} alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://svelte.dev/" target="_blank" rel="noreferrer">
-          <img class="button-icon" src={svelteLogo} alt="" />
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#social-icon"></use>
-    </svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li>
-        <a href="https://github.com/vitejs/vite" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#github-icon"></use>
-          </svg>
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a href="https://chat.vite.dev/" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#discord-icon"></use>
-          </svg>
-          Discord
-        </a>
-      </li>
-      <li>
-        <a href="https://x.com/vite_js" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#x-icon"></use>
-          </svg>
-          X.com
-        </a>
-      </li>
-      <li>
-        <a href="https://bsky.app/profile/vite.dev" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#bluesky-icon"></use>
-          </svg>
-          Bluesky
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
+<main class="page" id="main">
+  {#if app.storageNote || app.notices.length > 0}
+    <div class="page-notices no-print">
+      {#if app.storageNote}<Notice level="caution">{app.storageNote}</Notice>{/if}
+      {#each app.notices as n, i (i)}
+        <Notice level={n.level} ondismiss={() => app.dismissNotice(i)}>{n.text}</Notice>
+      {/each}
+    </div>
+  {/if}
 
-<div class="ticks"></div>
-<section id="spacer"></section>
+  <Hero />
+
+  {#if app.mode === 'january'}
+    <JanuaryPanel />
+  {/if}
+
+  <div class="layout">
+    <Assumptions />
+    <div class="results">
+      <Working />
+      <Projection />
+      <Balance />
+      <Risk />
+      <Replay />
+      <Compare />
+      <FloorSolver />
+      <Sensitivity />
+      <TakeAway />
+      <Limits />
+    </div>
+  </div>
+</main>
+
+<Footer />
+
+{#if printing}
+  <div class="print-only"><PrintSummary /></div>
+{/if}
+
+<style>
+  .page-notices {
+    padding-top: 16px;
+  }
+</style>

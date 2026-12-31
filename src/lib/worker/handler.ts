@@ -1,0 +1,96 @@
+// The worker's request handler as a plain function, so tests (and the main-thread fallback) can
+// call it without a Worker.
+import { CENT_TOLERANCE } from '../../engine/defaults';
+import { planCompare, planPortfolioForFloor, planReplay, planSafeFloor, planSimulate, sanitizePlan } from '../../engine/plan';
+import type { Plan } from '../../engine/plan';
+import { firstUsableYear } from '../../engine/simulate';
+import type { PathResult, ReturnsData } from '../../engine/types';
+import type { CompareBundle, EngineKind, EngineRequests, EngineResponses, ReplayRange, SimBundle, StartYearSummary } from './protocol';
+
+const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+
+function startSummary(p: PathResult, floor: number): StartYearSummary {
+  const spend = p.rows.map((r) => r.spendActual);
+  let floorYears = 0;
+  let shockYears = 0;
+  let recoveryYears = 0;
+  for (const r of p.rows) {
+    if (floor > 0 && r.spendActual <= floor + CENT_TOLERANCE) floorYears++;
+    if (r.status === 'shock') shockYears++;
+    else if (r.status === 'recovery') recoveryYears++;
+  }
+  return {
+    startYear: p.startYear ?? 0,
+    lowestSpend: spend.length ? Math.min(...spend) : 0,
+    lifetimeAverage: mean(spend),
+    firstDecadeAverage: mean(spend.slice(0, 10)),
+    floorYears,
+    failedYears: p.failedYears,
+    shockYears,
+    recoveryYears,
+    endBalance: p.rows.length ? p.rows[p.rows.length - 1].endBalance : 0,
+  };
+}
+
+function replayRange(data: ReturnsData, lastFull: number | null): ReplayRange | null {
+  const first = firstUsableYear(data, 'us');
+  if (first === null) return null;
+  return { first, fullLast: lastFull, partialLast: data.lastYear, dataLastYear: data.lastYear };
+}
+
+/** Plans arrive over postMessage; sanitising again costs nothing and keeps the engine's inputs sound. */
+function clean(plan: Plan): Plan {
+  return sanitizePlan(plan, plan?.currentYear).plan;
+}
+
+export type Handler = <K extends EngineKind>(kind: K, args: EngineRequests[K]) => EngineResponses[K];
+
+/** A handler bound to one returns data set. */
+export function createHandler(data: ReturnsData): Handler {
+  const handlers: { [K in EngineKind]: (args: EngineRequests[K]) => EngineResponses[K] } = {
+    simulate({ plan, january }): SimBundle {
+      const sim = planSimulate(clean(plan), data, { january });
+      const h = sim.historical;
+      return {
+        horizon: h.horizon,
+        windows: h.windows,
+        firstStartYear: h.firstStartYear,
+        lastStartYear: h.lastStartYear,
+        fewWindows: h.fewWindows,
+        floor: sim.inputs.floor,
+        percentiles: sim.percentiles,
+        decades: sim.decades,
+        risk: sim.risk,
+        endBalances: sim.endBalances,
+        badYear: sim.badYear,
+        fixed: sim.fixed,
+        starts: h.paths.map((p) => startSummary(p, sim.inputs.floor)),
+        replayRange: replayRange(data, h.lastStartYear),
+      };
+    },
+    replay({ plan, january, startYear }) {
+      return planReplay(clean(plan), data, startYear, { january });
+    },
+    compare({ plan, january, options }): CompareBundle {
+      const rate = options?.rate ?? 0.04;
+      const entries = planCompare(clean(plan), data, { january, rate, rules: options?.rules });
+      const fixed = entries.find((e) => e.rule === 'fixed');
+      return {
+        rate,
+        entries: entries.map((e) => ({ rule: e.rule, summary: e.summary })),
+        fixedPercentiles: fixed ? fixed.percentiles : null,
+      };
+    },
+    safeFloor({ plan, january }) {
+      return planSafeFloor(clean(plan), data, { january });
+    },
+    portfolioForFloor({ plan, january, floor }) {
+      return { floor, result: planPortfolioForFloor(clean(plan), data, floor, { january }) };
+    },
+  };
+  return <K extends EngineKind>(kind: K, args: EngineRequests[K]): EngineResponses[K] => {
+    const fn = handlers[kind] as ((a: EngineRequests[K]) => EngineResponses[K]) | undefined;
+    if (!fn) throw new Error(`Unknown request: ${String(kind)}`);
+    return fn(args);
+  };
+}

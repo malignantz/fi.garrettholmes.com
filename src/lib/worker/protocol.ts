@@ -1,0 +1,128 @@
+// Typed messages between the page and the calculation worker. Everything here is plain JSON data.
+import type { Plan } from '../../engine/plan';
+import type {
+  AgePercentiles,
+  BadYearPick,
+  ComparisonSummary,
+  DecadeAverage,
+  EndBalances,
+  PathResult,
+  RiskSummary,
+  RuleName,
+  SolverResult,
+} from '../../engine/types';
+
+/** One line per historical start year, for a start-year strip chart. */
+export interface StartYearSummary {
+  startYear: number;
+  /** Lowest yearly spending actually paid, real $. */
+  lowestSpend: number;
+  /** Mean yearly spending over the whole plan, real $. */
+  lifetimeAverage: number;
+  /** Mean yearly spending over the first ten years, real $. */
+  firstDecadeAverage: number;
+  /** Years in which spending sat at the floor (0 when there is no floor). */
+  floorYears: number;
+  /** Years in which the floor could not be paid. */
+  failedYears: number;
+  /** Shock years (base only) and recovery years (part of the bonus). */
+  shockYears: number;
+  recoveryYears: number;
+  /** Balance left at the plan-to age, real $. */
+  endBalance: number;
+}
+
+/** Start years a replay can use. */
+export interface ReplayRange {
+  /** First start year with data. */
+  first: number;
+  /** Last start year with a full window; null when no full window fits. */
+  fullLast: number | null;
+  /** Last start year at all (later full windows run out of data: the replay is partial). */
+  partialLast: number;
+  /** Last calendar year of the data. */
+  dataLastYear: number;
+}
+
+/** What `simulate` returns: planSimulate minus the per-path rows, plus per-start-year lines. */
+export interface SimBundle {
+  /** Plan horizon H0 in years. */
+  horizon: number;
+  /** Full start-year windows used. */
+  windows: number;
+  firstStartYear: number | null;
+  lastStartYear: number | null;
+  /** Fewer than 20 full windows: say so. */
+  fewWindows: boolean;
+  /** Floor in effect, real $. */
+  floor: number;
+  percentiles: AgePercentiles;
+  decades: DecadeAverage[];
+  risk: RiskSummary;
+  endBalances: EndBalances;
+  badYear: BadYearPick | null;
+  /** The "returns equal the assumed rate" path, with its rows. */
+  fixed: PathResult;
+  /** One line per full start year, in start-year order. */
+  starts: StartYearSummary[];
+  replayRange: ReplayRange | null;
+}
+
+export interface CompareBundleEntry {
+  rule: RuleName;
+  summary: ComparisonSummary;
+}
+
+export interface CompareBundle {
+  /** Shared starting rate used for fixed, Vanguard and Guyton-Klinger. */
+  rate: number;
+  /** Combined rule first, then the comparison rules. */
+  entries: CompareBundleEntry[];
+  /** Spending (and balance) percentiles by age for the fixed-rate ("4% rule") comparison. */
+  fixedPercentiles: AgePercentiles | null;
+}
+
+export interface CompareRequestOptions {
+  /** Shared starting rate (default 0.04). */
+  rate?: number;
+  /** Rules to run (default all five). */
+  rules?: RuleName[];
+}
+
+export interface PortfolioForFloorBundle {
+  floor: number;
+  result: SolverResult;
+}
+
+/** Arguments of each request kind. `january` uses the plan's January fields for year 0. */
+export interface EngineRequests {
+  simulate: { plan: Plan; january: boolean };
+  replay: { plan: Plan; january: boolean; startYear: number };
+  compare: { plan: Plan; january: boolean; options?: CompareRequestOptions };
+  safeFloor: { plan: Plan; january: boolean };
+  portfolioForFloor: { plan: Plan; january: boolean; floor: number };
+}
+
+/** Answer of each request kind. */
+export interface EngineResponses {
+  simulate: SimBundle;
+  /** null when the start year is outside the data. */
+  replay: PathResult | null;
+  compare: CompareBundle;
+  safeFloor: SolverResult;
+  portfolioForFloor: PortfolioForFloorBundle;
+}
+
+export type EngineKind = keyof EngineRequests;
+
+/** Page to worker. */
+export interface WorkerRequest<K extends EngineKind = EngineKind> {
+  id: number;
+  kind: K;
+  args: EngineRequests[K];
+}
+
+/** Worker to page. */
+export type WorkerResponse<K extends EngineKind = EngineKind> =
+  | { id: number; ok: true; kind: K; data: EngineResponses[K] }
+  | { id: number; ok: false; kind: K; error: string };

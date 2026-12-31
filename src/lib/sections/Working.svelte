@@ -1,0 +1,255 @@
+<!--
+  "How was this worked out?": every step from the CAPE readings to this year's withdrawal, in exact
+  dollars, so a reader can follow it with a calculator.
+-->
+<script lang="ts">
+  import { app } from '../state/app.svelte';
+  import Section from '../ui/Section.svelte';
+  import { planToEngine } from '../../engine/plan';
+  import { RETURN_CONSTANTS } from '../../engine/defaults';
+  import { decimal, money, percent, percentShort, years } from '../format';
+
+  const p = $derived(app.plan);
+  const t = $derived(app.thisYear);
+  const r = $derived(t.result);
+  const ret = $derived(r.ret);
+  const january = $derived(app.mode === 'january');
+  const inputs = $derived(planToEngine(p, { january }).inputs);
+  const basePrev = $derived(typeof inputs.basePrev === 'number' ? inputs.basePrev : null);
+  const pct = (x: number) => percent(x, 2);
+
+  const streams = $derived(
+    (r.pvByStream ?? [])
+      .filter((s) => Math.abs(s.pv) >= 0.5)
+      .map((s) => ({ ...s, label: friendly(s.label) })),
+  );
+  function friendly(label: string): string {
+    if (label === 'Social Security (person 1)') return p.person2 ? 'Social Security (you)' : 'Social Security';
+    if (label === 'Social Security (person 2)') return 'Social Security (partner)';
+    return label || 'Unnamed row';
+  }
+
+  const valClamped = $derived.by(() => {
+    const raw = RETURN_CONSTANTS.valIntercept + RETURN_CONSTANTS.valSlope * ret.ey;
+    if (raw < RETURN_CONSTANTS.valMin - 1e-12) return 'raised to the 3% lower limit';
+    if (raw > RETURN_CONSTANTS.valMax + 1e-12) return 'lowered to the 7% upper limit';
+    return null;
+  });
+
+  const peopleSpan = $derived.by(() => {
+    const a = `plan to ${p.person1.planToAge} − age ${p.person1.age}`;
+    if (!p.person2) return a;
+    return `the longer of (${a}) and (plan to ${p.person2.planToAge} − age ${p.person2.age})`;
+  });
+
+  const baseWhy = $derived.by(() => {
+    const F = t.floor;
+    if (F <= 0 && basePrev === null) return 'There is no floor, so the base is zero and all of the total is bonus.';
+    if (basePrev === null) return `First year of the plan: the base starts at the floor, ${money(F)}.`;
+    const grown = basePrev * (1 + p.baseGrowth);
+    const cap = (2 / 3) * r.total;
+    if (r.total < basePrev) {
+      return `The total, ${money(r.total)}, is below last year’s base of ${money(basePrev)} (in today’s dollars), so the base becomes the larger of the total and the floor.`;
+    }
+    if (grown <= cap) return `Last year’s base of ${money(basePrev)} in today’s dollars, grown by ${percentShort(p.baseGrowth, 1)}.`;
+    if (basePrev >= cap) return `Last year’s base of ${money(basePrev)} in today’s dollars is kept: it is already at or above two-thirds of the total, ${money(cap)}, so it does not grow.`;
+    return `Last year’s base of ${money(basePrev)} in today’s dollars would grow to ${money(grown)}, but is held at two-thirds of the total, ${money(cap)}.`;
+  });
+
+  const shareWhy = $derived.by(() => {
+    if (r.status === 'shock') return `A shock year: last year’s return was a fall of ${percentShort(p.shock.bunker, 0)} or more, so none of the bonus is paid.`;
+    if (r.status === 'recovery') return `A recovery year after a fall of ${percentShort(p.shock.deep, 0)} or more, so ${percentShort(r.bonusShare, 0)} of the bonus is paid.`;
+    return 'A normal year, so all of the bonus is paid.';
+  });
+</script>
+
+<Section
+  id="working"
+  title="How was this worked out?"
+  lead="Each step, from the market readings to this year’s withdrawal, in exact dollars. Rates are after inflation."
+>
+  <ol class="working">
+    <li>
+      <span class="w-what">Earnings yield</span>
+      <span class="w-how">
+        1 ÷ US CAPE {decimal(p.capeUS, 2)} = {pct(1 / p.capeUS)}; 1 ÷ ex-US CAPE {decimal(p.capeEx, 2)} = {pct(1 / p.capeEx)}; weighted
+        {percentShort(p.usShare, 0)} US and {percentShort(1 - p.usShare, 0)} ex-US
+      </span>
+      <span class="w-val">{pct(ret.ey)}</span>
+    </li>
+    <li>
+      <span class="w-what">Valuation term</span>
+      <span class="w-how">1.75% + half the earnings yield, held between 3% and 7%{valClamped ? `; ${valClamped}` : ''}</span>
+      <span class="w-val">{pct(ret.rVal)}</span>
+    </li>
+    <li>
+      <span class="w-what">Stock return</span>
+      <span class="w-how">the average of 4.5% and the valuation term</span>
+      <span class="w-val">{pct(ret.rStock)}</span>
+    </li>
+    <li>
+      <span class="w-what">Portfolio return before fees</span>
+      <span class="w-how">
+        {#if ret.overridden}
+          your own figure, which replaces the calculated {percent(app.calculatedReturn, 2)}
+        {:else}
+          {percentShort(p.stockShare, 0)} stocks at {pct(ret.rStock)} and {percentShort(1 - p.stockShare, 0)} bonds at {pct(p.bondReturn)}
+        {/if}
+      </span>
+      <span class="w-val">{pct(ret.rGross)}</span>
+    </li>
+    <li class="w-key">
+      <span class="w-what">Assumed return, r</span>
+      <span class="w-how">minus fees of {pct(ret.fee)}</span>
+      <span class="w-val">{pct(r.r)}</span>
+    </li>
+    <li>
+      <span class="w-what">Years left</span>
+      <span class="w-how">{peopleSpan}, at least 10</span>
+      <span class="w-val">{years(r.H)}</span>
+    </li>
+    {#each streams as s, i (i)}
+      <li>
+        <span class="w-what">Present value: {s.label}</span>
+        <span class="w-how">its counted payments over the years left, discounted at r</span>
+        <span class="w-val">{money(s.pv)}</span>
+      </li>
+    {/each}
+    {#if streams.length === 0}
+      <li>
+        <span class="w-what">Outside income</span>
+        <span class="w-how">none in the plan</span>
+        <span class="w-val">{money(0)}</span>
+      </li>
+    {/if}
+    <li class="w-key">
+      <span class="w-what">Total wealth</span>
+      <span class="w-how">portfolio {money(p.portfolio)} + present value of outside money {money(r.pv)}</span>
+      <span class="w-val">{money(r.wealth)}</span>
+    </li>
+    <li>
+      <span class="w-what">Payment factor</span>
+      <span class="w-how">r ÷ ((1 − (1 + r)<sup>−{r.H}</sup>) × (1 + r)): the share of wealth that, taken at the start of each year, lasts {years(r.H)}</span>
+      <span class="w-val">{percent(r.factor, 3)}</span>
+    </li>
+    <li>
+      <span class="w-what">Target</span>
+      <span class="w-how">total wealth × payment factor × tilt {percentShort(p.tilt, 0)}</span>
+      <span class="w-val">{money(r.target)}</span>
+    </li>
+    {#if Math.abs(r.total - r.target) > 0.5}
+      <li>
+        <span class="w-what">Total after limits</span>
+        <span class="w-how">after the collar and guardrails</span>
+        <span class="w-val">{money(r.total)}</span>
+      </li>
+    {/if}
+    <li>
+      <span class="w-what"><span class="swatch swatch-base" aria-hidden="true"></span> Base</span>
+      <span class="w-how">{baseWhy}</span>
+      <span class="w-val">{money(r.base)}</span>
+    </li>
+    <li>
+      <span class="w-what"><span class="swatch swatch-bonus" aria-hidden="true"></span> Bonus</span>
+      <span class="w-how">total {money(r.total)} − base {money(r.base)}</span>
+      <span class="w-val">{money(r.bonus)}</span>
+    </li>
+    <li>
+      <span class="w-what">Share of the bonus paid</span>
+      <span class="w-how">{shareWhy}</span>
+      <span class="w-val">{percentShort(r.bonusShare, 0)}</span>
+    </li>
+    <li class="w-key">
+      <span class="w-what">Planned spending</span>
+      <span class="w-how">base + {percentShort(r.bonusShare, 0)} of the bonus</span>
+      <span class="w-val">{money(r.spend)}</span>
+    </li>
+    <li>
+      <span class="w-what">Income this year</span>
+      <span class="w-how">counted outside income arriving this year{r.oneOff !== 0 ? `, and a one-off amount of ${money(r.oneOff)}` : ''}</span>
+      <span class="w-val">{money(r.income + r.oneOff)}</span>
+    </li>
+    <li class="w-key">
+      <span class="w-what">Withdrawal</span>
+      <span class="w-how">
+        planned spending − income{r.withdrawal < 0 ? '; negative means the surplus goes into the portfolio' : ''}{r.shortfall > 0.5
+          ? `; the portfolio can pay only this much, ${money(r.shortfall)} short`
+          : ''}
+      </span>
+      <span class="w-val">{money(r.withdrawal)}</span>
+    </li>
+    <li>
+      <span class="w-what">Share of the portfolio</span>
+      <span class="w-how">withdrawal ÷ portfolio {money(p.portfolio)}</span>
+      <span class="w-val">{r.withdrawalShare === null ? '—' : percent(r.withdrawalShare, 2)}</span>
+    </li>
+  </ol>
+  <p class="small muted">
+    The figure at the top is the planned spending rounded to the nearest $100. Monthly amounts are the yearly ones divided by 12.
+  </p>
+</Section>
+
+<style>
+  .working {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+    counter-reset: step;
+  }
+  .working li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'what val'
+      'how how';
+    column-gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+    counter-increment: step;
+  }
+  .w-what {
+    grid-area: what;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .w-what::before {
+    content: counter(step);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted);
+    min-width: 1.6em;
+    font-variant-numeric: tabular-nums;
+  }
+  .w-how {
+    grid-area: how;
+    font-size: 0.875rem;
+    color: var(--muted);
+    padding-left: calc(1.6em * 0.75 / 0.875 + 6px);
+    max-width: 62ch;
+  }
+  .w-val {
+    grid-area: val;
+    text-align: right;
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+  .w-key .w-val {
+    font-weight: 700;
+  }
+  .w-key {
+    background: linear-gradient(var(--wash), var(--wash));
+  }
+  @media (min-width: 720px) {
+    .working li {
+      grid-template-columns: 13rem minmax(0, 1fr) auto;
+      grid-template-areas: 'what how val';
+      align-items: baseline;
+    }
+    .w-how {
+      padding-left: 0;
+    }
+  }
+</style>
