@@ -1,0 +1,98 @@
+<script lang="ts">
+  import { money } from '../../lib/format';
+  import { benefitAtClaimAge, quickEstimate } from '../../engine/ss';
+  import { ssTables } from '../numbers';
+  import type { WorkedExample } from '../numbers';
+  import { trusteesWords } from '../../lib/ss/logic';
+
+  interface Props {
+    ex: WorkedExample;
+  }
+  let { ex }: Props = $props();
+  const T = ssTables;
+  const bp = T.bendPoints[String(T.latestEligibilityYear)] ?? [];
+  const tw = trusteesWords(T);
+  const ss = $derived(ex.plan.socialSecurity.person1);
+  const by = $derived(ex.year - ex.plan.person1.age);
+  const q = $derived.by(() => {
+    try {
+      return quickEstimate({ yearsWorked: 18, salary: 80000, birthYear: by, currentYear: ex.year });
+    } catch {
+      return null;
+    }
+  });
+</script>
+
+<section class="m-section" id="social-security" aria-labelledby="ss-h">
+  <h2 id="ss-h">Social Security</h2>
+  <p>
+    The calculator can work out a US Social Security retirement benefit three ways: from a figure on your SSA
+    statement, from your earnings record pasted from my Social Security, or from a quick estimate of years
+    worked and typical pay. Only the resulting monthly amount and claiming age go into the plan.
+  </p>
+
+  <h3 id="ss-how">How the benefit is computed</h3>
+  <ol>
+    <li>Each year’s earnings are capped at that year’s taxable maximum.</li>
+    <li>
+      Earnings before the year you turn 60 are indexed to wage growth: multiplied by the national average wage
+      index of that year over the index of the year you earned them. Later years count at face value.
+    </li>
+    <li>
+      The highest 35 indexed years are added up, with missing years as zero, and divided by 420 months: the
+      average indexed monthly earnings. <strong>This is why stopping work early lowers the benefit</strong>:
+      every year short of 35 is a zero in that average. The SSA statement’s own projection assumes you keep
+      earning until you claim, so for an early retiree it is too high.
+    </li>
+    <li>
+      The benefit at full retirement age is 90% of that average up to the first bend point, 32% up to the
+      second and 15% above it, rounded down to the dime. For {T.latestEligibilityYear} the bend points are
+      {money(bp[0])} and {money(bp[1])}.
+    </li>
+    <li>
+      For people already 62 or older, the cost-of-living increases since 62 are applied one at a time. For
+      younger people the standard shortcut is used: treated as turning 62 in {T.latestEligibilityYear}, the
+      latest year with published bend points, so the answer is in today’s wage-adjusted dollars.
+    </li>
+    <li>
+      Claiming before full retirement age (67 for anyone born in 1960 or later) cuts the benefit by 5/9 of 1% a
+      month for the first 36 months and 5/12 of 1% beyond; waiting past it adds 2/3 of 1% a month up to 70. So
+      a full-retirement-age benefit of $1,000 is $700 at 62 and $1,240 at 70. The monthly amount is rounded down
+      to the dollar.
+    </li>
+    <li>Forty credits (about ten years of work) are needed for any retirement benefit.</li>
+  </ol>
+  <p>
+    The plan then counts {Math.round(ss.countedShare * 100)}% of the benefit by default: the
+    {tw.report} Trustees report projects that {tw.combined}; {tw.retirement}. The share is yours to change.
+  </p>
+  {#if q}
+    <p>
+      The default of {money(ss.monthlyBenefitAtClaim)} a month at {ss.claimAge} is a round figure. For scale, the
+      quick estimate for 18 years at $80,000 in today’s dollars gives {money(q.benefitAtFra)} a month at full
+      retirement age and {money(benefitAtClaimAge(q.pia, by, 62))} at 62, worked out by the same engine with
+      the current tables.
+    </p>
+  {/if}
+
+  <h3 id="ss-sources">Sources and checks</h3>
+  <p>
+    The tables (wage index, taxable maximum, bend points, cost-of-living increases, credits, retirement ages)
+    were read from ssa.gov on {T.asOf} and are refreshed each autumn when SSA announces the new year’s figures.
+    The engine reproduces, to the cent or dollar, SSA’s two worked examples for workers retiring in 2027, all
+    160 published cells of SSA’s maximum-earner table for birth years from 1930, and SSA’s Online Calculator on
+    48 generated records. The paste formats accepted were informed by the public test cases of
+    <a href="https://ssa.tools/" rel="noopener">ssa.tools</a> (MIT licence), which is also a good tool for
+    claiming-age and spousal questions; no code was copied from it.
+  </p>
+
+  <h3 id="ss-not">What is not modelled</h3>
+  <ul>
+    <li>Spousal, survivor, disability and family benefits: each person’s own retirement benefit only.</li>
+    <li>The earnings test, which holds back payments for people who claim early and keep working.</li>
+    <li>Pensions from work that did not pay Social Security tax. The old reductions for these (WEP and GPO) were repealed in 2025, so none is applied.</li>
+    <li>Income tax on benefits, beyond the single tax-rate field.</li>
+    <li>Military wage credits, the special minimum benefit, and earnings before 1951.</li>
+    <li>Pensions from other countries: add them as an income row.</li>
+  </ul>
+</section>

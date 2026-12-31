@@ -70,7 +70,7 @@ function normalize(text: string): string {
   t = t.replace(/not\s+yet\s+recorded/gi, ' NYR ');
   // "Earnings2018" (Firefox run-on copy) and "$100,000garbage".
   // A single letter between digits ("5,O00") is a typo, not a boundary.
-  t = t.replace(/([A-Za-z]{2,}|\))(\d)/g, '$1 $2');
+  t = t.replace(/(?<=[A-Za-z]{2}|\))(?=\d)/g, ' ');
   t = t.replace(/(\d)([A-Za-z]{2,}|\()/g, '$1 $2');
   // "$ 2,142" (PDF statement) -> "$2,142"; "- $500" -> "-$500".
   t = t.replace(/\$\s+(?=[\d(])/g, '$');

@@ -1,0 +1,72 @@
+<script lang="ts">
+  import { REPO_URL, SITE_NAME } from '../../lib/site';
+</script>
+
+<section class="m-section" id="about" aria-labelledby="about-h">
+  <h2 id="about-h">What this is, and what it is not</h2>
+  <p>
+    {SITE_NAME} is a calculator for one question: if you live off a portfolio, how much could you spend
+    this year? It applies one written-down rule to the numbers you enter, shows the answer in today’s
+    dollars, and shows what the same rule would have done in every past start year the data allows. A
+    <em>start year</em> is one past year in which a plan like yours could have begun.
+  </p>
+  <p>
+    The rule splits the year’s spending into a <strong>base</strong>, which holds steady and only falls when
+    it has to, and a <strong>bonus</strong>, which moves with markets. Under both sits an optional floor: the
+    lowest yearly spending you would accept.
+  </p>
+  <p>It is not a full financial plan. It does not model:</p>
+  <ul>
+    <li>taxes beyond one effective rate that you type in;</li>
+    <li>separate accounts, withdrawal order, penalties before 59½, or Roth conversions;</li>
+    <li>health insurance before Medicare, or long-term care late in life;</li>
+    <li>spousal and survivor Social Security benefits.</li>
+  </ul>
+  <p>
+    If you need those, a full planner suits you better; <a href="#other-tools">some are listed at the end</a>.
+    It is also not advice: <a href="#disclaimer">the disclaimer</a> says what that means.
+  </p>
+  <p>
+    It was made by Garrett Holmes, as a tool he wanted for his own plan, and published so others can use and
+    check it. It is free. It has no ads, no affiliate links, no accounts and no paid tier, and nothing is for
+    sale: the international return data it uses may only be used non-commercially. The code is open
+    source: <a href={REPO_URL} rel="noopener">{REPO_URL.replace('https://', '')}</a>.
+  </p>
+</section>
+
+<section class="m-section" id="privacy" aria-labelledby="privacy-h">
+  <h2 id="privacy-h">What “nothing leaves your device” means</h2>
+  <p>Precisely:</p>
+  <ul>
+    <li>
+      <strong>The site is static files.</strong> Your browser downloads the pages, the code, the data and the
+      fonts from this site once. Every calculation then runs in your browser. There is no server program that
+      could receive your numbers.
+    </li>
+    <li>
+      <strong>No analytics, and no request to any other site.</strong> No visitor counter, no fonts or scripts
+      from elsewhere. A content security policy sent with every page tells your browser to refuse any request
+      to another site, so this is enforced, not only promised. Links to sources open other sites only when you
+      click them.
+    </li>
+    <li>
+      <strong>The host sees only what any web host sees.</strong> The files are served by Cloudflare. Like
+      any web server, it receives the address of each file your browser asks for, your IP address and your
+      browser’s name. It never receives what you type.
+    </li>
+    <li>
+      <strong>A link carries your plan only when you ask for one</strong>, and then only after the <code>#</code>
+      in the address. Browsers do not send that part to the server, so the host never sees it. Anyone you
+      send the link to does. The address bar is not rewritten as you type.
+    </li>
+    <li>
+      <strong>Saved plans stay in this browser’s local storage.</strong> They are not synced anywhere. Clearing
+      the browser’s site data deletes them, so export a plan file if you want a copy.
+    </li>
+    <li>
+      <strong>A pasted Social Security earnings record never goes into a link.</strong> It is kept in local
+      storage only if you tick “remember this record on this device”, and it goes into an exported plan file
+      only if you choose that when exporting.
+    </li>
+  </ul>
+</section>
