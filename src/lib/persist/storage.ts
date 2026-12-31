@@ -28,6 +28,8 @@ export interface LogEntry {
   lastYearReturn: number | null;
   /** Last calendar year's inflation (decimal), if entered. */
   inflation: number | null;
+  /** What was actually spent the year before (that year's dollars), if entered. Optional; added 2026-12-31. */
+  lastYearSpent?: number;
   /** Free text. */
   note?: string;
 }
@@ -163,6 +165,7 @@ export function sanitizeLogEntry(raw: unknown): LogEntry | null {
     lastYearReturn: optional(raw.lastYearReturn),
     inflation: optional(raw.inflation),
   };
+  if (finite(raw.lastYearSpent) && raw.lastYearSpent >= 0) entry.lastYearSpent = raw.lastYearSpent;
   if (typeof raw.note === 'string' && raw.note.trim() !== '') entry.note = raw.note.slice(0, NOTE_MAX);
   return entry;
 }

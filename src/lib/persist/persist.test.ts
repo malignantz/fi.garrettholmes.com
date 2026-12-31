@@ -3,7 +3,7 @@ import { defaultPlan } from '../../engine/plan';
 import type { Plan } from '../../engine/plan';
 import { exportPlans, importPlans } from './file';
 import { decodeFragment, encodePlan, fragmentValue, linkPayload } from './link';
-import { createPlanStore, KEYS, memoryStorage, STORAGE_UNAVAILABLE_NOTE } from './storage';
+import { createPlanStore, KEYS, memoryStorage, sanitizeLogEntry, STORAGE_UNAVAILABLE_NOTE } from './storage';
 import type { LogEntry, StorageLike } from './storage';
 
 const YEAR = 2027;
@@ -295,5 +295,15 @@ describe('plans file', () => {
     const r = importPlans(JSON.stringify({ ...base(), portfolio: 321_000 }), YEAR);
     expect(r.records[0].plan.portfolio).toBe(321_000);
     expect(r.records[0].name).toBe('Imported plan');
+  });
+});
+
+describe('log entry: what was spent the year before', () => {
+  const base = { year: 2027, recordedAt: '2027-01-05T00:00:00.000Z', portfolio: 1e6, base: 30000, bonus: 16000, spend: 46000, status: 'normal' };
+  it('keeps a usable amount and drops anything else', () => {
+    expect(sanitizeLogEntry({ ...base, lastYearSpent: 44000 })?.lastYearSpent).toBe(44000);
+    expect(sanitizeLogEntry({ ...base, lastYearSpent: -5 })?.lastYearSpent).toBeUndefined();
+    expect(sanitizeLogEntry({ ...base, lastYearSpent: 'lots' })?.lastYearSpent).toBeUndefined();
+    expect(sanitizeLogEntry(base)).not.toHaveProperty('lastYearSpent');
   });
 });

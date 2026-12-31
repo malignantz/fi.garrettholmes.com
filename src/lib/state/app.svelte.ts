@@ -51,6 +51,11 @@
  *   app.setEarnings(person, text | null)  Keep or clear a pasted earnings record (never in links).
  *   app.setFloor(amount)        Edit the floor (stops it following 3% of the portfolio).
  *   app.floorBackToDefault()    Floor follows floorShare (3%) of the portfolio again.
+ *   app.setActiveName(name)     Rename the open plan on the page (the store is renamed separately).
+ *   app.detachActive()          The open plan's saved record is gone (deleted): it becomes an unsaved
+ *                               plan with the same inputs, marked unsaved until it is saved again.
+ *   app.attachTo(record)        Link the open plan to a saved record again (undo of a delete) without
+ *                               changing its inputs; edits since then show as unsaved.
  *   app.store                   The PlanStore (src/lib/persist/storage.ts) for anything else.
  *   app.engine                  The EngineClient, for one-off requests in a slot of your own.
  */
@@ -520,6 +525,27 @@ class AppState {
   floorBackToDefault(): void {
     this.plan.floorFollowsPortfolio = true;
     this.plan.floor = Math.round(this.plan.floorShare * this.plan.portfolio);
+  }
+
+  setActiveName(name: string): void {
+    const n = name.replace(/\s+/g, ' ').trim();
+    if (n) this.active = { ...this.active, name: n };
+  }
+
+  detachActive(): void {
+    this.active = { id: null, name: this.active.name, source: 'working' };
+    this.everSaved = false;
+    // Nothing saved matches it any more, so it reads as unsaved until saved again.
+    this.baseline = '';
+    this.store.setLastOpen(null);
+  }
+
+  attachTo(record: SavedPlan): void {
+    this.active = { id: record.id, name: record.name, source: 'saved' };
+    this.baseline = json(record.plan);
+    this.everSaved = true;
+    this.store.setLastOpen(record.id);
+    this.refreshSaved();
   }
 
   dismissNotice(i: number): void {
