@@ -1,0 +1,39 @@
+{
+  "asOf": "2026-12-31",
+  "capeUS": {
+    "value": 38.33,
+    "asOf": "2026-12",
+    "source": "Robert J. Shiller, U.S. stock market data (ie_data.xls), column CAPE, row 2026.12",
+    "url": "https://shillerdata.com",
+    "note": "File saved 2026-12-04. The December row uses an early-December price and an estimated CPI; the November 2026 row (a full-month average) is 38.37."
+  },
+  "capeEx": {
+    "value": 19.12,
+    "asOf": "2026-11",
+    "source": "Siblis Research, Global Stock Market Excluding the U.S., CAPE ratio, month-end November 2026",
+    "url": "https://siblisresearch.com/data/global-markets-ex-us/",
+    "note": "Quoted with attribution and a link, as Siblis's terms allow. Enter by hand; the terms forbid systematic scraping. Next Siblis update 2027-01-10. Siblis's own US CAPE on the same date is 34.85, a different index and earnings definition from Shiller's."
+  },
+  "bondRealReturn": {
+    "value": 0.025,
+    "asOf": "2026-12-29",
+    "source": "10-year TIPS real yield, Board of Governors of the Federal Reserve System (H.15), FRED series DFII10: 2.89%",
+    "url": "https://fred.stlouisfed.org/series/DFII10",
+    "note": "Rounded down from 2.89% to 2.5%, because a mixed bond holding earns less than TIPS held to maturity and real yields have averaged much lower over the past twenty years. AQR's 5-10 year estimate for US Treasuries was 2.4% real (Dec 2025)."
+  },
+  "lastYearInflation": {
+    "value": 0.037,
+    "year": 2026,
+    "asOf": "2026-11",
+    "source": "US Bureau of Labor Statistics, CPI-U all items, not seasonally adjusted, 12 months to November 2026 (336.040 / 324.122)",
+    "url": "https://www.bls.gov/news.release/cpi.nr0.htm",
+    "note": "The December 2026 CPI, which gives the calendar-year (Dec-Dec) figure, is released 2027-01-13; replace this value then. Calendar 2025 (Dec 2024 to Dec 2025) was 2.7% (324.054 / 315.605).",
+    "previousYear": {
+      "value": 0.027,
+      "year": 2025,
+      "source": "BLS CPI-U NSA via FRED series CPIAUCNS",
+      "url": "https://fred.stlouisfed.org/series/CPIAUCNS"
+    }
+  },
+  "anchorNote": "With these inputs and the default 60/40 US/ex-US stock mix, the weighted earnings yield is 3.66%, the valuation term is 3.58% and the assumed real stock return is 4.04% before fees (3.94% after the 0.10% fee). Every value here is dated; the site warns when a date is more than a year old."
+}
