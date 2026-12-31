@@ -1,47 +1,62 @@
-# Svelte + TS + Vite
+Projects Key: `project:fi-garrettholmes`
 
-This template should help get you started developing with Svelte and TypeScript in Vite.
+# Base & Bonus — a withdrawal calculator
 
-## Recommended IDE Setup
+**Live:** https://fi.garrettholmes.com
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+A free, static calculator that answers one question for someone living off a portfolio: how much
+could I spend this year? It has no login, no ads and no tracking, and nothing typed into it leaves
+the browser.
 
-## Need an official Svelte framework?
+The rule splits the year's spending into a **base** that holds and a **bonus** that moves with
+markets, above an optional hard floor. It recalculates every January from the portfolio's value,
+the years left, a return assumption built from stock valuations, and the present value of outside
+income such as Social Security. The page shows what that rule would have done in every past start
+year since 1881 and compares it with the fixed 4% rule, Vanguard's dynamic rule, Guyton-Klinger
+and VPW.
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+This is an educational tool, not advice. See the methodology page on the site for the formula, the
+data, what was tested and what did not hold up.
 
-## Technical considerations
+## Where things are
 
-**Why use this over SvelteKit?**
+| Path | What |
+| --- | --- |
+| `docs/spec/rule-v1.md` | The rule, exactly. Code follows this page. |
+| `docs/01-decisions.md` | Numbered decisions and their reasons. |
+| `docs/plans/` | The original build plan and the assessment of it. |
+| `docs/research/` | Data construction, the check of the plan's claims, and the four research backtests. |
+| `docs/design/ui-brief.md` | Interface rules. |
+| `src/engine/` | The calculation engine in TypeScript (pure functions; `README.md` inside). |
+| `src/engine/ss/` | Social Security benefit calculation. |
+| `research/` | The independent Python implementation and the data build (`README.md` inside). |
+| `tests/reference/` | Cases exported by the Python code; the TypeScript engine must match them to the cent. |
+| `src/lib/`, `src/methodology/` | The page (Svelte 5). |
+| `src/data/` | Returns data, dated market values, Social Security tables (`README.md` has licences). |
+| `CHANGELOG.md` | Rule versions. |
 
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
+## Run it
 
-This template contains as little as possible to get started with Vite + TypeScript + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why `global.d.ts` instead of `compilerOptions.types` inside `jsconfig.json` or `tsconfig.json`?**
-
-Setting `compilerOptions.types` shuts out all other types not explicitly listed in the configuration. Using triple-slash references keeps the default TypeScript setting of accepting type information from the entire workspace, while also adding `svelte` and `vite/client` type information.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `allowJs` in the TS template?**
-
-While `allowJs: false` would indeed prevent the use of `.js` files in the project, it does not prevent the use of JavaScript syntax in `.svelte` files. In addition, it would force `checkJs: false`, bringing the worst of both worlds: not being able to guarantee the entire codebase is TypeScript, and also having worse typechecking for the existing JavaScript. In addition, there are valid use cases in which a mixed codebase may be relevant.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/rixo/svelte-hmr#svelte-hmr).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```ts
-// store.ts
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```sh
+npm install
+npm run dev        # local page
+npm test           # engine, Social Security, reference and page-logic tests
+npm run check      # type checks
+npm run build      # static site in dist/
+npm run deploy     # checks, tests, build, then publishes to Cloudflare
 ```
+
+Rebuilding the data and the reference cases needs Python 3; see `research/README.md`.
+
+## Hosting
+
+Static files served by a Cloudflare Worker (`wrangler.jsonc`) on the custom domain
+`fi.garrettholmes.com`. `public/_headers` sets a content security policy that blocks every request
+to another origin. GitHub Actions runs the tests on each push; publishing is done from the build
+machine with `npm run deploy`.
+
+## Licences
+
+Code: MIT (`LICENSE`). `src/data/returns.json` is adapted from the Jordà-Schularick-Taylor
+Macrohistory Database and is CC BY-NC-SA 4.0; see `src/data/README.md` for the full notices. The
+site is non-commercial.
