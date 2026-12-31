@@ -20,7 +20,7 @@ def main() -> int:
     for fee, exp in ((0.0, {"failed": 0, "touchedFloor": 23, "floorYears": 83, "worstCut": 0.659, "hf": 31_900}),
                      (0.001, {"failed": 0, "touchedFloor": 25, "floorYears": 98, "worstCut": 0.653, "hf": 31_500,
                               "lifetimeP10": 42_765, "lifetimeMedian": 66_166})):
-        plan = Hn.make_plan(age=40, fee=fee, haircut=0.0)
+        plan = Hn.make_brief_plan(age=40, fee=fee, haircut=0.0)
         base = Hn.run(plan, data)["measures"]
         with L.formula():
             wrapped = Hn.run(plan, data)["measures"]
@@ -37,7 +37,7 @@ def main() -> int:
         print(f"  matches claims-check.md: {all(checks)}")
         ok = ok and same and all(checks)
     # signal none in rule.py vs the wrapper
-    plan = Hn.make_plan(age=40, valuationSignal="none")
+    plan = Hn.make_brief_plan(age=40, valuationSignal="none")
     a = Hn.run(plan, data)["measures"]
     with L.formula():
         b = Hn.run(plan, data)["measures"]

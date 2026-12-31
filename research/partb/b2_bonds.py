@@ -12,7 +12,7 @@ Variants (stock share s; the rest is the US 10-year bond, Shiller's real total r
     glide60-75                 100% to 60, straight line to 70% at 75, then 70%
     glide65-80                 100% to 65, straight line to 60% at 80, then 60%
 Situations: age 40 (to 100, 60 years), 55 (45 years), 65 (35 years); Social Security on/off;
-haircut 0, 1, 2 points; fee 0.10%. Everything else is the brief's default plan (harness.make_plan).
+haircut 0, 1, 2 points; fee 0.10%. Everything else is the brief's default plan (harness.make_brief_plan: shock rule cliff, nominal).
 
 Diagnostic "plan-as-stocks": the portfolio holds the bonds, but the rule's assumed return r is worked
 out as if s = 1 (done by wrapping rule.assumed_return in this process only). It separates the two
@@ -51,7 +51,7 @@ def stock_share_for(v, age: int, horizon: int):
 
 
 def plan_for(variant: str, age: int, ss: bool, haircut: float) -> dict:
-    p = Hn.make_plan(age=age, ss=ss, fee=FEE, haircut=haircut)
+    p = Hn.make_brief_plan(age=age, ss=ss, fee=FEE, haircut=haircut)
     p["stockShare"] = stock_share_for(VARIANTS[variant], age, p["horizon"])
     return p
 

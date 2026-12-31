@@ -32,8 +32,9 @@ Built by `research/build_series.py`. One object:
 - `inflation`: US consumer price change over the calendar year, decimal, 6 places.
 - `capeUS`: the US CAPE at the start (January) of the calendar year, 2 places; `null` where it does
   not exist (before 1881).
-- The research close-out may add `valuationEx` (an ex-US valuation proxy, as a CAPE-like number, or
-  `null`) if the blended signal is adopted.
+- There is no `valuationEx` array. Research B3 did not adopt the blended signal, so the file has no
+  ex-US valuation series; the engines still read one if a version 2 sandbox file adds it (an ex-US
+  valuation proxy as a CAPE-like number per year, `null` where missing).
 - Target size: under 50 KB.
 
 ## `src/data/ssa.json`
@@ -44,9 +45,37 @@ age table, and the date the tables were read.
 
 ## `src/data/defaults.json`
 
-Dated pre-filled values: US CAPE and its as-of date and source, ex-US CAPE and its as-of date and
-source, the default bond real return and its date, last calendar year's US inflation. The site warns
-when any date is more than a year old.
+The dated values the page pre-fills, entered by hand from their sources
+(`docs/research/current-values.md`; never scraped). Read by `src/engine/market.ts`
+(`MARKET_DEFAULTS`, `staleMarketValues`); the reference cases never read it. One object:
+
+```json
+{
+  "asOf": "2026-12-31",
+  "capeUS":         { "value": 38.33, "asOf": "2026-12", "source": "...", "url": "...", "note": "..." },
+  "capeEx":         { "value": 19.12, "asOf": "2026-11", "source": "...", "url": "...", "note": "..." },
+  "bondRealReturn": { "value": 0.025, "asOf": "2026-12-29", "source": "...", "url": "...", "note": "..." },
+  "lastYearInflation": {
+    "value": 0.037, "year": 2026, "asOf": "2026-11", "source": "...", "url": "...", "note": "...",
+    "previousYear": { "value": 0.027, "year": 2025, "source": "...", "url": "..." }
+  },
+  "anchorNote": "..."
+}
+```
+
+- `asOf` (top level): the date the file was last checked, `YYYY-MM-DD`.
+- `capeUS`: Shiller's US CAPE (ie_data.xls, column CAPE) for the month in `asOf` (`YYYY-MM`).
+- `capeEx`: Siblis Research's ex-US CAPE at the end of the month in `asOf`, quoted with attribution.
+- `bondRealReturn.value`: the assumed real bond return (decimal), pre-filled as the plan's bond
+  return; `asOf` is the day of the 10-year TIPS yield it was set from (`YYYY-MM-DD`).
+- `lastYearInflation`: US CPI-U change for calendar year `year` (decimal), or the latest 12 months
+  when the December figure is not out yet (`asOf` says which month); `previousYear` is the calendar
+  year before, for the January `real` shock basis. The plan pre-fills last year's inflation only when
+  `year` is the current year minus one.
+- `source`, `url`, `note`: shown on the methodology page beside each value.
+- `anchorNote`: one sentence with the return estimate these values give, for the methodology page.
+
+The site warns when any `asOf` date is more than a year old.
 
 ## `tests/reference/*.json`
 
@@ -80,7 +109,7 @@ Written by `research/export_reference.py`; read by the Vitest suite. Each file:
         "tilt": 1,
         "baseGrowth": 0.04,
         "baseCapShare": 0.6666666666666666,
-        "shock": { "enabled": true, "bunker": 0.2, "deep": 0.3, "recoveryShare": 0.5, "basis": "nominal", "variant": "cliff" },
+        "shock": { "enabled": false, "bunker": 0.2, "deep": 0.3, "recoveryShare": 0.5, "basis": "nominal", "variant": "graduated" },
         "collar": { "enabled": false, "maxRaise": 0.05, "maxCut": 0.03 },
         "guardrails": { "enabled": false, "upper": 1.25, "lower": 0.8, "cut": 0.1, "raise": 0.15 }
       },
@@ -89,7 +118,7 @@ Written by `research/export_reference.py`; read by the Vitest suite. Each file:
           "year": 1929, "age": 40, "balance": 1000000, "r": 0.04, "H": 60, "pv": 0,
           "target": 0, "base": 0, "bonus": 0, "spend": 0, "spendActual": 0, "withdrawal": 0,
           "income": 0, "oneOff": 0, "status": "normal", "realReturn": 0, "nominalReturn": 0,
-          "endBalance": 0, "failed": false
+          "endBalance": 0, "failed": false, "ranOut": false
         }
       ]
     }
@@ -102,6 +131,10 @@ Written by `research/export_reference.py`; read by the Vitest suite. Each file:
 - `horizon` is `H0`. `income` and `oneOff` are indexed by year from now and have `horizon + 10`
   entries (the 10-year minimum looks that far ahead); missing entries are 0.
 - `stockShare` is a number, or an array of `horizon` numbers when a glide is used.
+- `shock` may also carry `gradStart` (0.10), `halfShare` (0.5) and `drawdown` (0.20); missing keys
+  take those defaults. The rule-v1 default is `enabled: false`, `variant: "graduated"` (spec
+  section 8); cases that test the shock rule switch it on.
+- `ranOut` (spec section 9) is in every row; for comparison rules it equals `failed`.
 - `rule` is `combined`, `fixed`, `vanguard`, `gk` or `vpw`; `ruleParams` holds the comparison rule's
   own parameters (`docs/research/comparison-rules.md`).
 - Numbers are written at full double precision. Tests compare money to within one cent and rates to

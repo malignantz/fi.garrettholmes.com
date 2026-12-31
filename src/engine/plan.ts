@@ -89,20 +89,26 @@ export interface JanuaryFields {
   returnYearBefore: number | null;
   /** Inflation of the year before last (decimal); only used for the 'real' shock basis. */
   inflationYearBefore: number | null;
-  /** Highest earlier balance, same dollars as the portfolio figure; drives the buffer check. */
+  /**
+   * Highest earlier balance, same dollars as the portfolio figure. Used only by the sandbox's
+   * 'cliff-drawdown' variant and by bufferCheck; the page does not ask for it (spec section 15).
+   */
   peakBalance: number | null;
   /** Last year's total spending, in last year's dollars (collar and guardrails only). */
   lastYearSpend: number | null;
 }
 
 export interface ShockPlan {
-  /** Shock rule switch. */
+  /** Shock rule switch (default off, rule 1.0.0). */
   on: boolean;
-  /** Variant (default 'cliff'). */
+  /**
+   * Variant (default 'graduated'). The page offers 'graduated' ("Gradual") and 'cliff'
+   * ("All-or-nothing"); 'half' and 'cliff-drawdown' are accepted for the sandbox.
+   */
   variant: ShockVariant;
   /** Return basis of the test (default 'nominal'). */
   basis: ReturnBasis;
-  /** Fall that triggers a bunker year (decimal, default 0.20). */
+  /** 'cliff': fall that triggers a bunker year (decimal, default 0.20). */
   bunker: number;
   /** Fall that also triggers a recovery year (decimal, default 0.30). */
   deep: number;
@@ -225,7 +231,7 @@ export function defaultPlan(currentYear: number, market: MarketDefaults = MARKET
     tilt: 1,
     baseGrowth: 0.04,
     shock: {
-      on: true,
+      on: DEFAULT_SHOCK.enabled,
       variant: DEFAULT_SHOCK.variant,
       basis: DEFAULT_SHOCK.basis,
       bunker: DEFAULT_SHOCK.bunker,
@@ -750,7 +756,11 @@ export interface BufferCheck {
   spendBuffer: boolean;
 }
 
-/** Buffer check: null when no peak balance is given. */
+/**
+ * Buffer check: null when no peak balance is given. Not part of the rule and not shown on the page
+ * in version 1: research B4 found that a cash buffer spent on this signal made almost no difference
+ * (spec section 15). Kept so existing callers keep working.
+ */
 export function bufferCheck(plan: Plan): BufferCheck | null {
   const peak = plan.january.peakBalance;
   if (peak === null || !(peak > 0)) return null;

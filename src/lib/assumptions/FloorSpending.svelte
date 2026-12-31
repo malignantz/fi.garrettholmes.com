@@ -6,6 +6,8 @@
   import Segmented from '../ui/Segmented.svelte';
   import Switch from '../ui/Switch.svelte';
   import { PLAN_LIMITS } from '../../engine/plan';
+  import { DEFAULT_SHOCK } from '../../engine/defaults';
+  import type { ShockVariant } from '../../engine/types';
   import { money, percentShort } from '../format';
   import { floorSummary } from './summaries';
 
@@ -16,6 +18,12 @@
     { value: 1.1, label: '110%' },
   ];
   const tiltValue = $derived(tilts.find((t) => Math.abs(t.value - p.tilt) < 1e-9)?.value ?? p.tilt);
+  // The two shock-rule variants the page offers (docs/spec/rule-v1.md section 8).
+  const shockVariants: { value: ShockVariant; label: string }[] = [
+    { value: 'graduated', label: 'Gradual' },
+    { value: 'cliff', label: 'All-or-nothing' },
+  ];
+  const gradStart = DEFAULT_SHOCK.gradStart ?? 0.1;
 </script>
 
 <Group label="Floor and spending shape" summary={floorSummary(p)}>
@@ -34,7 +42,7 @@
       oncommit={(v) => v !== null && app.setFloor(v)}
       min={PLAN_LIMITS.floor[0]}
       max={PLAN_LIMITS.floor[1]}
-      hint="The base starts here. 3% of the portfolio never failed in the past start years tested, which is thin evidence: see the limits."
+      hint="The base starts here. With Social Security counted, 3% of the portfolio never failed in the past start years tested; without it, it would have failed. That is thin evidence: see the limits."
     />
     {#if p.floorFollowsPortfolio}
       <p class="field-note">Set to {percentShort(p.floorShare, 1)} of the portfolio and follows it until you type a floor.</p>
@@ -53,7 +61,7 @@
     options={tilts}
     value={tiltValue}
     onchange={(v) => (app.plan.tilt = v)}
-    hint="Above 100% spends a little more now and a little less later. 100%, 105% and 110% all held a 3% floor in the tests."
+    hint="Above 100% spends a little more now and a little less later. With the default settings and Social Security, 100% held a 3% floor in every past start year tested; 105% failed in one and 110% in five."
   />
 
   <PercentField
@@ -67,13 +75,30 @@
   />
 
   <Switch
-    label={`Spend the base only in the year after a ${percentShort(p.shock.bunker, 0)} fall`}
+    label="Pay less of the bonus after a bad market year"
     checked={p.shock.on}
     disabled={!p.floorOn}
     onchange={(on) => (app.plan.shock.on = on)}
-    hint={`After a calendar year in which the portfolio fell ${percentShort(p.shock.bunker, 0)} or more, the next year pays the base only; after ${percentShort(p.shock.deep, 0)} or more, the year after that pays half the bonus. The cut in a shock year can be large, often a third of spending or more.`}
+    hint="Off by default. When on, a fall in the portfolio last year holds back some or all of this year’s bonus; the base is still paid. In the past it raised the floor a plan could carry by a few hundred dollars a year, and made the worst one-year cut deeper."
   />
   {#if !p.floorOn}
-    <p class="field-note">The shock rule needs a floor, so it is off while the floor is off.</p>
+    <p class="field-note">This needs a floor, so it is off while the floor is off.</p>
+  {:else if p.shock.on}
+    <Segmented
+      label="How much to hold back"
+      options={shockVariants}
+      value={p.shock.variant}
+      onchange={(v) => (app.plan.shock.variant = v)}
+      hint={`Gradual: after a fall of more than ${percentShort(gradStart, 0)}, less of the bonus is paid, down to none after a fall of ${percentShort(p.shock.deep, 0)}. All-or-nothing: after a fall of ${percentShort(p.shock.bunker, 0)} or more, the base only. After a fall of ${percentShort(p.shock.deep, 0)} or more, both pay half the bonus the year after. In the default plan the worst one-year cut in the past was 39% with this off, 49% with Gradual and 65% with All-or-nothing.`}
+    />
+    <p class="field-note">
+      {#if p.shock.variant === 'cliff'}
+        After a fall of {percentShort(p.shock.bunker, 0)} or more, next year pays the base only.
+      {:else if p.shock.variant === 'graduated'}
+        A {percentShort(0.2, 0)} fall pays half the bonus the next year; {percentShort(p.shock.deep, 0)} or more pays the base only.
+      {:else}
+        This plan uses a variant the page no longer offers; pick one above.
+      {/if}
+    </p>
   {/if}
 </Group>

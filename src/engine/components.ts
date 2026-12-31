@@ -129,8 +129,17 @@ export function applyCollar(target: number, spendPrev: number | null | undefined
 }
 
 /**
- * Guardrails (spec section 6), applied to c (the collar's output, or target when the collar is
- * off, as the spec says). Returns c unchanged when off or in the first year.
+ * The value the guardrails test (spec section 6, rule 1.0.0): the collar's output c when the collar
+ * is on, last year's spending when it is off, and c (= target) in a first year.
+ */
+export function guardrailInput(c: number, spendPrev: number | null | undefined, collar: CollarParams): number {
+  if (collar.enabled || spendPrev === null || spendPrev === undefined) return c;
+  return spendPrev;
+}
+
+/**
+ * Guardrails (spec section 6), applied to c, the value from guardrailInput (the collar's output, or
+ * last year's spending when the collar is off). Returns c unchanged when off or in the first year.
  */
 export function applyGuardrails(
   target: number,
@@ -219,8 +228,10 @@ export function shockStatus(a: ShockArgs): ShockOutcome {
         else if (a.retPrev <= -p.bunker) shockShare = p.halfShare ?? DEFAULT_SHOCK.halfShare!;
         break;
       case 'graduated': {
+        // Spec section 8: 1 - (fall - gradStart) / (deep - gradStart) between the two, 0 from deep.
         const from = p.gradStart ?? DEFAULT_SHOCK.gradStart!;
-        if (fall > from) shockShare = clamp((p.deep - fall) / (p.deep - from), 0, 1);
+        if (fall >= p.deep) shockShare = 0;
+        else if (fall > from) shockShare = 1 - (fall - from) / (p.deep - from);
         break;
       }
     }
@@ -253,29 +264,37 @@ export interface Settlement {
   need: number;
   /** min(need, P). */
   withdrawal: number;
-  /** need - withdrawal. */
+  /** need - withdrawal: what the portfolio could not pay (0 unless it is exhausted). */
+  unpaid: number;
+  /** min(unpaid, spend): the planned spending that was not paid (an unpaid cost beyond it is not spending). */
   shortfall: number;
-  /** spend - shortfall. */
+  /** spend - shortfall; never below 0. */
   spendActual: number;
   /** spendActual < F - 0.005. */
   failed: boolean;
-  /** spendActual < spend - 0.005. */
+  /** unpaid > 0.005: the portfolio could not pay what was needed. */
   ranOut: boolean;
 }
 
-/** Section 9 settlement for a spending rule (the combined rule). */
+/**
+ * Section 9 settlement for a spending rule (the combined rule). Rule 1.0.0: the shortfall is capped
+ * at planned spending, so a one-off cost larger than the portfolio cannot make spending negative or
+ * fail a plan with no floor; it is reported as ran out of money.
+ */
 export function settleSpending(spend: number, income: number, oneOff: number, P: number, F: number): Settlement {
   const need = spend - income - oneOff;
   const withdrawal = Math.min(need, P);
-  const shortfall = need - withdrawal;
+  const unpaid = need - withdrawal;
+  const shortfall = Math.min(unpaid, spend);
   const spendActual = spend - shortfall;
   return {
     need,
     withdrawal,
+    unpaid,
     shortfall,
     spendActual,
     failed: spendActual < F - CENT_TOLERANCE,
-    ranOut: spendActual < spend - CENT_TOLERANCE,
+    ranOut: unpaid > CENT_TOLERANCE,
   };
 }
 

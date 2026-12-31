@@ -173,6 +173,19 @@ def test_shock_variants():
     assert R.shock_status({**SHOCK, "variant": "off"}, 1, -0.5, -0.5) == ("normal", 1.0)
 
 
+def test_shock_defaults_rule_1_0_0():
+    # Off by default; switched on, the variant is graduated on the nominal basis (spec section 8).
+    sh = R.default_plan()["shock"]
+    assert sh["enabled"] is False and sh["variant"] == "graduated" and sh["basis"] == "nominal"
+    assert R.shock_status(sh, 30_000, -0.5, -0.5) == ("normal", 1.0)
+    on = {**sh, "enabled": True}
+    assert R.shock_status(on, 30_000, -0.15, None) == ("shock", pytest.approx(0.75))
+    assert R.shock_status(on, 30_000, -0.35, None) == ("shock", 0.0)
+    assert R.shock_status(on, 30_000, 0.10, -0.35) == ("recovery", 0.5)
+    assert R.shock_status({k: v for k, v in on.items() if k != "variant"}, 30_000, -0.25, None)[1] == pytest.approx(0.25)
+    assert R.RULE_VERSION == "1.0.0"
+
+
 # --- section 6: collar and guardrails ---------------------------------------------------------
 
 def test_collar():
@@ -191,8 +204,28 @@ def test_guardrails():
     # c = 42,000 vs target 60,000: below 0.8x, raise to min(0.8 target, 1.15 spendPrev)
     assert R.apply_guardrails(60_000, 42_000, 40_000, g) == pytest.approx(46_000)
     assert R.apply_guardrails(55_000, 42_000, 40_000, g) == pytest.approx(44_000)
-    # collar off: c = target, so the guardrail tests never fire (spec as written)
-    assert R.apply_guardrails(30_000, 30_000, 40_000, g) == 30_000
+
+
+def test_guardrails_with_collar_off_compare_last_years_spending():
+    # Rule 1.0.0 (spec section 6, question 1): with the collar off the guardrails test c = spendPrev.
+    g = {"enabled": True, "upper": 1.25, "lower": 0.8, "cut": 0.1, "raise": 0.15}
+    off = {"enabled": False, "maxRaise": 0.05, "maxCut": 0.03}
+    on = {"enabled": True, "maxRaise": 0.05, "maxCut": 0.03}
+    assert R.guardrail_input(30_000, 30_000, 40_000, off) == 40_000
+    assert R.guardrail_input(30_000, 38_800, 40_000, on) == 38_800
+    assert R.guardrail_input(30_000, 30_000, None, off) == 30_000  # first year: target
+    # 40,000 > 1.25 * 30,000: cut 10% from last year's spending, not below target
+    assert R.apply_guardrails(30_000, R.guardrail_input(30_000, 30_000, 40_000, off), 40_000, g) == pytest.approx(36_000)
+    # inside the band spending holds at last year's level
+    assert R.apply_guardrails(36_000, R.guardrail_input(36_000, 36_000, 40_000, off), 40_000, g) == 40_000
+    # 40,000 < 0.8 * 55,000: raise to min(0.8 target, 1.15 spendPrev)
+    assert R.apply_guardrails(55_000, R.guardrail_input(55_000, 55_000, 40_000, off), 40_000, g) == pytest.approx(44_000)
+    # Through decide(): guardrails alone now change spending.
+    plan = R.default_plan(portfolio=900_000.0, age=41, horizon=59, basePrev=30_000.0, spendPrev=60_000.0)
+    plain = R.this_year(plan)
+    guarded = R.this_year(R.clone(plan, guardrails={"enabled": True}))
+    assert guarded["T"] == pytest.approx(max(plain["target"], 54_000))
+    assert guarded["T"] != plain["T"]
 
 
 # --- section 9: one simulated year by hand ----------------------------------------------------
@@ -235,8 +268,35 @@ def test_failure_and_surplus():
     assert row["withdrawal"] < 0 and row["endBalance"] == pytest.approx(-row["withdrawal"])
 
 
+def test_one_off_cost_larger_than_portfolio_with_no_floor():
+    # Rule 1.0.0 (spec section 9, question 16): the unpaid part of a cost is not spending, so a plan
+    # with no floor never fails; the year is reported as ran out of money.
+    m = [{"year": 2000 + i, "rUS": 0.0, "rEx": 0.0, "rBond": 0.0, "inflation": 0.0, "capeUS": 20.0,
+          "capeEx": 20.0} for i in range(3)]
+    one = [-200_000.0] + [0.0] * 19
+    plan = R.default_plan(horizon=10, age=90, portfolio=50_000.0, floor=0.0, fee=0.0, income=[30_000.0] * 20,
+                          oneOff=one)
+    rows = R.simulate(plan, m)
+    r0 = rows[0]
+    assert r0["spend"] > 0  # wealth (portfolio + PV of income and the cost) is still positive
+    assert r0["withdrawal"] == 50_000 and r0["spendActual"] == 0.0  # before 1.0.0: about -132,000
+    assert not r0["failed"] and r0["ranOut"]
+    assert not any(r["failed"] for r in rows) and all(r["spendActual"] >= 0 for r in rows)
+    assert rows[1]["balance"] == 0 and rows[1]["spendActual"] == pytest.approx(30_000)
+    # With planned spending of 0 (wealth below zero) the unpaid cost is still reported.
+    plan0 = R.clone(plan, income=[0.0] * 20)
+    r = R.simulate(plan0, m)[0]
+    assert r["spend"] == 0 and r["spendActual"] == 0 and not r["failed"] and r["ranOut"]
+    # With a floor the same year fails.
+    rf = R.simulate(R.clone(plan, floor=8_000.0), m)[0]
+    assert rf["failed"] and rf["ranOut"] and rf["spendActual"] == 0.0
+    # An ordinary year neither fails nor runs out.
+    ok = R.simulate(R.clone(plan, oneOff=[0.0] * 20, portfolio=500_000.0), m)[0]
+    assert not ok["ranOut"] and not ok["failed"]
+
+
 def test_shock_uses_previous_year_return_and_basis():
-    plan = R.default_plan(horizon=20, age=60, fee=0.0)
+    plan = R.default_plan(horizon=20, age=60, fee=0.0, shock={"enabled": True, "variant": "cliff"})
     m = [{"year": 2000 + i, "rUS": r, "rEx": r, "rBond": 0.0, "inflation": 0.10, "capeUS": 20.0, "capeEx": 20.0}
          for i, r in enumerate([-0.25, 0.05, 0.05])]
     # real -25%, nominal (0.75 * 1.10) - 1 = -17.5%: shock on real basis only

@@ -76,3 +76,63 @@ saying what replaced it. Reasons for the first batch are in
   AGPL was the alternative for the code; MIT was chosen so the engine is easy to check, port and
   reuse. The data licence is what keeps the whole non-commercial.
 - **D27. The hero figure is rounded to the nearest $100.** Exact dollars are in the working below it.
+
+## 2026-12-31: rule version 1.0.0 frozen after the research
+
+The research is in `docs/research/` (B1 to B4 and the claims check); the summary is the last section
+of `docs/plans/2026-12-31-plan-assessment.md`. The spec is `docs/spec/rule-v1.md` 1.0.0 and the
+changes are in `CHANGELOG.md`.
+
+- **D28. The shock rule is off by default.** On the shipped data it acts after five calendar years
+  (1920, 1930, 1931, 1937, 2008). In the default plan it raised the highest floor that never failed
+  by $0 (`cliff`) or $100 (`graduated`) and made the largest one-year cut 65.3% or 48.9% instead of
+  39.0%. Across 36 situations it never added or, at haircut 0, removed a failing start year, and its
+  small gains came from the rebounds after 1931 and 2008. The plan had it on (`cliff`). B1.
+- **D29. When the reader switches it on, it is `graduated` on the nominal basis.** The share of the
+  bonus paid falls in a straight line from all of it after a 10% fall to none after a 30% fall
+  (`1 - (fall - 0.10) / 0.20`); after a fall of 30% or more, half the bonus is paid the year after.
+  The brief's decision rule, read literally, picks it, and it has the smallest worst cut of the
+  variants that protect as much. `cliff` stays as "All-or-nothing". `half` and `cliff-drawdown` stay
+  in the engine for the version 2 sandbox and are not offered; the drawdown gate almost never bites
+  (one year of one start year in the default plan). Nominal, because it is what a statement shows
+  and the real basis triggered more often without protecting more. D8 still holds: the smaller
+  share wins. B1.
+- **D30. The valuation signal is kept as it is:** two CAPEs (US and ex-US) for this year's figure,
+  the January US CAPE for both halves in the backtest, constants unchanged. An ex-US dividend-yield
+  proxy (`blended`) moved the highest floor by $300 at most and forecast worse. A constant estimate
+  at the same level did as well on the bad cases but less smoothly, so the page may not say the
+  valuation term protects the plan. With December 2026 values the live estimate is 4.04% before
+  fees against 3.78% for the tested US-only form. B3.
+- **D31. The stock share is a constant, default 100%, with no glide in version 1.** Holding 10-40%
+  US bonds made the largest cuts smaller but lowered median lifetime spending by 10-25% and did not
+  make the floor more secure; spending a little less in stocks protected the floor better in every
+  equal-cost comparison. The two late-life glides did worse than staying in stocks. The engine keeps
+  the glide array for the sandbox. B2.
+- **D32. No cash buffer, and no buffer check on the page.** Two years of the floor in bills, spent
+  when the balance was more than 10% below its peak, moved the highest floor by $300 or less, because
+  a retiree's balance is below its peak most of the time. Cash held unspent lowered it by a median of
+  $3,100. `bufferCheck` and the January peak balance stay in the engine for compatibility. B4.
+- **D33. Guardrails with the collar off compare last year's spending with the target**
+  (`c = spendPrev`). The draft compared the target with itself, which made guardrails on their own do
+  nothing. Both stay off and unoffered in version 1. Spec question 1.
+- **D34. An unpaid cost is not spending.** The shortfall is capped at the year's planned spending,
+  so a one-off cost larger than the portfolio cannot make spending negative. A plan with no floor
+  therefore cannot fail (D12 holds), and such a year is reported as having run out of money. Spec
+  question 16.
+- **D35. The ex-US stock series stays GDP-weighted.** It is the usual stand-in for market size when
+  capitalisation is missing, and closer to published world ex-US figures (4.85% real for 1900-2020
+  against 4.3% from Dimson, Marsh and Staunton, whose sample keeps the failed markets). It makes the
+  backtest harsher than the plan's figures: the 60/40 mix returned 6.47% real a year over 1880-2020
+  instead of the plan's 6.7%; fixed 4% fails in 13 start years instead of 6; the highest floor that
+  never failed (fee 0, the plan's set-up with the `cliff` shock rule) is $31,900 against $36,300 with
+  equal weights. `data-construction.md`,
+  `claims-check.md`.
+- **D36. What the page may say about "never failed".** Only "would have" and "in the past", always
+  with its conditions next to it: in the default plan a $30,000 floor on $1,000,000 never failed in
+  the 81 overlapping sixty-year start years from 1881 to 1961 with Social Security counted at 80%,
+  and would have failed in the 1906 and 1907 start years without it. The highest such floor is
+  $31,500, a thin margin; a haircut of 1 point takes it to $26,100. The 81 windows hold only two or
+  three independent histories, and the ex-US data keep only markets that survived. The page may not
+  say "safe", "guaranteed" or "3% never fails", may not say tilts of 105% or 110% passed (with the
+  frozen defaults they fail in 1 and 5 start years), and must show the largest one-year cut (39% in
+  the default plan, 65% with the all-or-nothing shock rule).

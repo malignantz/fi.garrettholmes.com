@@ -11,8 +11,8 @@ Rates are decimals and money is in today's dollars. Each field is documented in 
 | --- | --- |
 | `types.ts` | Every public type. Code the UI against this file. |
 | `VERSION.ts` | `ENGINE_VERSION`, `RULE_VERSION` |
-| `defaults.ts` | Default parameters (shock, collar, guardrails, comparison rules), `withDefaults()` |
-| `components.ts` | The combined rule's parts as separate functions: `estimateReturn`, `horizonAt`, `presentValue`, `paymentFactor`, `applyCollar`, `applyGuardrails`, `updateBase`, `shockStatus`, `shockSpend`, `settleSpending`, `settleWithdrawal`, `portfolioReturn`, `nextBalance` |
+| `defaults.ts` | Default parameters (shock: off, `graduated` when on; collar, guardrails, comparison rules), `withDefaults()` |
+| `components.ts` | The combined rule's parts as separate functions: `estimateReturn`, `horizonAt`, `presentValue`, `paymentFactor`, `applyCollar`, `guardrailInput`, `applyGuardrails`, `updateBase`, `shockStatus`, `shockSpend`, `settleSpending`, `settleWithdrawal`, `portfolioReturn`, `nextBalance` |
 | `rules.ts` | The rule interface (`init` / `step`), `combinedRule`, `fixedRule`, `vanguardRule`, `gkRule`, `vpwRule`, `ruleFor(name, params)` |
 | `simulate.ts` | The harness: `runPath`, `simulateHistorical`, `replayStartYear`, `simulateFixed`, `simulateSupplied`, path builders |
 | `thisYear.ts` | `thisYear(inputs, streams?)`: this year's decision |
@@ -36,7 +36,7 @@ const { plan: loaded, warnings } = sanitizePlan(fromUrlOrStorage, 2027); // neve
 
 const now = planThisYear(plan);                     // this year: result.total, base, bonus, spend, status,
                                                     // withdrawal, withdrawalShare, monthly.*, ret.* (how r was built),
-                                                    // pvByStream; afterTax.*; buffer (peak check); warnings
+                                                    // pvByStream; afterTax.*; buffer (kept, not shown: spec section 15); warnings
 const strip = sensitivity(plan);                    // CAPE 25/45, plan-to 95/105, SS counted 0/80/100%
 const stale = staleMarketValues({ year: 2027, month: 1 }); // dated defaults over a year old
 ```

@@ -36,7 +36,10 @@ describe('defaultPlan', () => {
     expect(p.person1).toEqual({ age: 40, planToAge: 100 });
     expect(p.person2).toBeNull();
     expect([p.usShare, p.stockShare, p.capeUS, p.capeEx, p.fee, p.tilt, p.baseGrowth]).toEqual([0.6, 1, 39.8, 21.5, 0.001, 1, 0.04]);
-    expect(p.shock.on).toBe(true);
+    // Rule 1.0.0: the shock rule is off; switched on, it is graduated on the nominal basis.
+    expect(p.shock.on).toBe(false);
+    expect(p.shock.variant).toBe('graduated');
+    expect(p.shock.basis).toBe('nominal');
     expect(p.socialSecurity.person1).toEqual({ mode: 'known', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8 });
     expect(effectiveFloor(p)).toBe(30000);
     expect(p.taxRate).toBe(0);
@@ -114,9 +117,17 @@ describe('this year from a plan', () => {
     expect(t.afterTax.monthlyBase).toBe((t.result.base / 12) * (1 - 0.2));
   });
 
-  it('a returning user in a shock year spends the base only', () => {
+  it('a returning user after a 22% fall: no shock by default; graduated or all-or-nothing when on', () => {
     const p = plan();
     p.january = { ...p.january, lastYearBase: 31000, lastYearInflation: 0.03, lastYearReturn: -0.22 };
+    const off = planThisYear(p).result;
+    expect(off.status).toBe('normal');
+    expect(off.spend).toBe(off.base + off.bonus);
+    const g = planThisYear({ ...p, shock: { ...p.shock, on: true } }).result;
+    expect(g.status).toBe('shock');
+    expect(g.bonusShare).toBeCloseTo(0.4, 12); // 1 - (0.22 - 0.10) / (0.30 - 0.10)
+    expect(g.spend).toBeCloseTo(g.base + 0.4 * g.bonus, 6);
+    p.shock = { ...p.shock, on: true, variant: 'cliff' };
     const t = planThisYear(p);
     expect(t.result.status).toBe('shock');
     // two-thirds of the ~$46,000 total is below last year's base in today's dollars, so the
@@ -196,7 +207,11 @@ describe('plan -> engine conversion', () => {
     const off = planToEngine(plan({ floorOn: false }));
     expect(off.inputs.floor).toBe(0);
     expect(off.inputs.shock.enabled).toBe(false);
-    expect(planToEngine(plan()).inputs.shock.enabled).toBe(true);
+    expect(planToEngine(plan()).inputs.shock.enabled).toBe(false); // off by default (rule 1.0.0)
+    const on = plan();
+    on.shock = { ...on.shock, on: true };
+    expect(planToEngine(on).inputs.shock.enabled).toBe(true);
+    expect(planToEngine({ ...on, floorOn: false }).inputs.shock.enabled).toBe(false);
   });
 
   it('January fields convert to today\'s dollars and the shock basis', () => {
@@ -298,7 +313,7 @@ describe('sanitizePlan on bad data', () => {
     expect(p.returnOverride).toBe(0.06);
     expect(p.fee).toBe(0);
     expect(p.floorOn).toBe(true);
-    expect(p.shock.variant).toBe('cliff');
+    expect(p.shock.variant).toBe('graduated');
     expect(p.shock.basis).toBe('nominal');
     expect(p.shock.deep).toBe(0.4);
     expect(p.socialSecurity.person1).toEqual({ mode: 'known', monthlyBenefitAtClaim: 20000, claimAge: 70, countedShare: 1 });

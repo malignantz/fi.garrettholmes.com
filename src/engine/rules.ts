@@ -6,6 +6,7 @@
 import {
   applyCollar,
   applyGuardrails,
+  guardrailInput,
   bonusOf,
   estimateReturn,
   onBasis,
@@ -159,7 +160,10 @@ export function combinedDecide(
   const factor = paymentFactor(r, H);
   const target = targetSpending(wealth, factor, inputs.tilt);
   const c = applyCollar(target, st.spendPrev, inputs.collar);
-  const total = applyGuardrails(target, c, st.spendPrev, inputs.guardrails);
+  // Guardrails test the collar's value, or last year's spending when the collar is off (rule 1.0.0).
+  const total = inputs.guardrails.enabled
+    ? applyGuardrails(target, guardrailInput(c, st.spendPrev, inputs.collar), st.spendPrev, inputs.guardrails)
+    : c;
   const F = inputs.floor;
   const base = updateBase(total, st.basePrev, F, inputs.baseGrowth, inputs.baseCapShare);
   const bonus = bonusOf(total, base);

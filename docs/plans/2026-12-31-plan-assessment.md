@@ -171,4 +171,40 @@ embed and the spreadsheet export.
 
 ## What the research found
 
-See the end of this page; filled in when the backtests were complete.
+The backtests ran on the rebuilt data (1871-2020, GDP-weighted ex-US) with the Python reference,
+fee 0.10% unless stated, for a $1,000,000 plan with a $30,000 floor. The result is rule version
+1.0.0 (`docs/spec/rule-v1.md`, decisions D28 to D36, `CHANGELOG.md`): the plan's rule with the shock
+rule off by default, and otherwise as specified.
+
+**B1, the shock rule** (`docs/research/b1-shock-rule.md`). It acts after only five calendar years
+(1920, 1930, 1931, 1937, 2008) and protects little: no failing start year added or removed at
+haircut 0 in 36 situations, and the highest floor up by $100 to $600. It deepens the cut a reader
+feels. Default plan, off / `cliff` / `graduated`: highest floor $31,500 / $31,500 / $31,600; largest
+one-year cut 39.0% / 65.3% / 48.9%. Shipped off; `graduated` on the nominal basis when switched on.
+
+**B2, bonds** (`docs/research/b2-bonds.md`). Bonds smoothed spending but did not secure the floor.
+With 20% bonds the largest cut fell from 65% to 53% (39% to 29% with the shock rule off), median
+lifetime spending fell 10% (24% at 60/40), and the highest floor rose by $800 to $1,700 at best.
+Spending a little less in stocks did better in all 24 equal-cost comparisons; both late-life glides
+did worse than staying in stocks. Stock share stays a constant, default 100%, no glide.
+
+**B3, the valuation signal** (`docs/research/b3-valuation-signal.md`). Kept unchanged. An ex-US
+dividend-yield proxy moved the return estimate by 0.12 points on average and the highest floor by
+$300 at most, and forecast worse than the US CAPE. A constant at the same average level (4.77%) did
+as well on failures (highest floor $32,000 against $31,500) but less smoothly (worst cut 68.9%
+against 65.3%). With hindsight CAPE explained about a quarter of 10-year returns; used in real time
+it did no better than the average. Live estimate 4.04% before fees against 3.78% for the tested
+US-only form.
+
+**B4, a cash buffer** (`docs/research/b4-cash-buffer.md`). Two years of the floor in bills, spent
+below a 10% drawdown, moved the highest floor by $0 to $300 (median $200) and the largest cut by 1
+to 2 points; held unspent, the cash cost a median $3,100 of floor. Dropped from the rule and the
+page.
+
+**Claims check** (`docs/research/claims-check.md`). Of the plan's eight backtest claims, two were
+reproduced (the 65% cut under `cliff`, the first-year arithmetic), one only with Social Security
+(the 3% floor never failing; without it 1906 fails), and five were not: the mix returned 6.47%
+real, not 6.7%; the highest floor is $31,900 (fee 0), not 3%; fixed 4% fails in 13 start years,
+not 6; tilt 110% fails; the median 60-year return is 6.38%. Under the frozen defaults (fee 0.10%):
+no failures with Social Security and 1906 and 1907 without; highest floor $31,500 with and $28,300
+without; largest cut 39.0% (1951 start, 2009).

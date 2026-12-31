@@ -16,9 +16,14 @@ Command line (prints the Part B measures for one variant):
     research/.venv/bin/python -I research/harness.py --glide 60:1,75:0.7
     research/.venv/bin/python -I research/harness.py --rule gk --json
 
-`make_plan` builds the brief's common set-up: $1,000,000, plan to age 100, 60/40 US/ex-US, 100%
-stocks, floor 3% of the portfolio, Social Security $1,800/month at 67 counted at 80% (when ss=True),
-fee 0.10% (override with fee=0.0 for the plan's own no-fee runs).
+`make_plan` builds the brief's common set-up with the rule-v1.0.0 defaults: $1,000,000, plan to age
+100, 60/40 US/ex-US, 100% stocks, floor 3% of the portfolio, Social Security $1,800/month at 67
+counted at 80% (when ss=True), fee 0.10% (override with fee=0.0 for the plan's own no-fee runs),
+shock rule off (`graduated` on the nominal basis when switched on).
+
+`make_brief_plan` is the same with the shock rule the research brief assumed: `cliff` on the nominal
+basis, switched on. The claims check and the Part B scripts (B2-B4) use it, so their published
+figures reproduce unchanged after the shock default changed.
 """
 
 from __future__ import annotations
@@ -43,6 +48,16 @@ def make_plan(age: int = 40, plan_to: int = 100, portfolio: float = 1_000_000.0,
     plan = R.default_plan(age=age, horizon=horizon, portfolio=portfolio, income=income,
                           floor=0.03 * portfolio if floor is None else floor)
     return R.clone(plan, **overrides)
+
+
+BRIEF_SHOCK = {"enabled": True, "variant": "cliff", "basis": "nominal"}
+
+
+def make_brief_plan(**kw) -> dict:
+    """make_plan with the research brief's shock rule (cliff, nominal, on). A `shock` override is
+    merged on top, so shock={"basis": "real"} gives cliff on the real basis."""
+    shock = {**BRIEF_SHOCK, **(kw.pop("shock", None) or {})}
+    return make_plan(shock=shock, **kw)
 
 
 def measures(paths: dict[int, list[dict]], plan: dict) -> dict:
@@ -120,7 +135,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--haircut", type=float, default=0.0)
     ap.add_argument("--tilt", type=float, default=1.0)
     ap.add_argument("--override", type=float, default=None, help="return override (rGross)")
-    ap.add_argument("--shock", default="cliff", choices=["cliff", "graduated", "half", "cliff-drawdown", "off"])
+    ap.add_argument("--shock", default="off", choices=["cliff", "graduated", "half", "cliff-drawdown", "off"],
+                    help="default off (rule 1.0.0); graduated is the variant offered when switched on")
     ap.add_argument("--basis", default="nominal", choices=["nominal", "real"])
     ap.add_argument("--stock-share", type=float, default=1.0)
     ap.add_argument("--glide", default=None, help="age:share points, e.g. 60:1,75:0.7")

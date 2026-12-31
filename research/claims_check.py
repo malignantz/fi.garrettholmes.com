@@ -8,7 +8,10 @@ docs/research/claims-check.md is written from this output.
 
 Set-up (brief): fee 0, haircut 0, age 40, plan to 100 (60 years), $1,000,000, 60/40 US/ex-US,
 100% stocks, floor $30,000, Social Security $1,800/month at 67 counted at 80% (and without),
-shock rule cliff on a nominal and on a real basis. Headline numbers are then repeated with fee 0.10%.
+shock rule cliff on a nominal and on a real basis (harness.make_brief_plan). Headline numbers are then
+repeated with fee 0.10%. A last block gives the default case under the frozen rule 1.0.0 defaults
+(shock rule off; and, for comparison, switched on as `graduated`), fee 0.10%, with and without
+Social Security: claims-check.md, "After the rule was frozen".
 """
 
 from __future__ import annotations
@@ -95,7 +98,7 @@ def scan_floor(plan, data, lo, hi, step=100):
 
 
 def combined_block(data, fee, ss, basis, label, scan=True):
-    plan = Hn.make_plan(fee=fee, haircut=0.0, ss=ss, shock={"basis": basis})
+    plan = Hn.make_brief_plan(fee=fee, haircut=0.0, ss=ss, shock={"basis": basis})
     res = Hn.run(plan, data)
     m, s = res["measures"], res["summary"]
     out = {"label": label, "fee": fee, "ss": ss, "basis": basis}
@@ -161,13 +164,59 @@ def combined_block(data, fee, ss, basis, label, scan=True):
 def comparison_block(data, fee, ss, label):
     out = {}
     for rule in ("fixed", "vanguard", "gk", "vpw"):
-        plan = Hn.make_plan(fee=fee, ss=ss, rule=rule)
+        plan = Hn.make_brief_plan(fee=fee, ss=ss, rule=rule)
         m = Hn.run(plan, data)["measures"]
         out[rule] = {"failed": m["failedStartYears"], "lowestSpend": m["lowestSpend"],
                      "worstCut": m["worstCut"], "firstDecadeMedian": m["firstDecadeMedian"],
                      "medianEndBalance": m["medianEndBalance"]}
         say(f"   {label} {rule:9s}: failed {len(m['failedStartYears'])} {m['failedStartYears']}; lowest "
             f"${m['lowestSpend']:,.0f}; worst cut {m['worstCut']:.1%}; first-decade median ${m['firstDecadeMedian']:,.0f}")
+    return out
+
+
+def worst_paid_cut(paths):
+    """Largest one-year cut in a year the portfolio still paid planned spending (run-out years left out)."""
+    best = None
+    for y, rows in paths.items():
+        for k in range(1, len(rows)):
+            prev, cur = rows[k - 1]["spendActual"], rows[k]["spendActual"]
+            if prev > 0 and not rows[k]["ranOut"]:
+                f = 1 - cur / prev
+                if best is None or f > best["fall"]:
+                    best = {"fall": f, "startYear": y, "year": rows[k]["year"], "age": rows[k]["age"]}
+    return best
+
+
+def frozen_block(data):
+    """The default case under the rule 1.0.0 defaults (shock off), fee 0.10%, SS on and off."""
+    say("\n== After the rule was frozen (rule %s defaults, fee 0.10%%, haircut 0, CAPE 39.8/21.5) ==" % R.RULE_VERSION)
+    out = []
+    for shock_label, shock in (("shock rule off (default)", None), ("shock rule on, graduated", {"enabled": True})):
+        for ss in (True, False):
+            kw = {"fee": 0.001, "haircut": 0.0, "ss": ss}
+            if shock:
+                kw["shock"] = shock
+            plan = Hn.make_plan(**kw)
+            res = Hn.run(plan, data)
+            m, s = res["measures"], res["summary"]
+            hf = R.highest_floor(plan, data)
+            lf = s["risk"]["largestFall"]
+            wp = worst_paid_cut(res["paths"])
+            ran = sorted(y for y, rows in res["paths"].items() if any(r["ranOut"] for r in rows))
+            row = {"shock": shock_label, "ss": ss, "firstYearTarget": R.first_year_target(plan),
+                   "failed": m["failedStartYears"], "ranOut": ran, "touchedFloor": m["touchedFloor"],
+                   "floorYears": m["floorYears"], "highestFloor": hf, "largestFall": lf, "worstPaidCut": wp,
+                   "lifetimeP10": m["lifetimeP10"], "lifetimeMedian": m["lifetimeMedian"],
+                   "shockYearsPerStart": m["shockYearsPerStart"]}
+            out.append(row)
+            say(f"-- {shock_label}, Social Security {'on' if ss else 'off'}")
+            say(f"   first-year target ${row['firstYearTarget']:,.2f}; $30,000 floor fails "
+                f"{m['failedStartYears'] or 'none'}; touched floor {m['touchedFloor']} ({m['floorYears']} floor-years)")
+            say(f"   highest floor never failing ${hf['floor']:,.0f} (of {hf['startYearsTested']} start years)")
+            say(f"   largest one-year cut {lf['fall']:.1%}: start {lf['startYear']}, year {lf['year']}, age {lf['age']}"
+                f"; largest in a year the floor was paid {wp['fall']:.1%} (start {wp['startYear']}, year {wp['year']})")
+            say(f"   lifetime spending p10 ${m['lifetimeP10']:,.0f}, median ${m['lifetimeMedian']:,.0f}; "
+                f"shock years per start {m['shockYearsPerStart']:.2f}")
     return out
 
 
@@ -198,10 +247,10 @@ def main() -> int:
         "GDP-weighted, JST exchange rates as recorded": data_variant(data, csvrows, "exUsGdpAsRecorded"),
     }
     for name, d in variants.items():
-        plan = Hn.make_plan(fee=0.0)
+        plan = Hn.make_brief_plan(fee=0.0)
         m = Hn.run(plan, d)["measures"]
         hf = R.highest_floor(plan, d)
-        fx = Hn.run(Hn.make_plan(fee=0.0, rule="fixed"), d)["measures"]
+        fx = Hn.run(Hn.make_brief_plan(fee=0.0, rule="fixed"), d)["measures"]
         ys = list(range(1880, 2021))
         g = geo([0.6 * d["usStock"][y] + 0.4 * d["exUsStock"][y] for y in ys])
         sens[name] = {"floor3_failed": m["failedStartYears"], "highestFloor": hf["floor"],
@@ -209,16 +258,18 @@ def main() -> int:
         say(f"   {name}: 60/40 geometric 1880-2020 {g:.2%}; 3% floor fails {m['failedStartYears'] or 'none'}; "
             f"highest floor ${hf['floor']:,.0f}; fixed 4% fails {len(fx['failedStartYears'])} "
             f"{fx['failedStartYears']}; worst cut {m['worstCut']:.1%}")
-    plan = Hn.make_plan(fee=0.0, wUS=1.0)
+    plan = Hn.make_brief_plan(fee=0.0, wUS=1.0)
     m = Hn.run(plan, data)["measures"]
     hf = R.highest_floor(plan, data)
-    fx = Hn.run(Hn.make_plan(fee=0.0, rule="fixed", wUS=1.0), data)["measures"]
+    fx = Hn.run(Hn.make_brief_plan(fee=0.0, rule="fixed", wUS=1.0), data)["measures"]
     sens["US only (wUS = 1)"] = {"floor3_failed": m["failedStartYears"], "highestFloor": hf["floor"],
                                  "fixed4_failed": fx["failedStartYears"], "worstCut": m["worstCut"]}
     say(f"   US only (wUS = 1, CAPE weights 1/0): 3% floor fails {m['failedStartYears'] or 'none'}; highest floor "
         f"${hf['floor']:,.0f}; fixed 4% fails {len(fx['failedStartYears'])} {fx['failedStartYears']}; "
         f"worst cut {m['worstCut']:.1%}")
     result["sensitivity"] = sens
+
+    result["frozen"] = frozen_block(data)
 
     (OUT / "claims-check.json").write_text(json.dumps(result, indent=1, default=str) + "\n")
     (OUT / "claims-check.txt").write_text("\n".join(LINES) + "\n")

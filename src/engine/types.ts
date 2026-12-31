@@ -25,9 +25,9 @@ export type ValuationSignal = 'us' | 'blended' | 'none';
 export type YearStatus = 'normal' | 'shock' | 'recovery';
 
 export interface ShockParams {
-  /** Shock rule switch. The rule is also inactive whenever the floor F is 0 (spec section 7). */
+  /** Shock rule switch; default false (rule 1.0.0). The rule is also inactive whenever the floor F is 0 (spec section 7). */
   enabled: boolean;
-  /** Fall (decimal, positive) in last year's return that triggers a bunker year; default 0.20. */
+  /** 'cliff' and 'half': fall (decimal, positive) in last year's return that triggers a bunker year; default 0.20. */
   bunker: number;
   /** Fall (decimal, positive) that also triggers a recovery year the year after; default 0.30. */
   deep: number;
@@ -35,7 +35,10 @@ export interface ShockParams {
   recoveryShare: number;
   /** Return basis of the test; default 'nominal'. */
   basis: ReturnBasis;
-  /** Variant; default 'cliff'. */
+  /**
+   * Variant; default 'graduated' (rule 1.0.0). The page offers 'graduated' and 'cliff'; 'half' and
+   * 'cliff-drawdown' are kept for the version 2 sandbox.
+   */
   variant: ShockVariant;
   /** 'graduated' only: fall (decimal) at which the bonus starts to shrink; default 0.10. */
   gradStart?: number;

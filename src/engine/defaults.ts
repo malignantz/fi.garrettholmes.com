@@ -10,13 +10,18 @@ import type {
   VpwParams,
 } from './types';
 
+/**
+ * Shock rule (spec section 8, rule 1.0.0): off by default; switched on, the variant is 'graduated'
+ * on the nominal basis (the bonus shrinks in a straight line from a 10% fall to none at 30%, and
+ * half the bonus is paid the year after a fall of 30% or more). 'cliff' is the all-or-nothing form.
+ */
 export const DEFAULT_SHOCK: Readonly<ShockParams> = Object.freeze({
-  enabled: true,
+  enabled: false,
   bunker: 0.2,
   deep: 0.3,
   recoveryShare: 0.5,
   basis: 'nominal',
-  variant: 'cliff',
+  variant: 'graduated',
   gradStart: 0.1,
   halfShare: 0.5,
   drawdown: 0.2,

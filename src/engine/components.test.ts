@@ -3,6 +3,7 @@ import {
   applyCollar,
   applyGuardrails,
   bonusOf,
+  guardrailInput,
   estimateReturn,
   horizonAt,
   nextBalance,
@@ -158,8 +159,19 @@ describe('collar and guardrails (section 6, off in version 1)', () => {
     // c well below target: raise, at most to 80% of target
     expect(applyGuardrails(100, 70, 60, g)).toBeCloseTo(69, 12);
     expect(applyGuardrails(100, 100, 100, g)).toBe(100);
-    // with the collar off the spec passes c = target, so guardrails change nothing
-    expect(applyGuardrails(100, 100, 300, g)).toBe(100);
+  });
+  it('with the collar off, guardrails compare last year\'s spending with the target (rule 1.0.0)', () => {
+    const g = { ...DEFAULT_GUARDRAILS, enabled: true };
+    const on = { ...DEFAULT_COLLAR, enabled: true };
+    expect(guardrailInput(100, 300, DEFAULT_COLLAR)).toBe(300);
+    expect(guardrailInput(105, 300, on)).toBe(105);
+    expect(guardrailInput(100, null, DEFAULT_COLLAR)).toBe(100);
+    // 300 > 1.25 x 100: cut 10% from last year's 300
+    expect(applyGuardrails(100, guardrailInput(100, 300, DEFAULT_COLLAR), 300, g)).toBeCloseTo(270, 12);
+    // inside the band: spending holds at last year's level
+    expect(applyGuardrails(100, guardrailInput(100, 110, DEFAULT_COLLAR), 110, g)).toBe(110);
+    // 60 < 0.8 x 100: raise to min(80, 69)
+    expect(applyGuardrails(100, guardrailInput(100, 60, DEFAULT_COLLAR), 60, g)).toBeCloseTo(69, 12);
   });
 });
 
@@ -195,7 +207,22 @@ describe('base and bonus (section 7)', () => {
 });
 
 describe('shock rule (section 8)', () => {
-  const P: ShockParams = { ...DEFAULT_SHOCK };
+  it('is off by default; switched on, it is graduated on the nominal basis (rule 1.0.0)', () => {
+    expect(DEFAULT_SHOCK.enabled).toBe(false);
+    expect(DEFAULT_SHOCK.variant).toBe('graduated');
+    expect(DEFAULT_SHOCK.basis).toBe('nominal');
+    expect(DEFAULT_SHOCK.gradStart).toBe(0.1);
+    expect(DEFAULT_SHOCK.deep).toBe(0.3);
+    expect(DEFAULT_SHOCK.recoveryShare).toBe(0.5);
+    const call = (enabled: boolean, r: number) =>
+      shockStatus({ params: { ...DEFAULT_SHOCK, enabled }, floor: 30000, retPrev: r, retPrev2: null });
+    expect(call(false, -0.5)).toEqual({ status: 'normal', bonusShare: 1 });
+    expect(call(true, -0.25).status).toBe('shock');
+    expect(call(true, -0.25).bonusShare).toBeCloseTo(0.25, 12);
+  });
+
+  // The tests below are for 'cliff' unless they say otherwise.
+  const P: ShockParams = { ...DEFAULT_SHOCK, enabled: true, variant: 'cliff' };
   const st = (retPrev: number | null, retPrev2: number | null, extra: Partial<ShockParams> = {}, F = 30000) =>
     shockStatus({ params: { ...P, ...extra }, floor: F, retPrev, retPrev2 });
 
@@ -278,6 +305,23 @@ describe('withdrawal, shortfall, failure (section 9)', () => {
     const s = settleSpending(40000, 0, 0, 1000, 0);
     expect(s.failed).toBe(false);
     expect(s.ranOut).toBe(true);
+  });
+  it('a one-off cost larger than the portfolio: spending is not negative, ran out, no failure at F = 0 (rule 1.0.0)', () => {
+    // spend 12,000, income 30,000, cost 200,000, portfolio 50,000: need 182,000, unpaid 132,000
+    const s = settleSpending(12000, 30000, -200000, 50000, 0);
+    expect(s.withdrawal).toBe(50000);
+    expect(s.unpaid).toBe(132000);
+    expect(s.shortfall).toBe(12000);
+    expect(s.spendActual).toBe(0);
+    expect(s.failed).toBe(false);
+    expect(s.ranOut).toBe(true);
+    // planned spending of 0 and an unpayable cost is still reported
+    const z = settleSpending(0, 0, -200000, 50000, 0);
+    expect(z.spendActual).toBe(0);
+    expect(z.failed).toBe(false);
+    expect(z.ranOut).toBe(true);
+    // with a floor the year fails
+    expect(settleSpending(12000, 30000, -200000, 50000, 8000).failed).toBe(true);
   });
   it('comparison settlement limits w to P + oneOff', () => {
     const s = settleWithdrawal(5000, 1000, 2000, 1000);

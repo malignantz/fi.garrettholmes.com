@@ -148,3 +148,32 @@ The fee comes off `r` and off every year's return (spec section 3 and 9).
 keeps only markets that survived. The plan's old scripts are gone, so the differences cannot be
 traced line by line; the sensitivity table shows that the ex-US construction alone moves the fixed-4%
 count from 4 to 13 and the highest floor from $31,900 to $36,300.
+
+## After the rule was frozen
+
+Added 2026-12-31, when rule version 1.0.0 was frozen (`docs/spec/rule-v1.md`, `CHANGELOG.md`). The
+default case under the frozen defaults: shock rule off, fee 0.10%, haircut 0, the brief's set-up
+otherwise ($1,000,000, age 40 to 100, 100% stocks 60/40 US/ex-US, $30,000 floor, tilt 100%, CAPE
+39.8 / 21.5 for today's figure). The two right-hand columns switch the shock rule on in its
+default form, `graduated` on the nominal basis, for comparison. Computed by the last block of
+`research/claims_check.py` (`research/out/claims-check.txt`, key `frozen` in the JSON).
+
+| | Shock off, SS on | Shock off, SS off | Graduated, SS on | Graduated, SS off |
+| --- | --- | --- | --- | --- |
+| First-year target today | $46,426 | $41,489 | $46,426 | $41,489 |
+| $30,000 floor: failing start years | none | 1906, 1907 | none | 1906, 1907 |
+| Touching the floor (floor-years) | 23 (84) | 42 (462) | 24 (84) | 42 (445) |
+| Highest floor never failing | $31,500 | $28,300 | $31,600 | $28,400 |
+| Largest one-year cut | 39.0% (1951 start, 2009) | 100% (1906 start runs out in 1953, at 87) | 48.9% (1921 start, 1938) | 100% (1906 start runs out in 1954, at 88) |
+| Largest cut in a year the portfolio still paid | 39.0% (1951 start, 2009) | 43.4% (1951 start, 2009) | 48.9% (1921 start, 1938) | 48.8% (1921 start, 1938) |
+| Lifetime spending, 10th percentile / median | $42,265 / $65,986 | $37,103 / $61,063 | $42,796 / $66,316 | $37,229 / $61,218 |
+
+- With Social Security the default plan never failed in the 81 start years, and the highest floor
+  that never failed is $31,500, the same as under the old `cliff` default. Without Social Security
+  it fails in the 1906 and 1907 start years. The "never failed" claim on the page keeps the
+  Social Security condition and the 81-overlapping-windows caveat.
+- The largest one-year cut in the default is now 39.0% (1951 start, 2009), not 65.3% (1921 start, 1931),
+  which was the `cliff` shock rule's. It comes from amortising a balance that has just fallen, and
+  the page shows it whatever the shock setting.
+- The verdict table above is unchanged: it describes the build plan's set-up (shock rule `cliff`),
+  which `research/claims_check.py` still runs through `harness.make_brief_plan`.

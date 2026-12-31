@@ -234,7 +234,7 @@ def one_case(args):
     data = R.load_returns()
     idx = stock_index(data)
     buf = {**BASE, **VARIANTS[name]}
-    plan = Hn.make_plan(age=age, ss=ss, fee=FEE, haircut=hc)
+    plan = Hn.make_brief_plan(age=age, ss=ss, fee=FEE, haircut=hc)
     paths = run_buffer(plan, data, buf, idx)
     m = Hn.measures(paths, plan)
     m.update(buffer_stats(paths))
@@ -251,7 +251,7 @@ def check_identity() -> None:
     for age in (40, 65):
         for ss in (True, False):
             for hc in (0.0, 0.02):
-                plan = Hn.make_plan(age=age, ss=ss, fee=FEE, haircut=hc)
+                plan = Hn.make_brief_plan(age=age, ss=ss, fee=FEE, haircut=hc)
                 ref = R.run_historical(plan, data)
                 for trig in ("balance-real", "index-nominal", "never"):
                     got = run_buffer(plan, data, {**BASE, "trigger": trig}, idx)
@@ -328,7 +328,7 @@ def timing_facts() -> str:
     idx = stock_index(data)
     L = ["## Timing (SS on, haircut 0)"]
     for age in (40, 65):
-        plan = Hn.make_plan(age=age, fee=FEE)
+        plan = Hn.make_brief_plan(age=age, fee=FEE)
         for name in ("2y (brief)", "2y nominal balance", "2y index"):
             p = run_buffer(plan, data, {**BASE, **VARIANTS[name]}, idx)
             first = sorted(next((r["age"] - age for r in rows if r["fromBuffer"] > 0), 999) for rows in p.values())
@@ -340,7 +340,7 @@ def timing_facts() -> str:
             L.append(f"age {age}, {name}: median first use in year {first[len(first) // 2]}, buffer holds money in "
                      f"{held:.0%} of years, trigger on by decade of the plan "
                      + ", ".join(f"{sum(v) / len(v):.0%}" for _, v in sorted(by_dec.items())))
-    plan = Hn.make_plan(age=65, fee=FEE)
+    plan = Hn.make_brief_plan(age=65, fee=FEE)
     for y in (1929, 1966, 1973):
         for name in ("none", "2y (brief)", "2y index"):
             rows = run_buffer(plan, data, {**BASE, **VARIANTS[name]}, idx, [y])[y]

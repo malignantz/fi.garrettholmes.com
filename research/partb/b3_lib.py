@@ -96,7 +96,7 @@ def load_data(construction: str | None = None, smooth: int = 5) -> dict:
 
 
 def plan_for(sit: dict, signal: str, **over) -> dict:
-    return Hn.make_plan(age=sit["age"], ss=sit["ss"], fee=0.001, haircut=sit["haircut"],
+    return Hn.make_brief_plan(age=sit["age"], ss=sit["ss"], fee=0.001, haircut=sit["haircut"],
                         valuationSignal=signal, capeUS=TODAY["capeUS"], capeEx=TODAY["capeEx"], **over)
 
 

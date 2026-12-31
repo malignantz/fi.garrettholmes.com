@@ -88,10 +88,29 @@ describe('fixed-return path (section 10)', () => {
 
 describe('shock rule on a supplied path', () => {
   const real = [0.05, -0.25, 0.1, -0.35, 0.05, 0.05, -0.36, -0.22, 0.05, 0.05, 0.05];
+  // These tests switch the shock rule on as 'cliff' (all or nothing) unless they say otherwise.
   const run = (over: Partial<EngineInputsInit> = {}, inflation?: number[], r = real) => {
-    const inp = inputs({ horizon: r.length, ...over });
+    const inp = inputs({ horizon: r.length, ...over, shock: { enabled: true, variant: 'cliff', ...(over.shock ?? {}) } });
     return simulateSupplied(inp, suppliedPath(inp, { portfolioReal: r, inflation }));
   };
+
+  it('is off by default (rule 1.0.0)', () => {
+    const inp = inputs({ horizon: real.length });
+    const rows = simulateSupplied(inp, suppliedPath(inp, { portfolioReal: real })).rows;
+    expect(rows.every((x) => x.status === 'normal' && x.spend === x.base + x.bonus)).toBe(true);
+  });
+
+  it('switched on, the default variant is graduated', () => {
+    const inp = inputs({ horizon: real.length, shock: { enabled: true } });
+    const rows = simulateSupplied(inp, suppliedPath(inp, { portfolioReal: real })).rows;
+    expect(rows.map((x) => x.status)).toEqual([
+      'normal', 'normal', 'shock', 'normal', 'shock', 'recovery', 'normal', 'shock', 'shock', 'normal', 'normal',
+    ]);
+    expect(rows[2].bonusShare).toBeCloseTo(0.25, 12); // after -25%
+    expect(rows[4].bonusShare).toBe(0); // after -35%
+    expect(rows[5].bonusShare).toBe(0.5); // the year after -35%
+    expect(rows[8].bonusShare).toBeCloseTo(0.4, 12); // after -22% (0.4) with -36% the year before (0.5): the smaller wins
+  });
 
   it('shock after -25%, recovery after -35%, shock over recovery', () => {
     const rows = run().rows;
@@ -204,12 +223,23 @@ describe('failure and shortfall accounting', () => {
     expect(res2.rows[0].spendActual).toBe(10000);
     expect(res2.failed).toBe(false);
     expect(res2.ranOut).toBe(true);
-    // a cost larger than the whole portfolio makes spendActual negative, which the spec's test
-    // counts as a failure even at F = 0 (recorded in docs/research/spec-questions.md)
+    // A cost larger than the whole portfolio: the unpaid part of a cost is not spending, so
+    // spending stays at 0 or above and a plan with no floor does not fail; it runs out (rule 1.0.0,
+    // spec section 9; before 1.0.0 spendActual went negative and the year counted as a failure).
     const inp3 = inputs({ portfolio: 100000, horizon: 12, floor: 0, oneOff: [0, 0, -1e6] });
     const res3 = simulateSupplied(inp3, suppliedPath(inp3, { portfolioReal: new Array(12).fill(0) }));
-    expect(res3.rows[2].spendActual).toBeLessThan(0);
-    expect(res3.failed).toBe(true);
+    expect(res3.rows.every((x) => x.spendActual >= 0)).toBe(true);
+    expect(res3.rows[2].ranOut).toBe(true);
+    expect(res3.failed).toBe(false);
+    expect(res3.ranOut).toBe(true);
+    // With outside income the cost takes that too: planned spending above 0, actual spending 0.
+    const inp4 = inputs({ portfolio: 100000, horizon: 12, floor: 0, income: new Array(30).fill(120000), oneOff: [0, 0, -1e6] });
+    const r4 = simulateSupplied(inp4, suppliedPath(inp4, { portfolioReal: new Array(12).fill(0) })).rows;
+    expect(r4[2].spend).toBeGreaterThan(0);
+    expect(r4[2].spendActual).toBe(0);
+    expect(r4[2].shortfall).toBe(r4[2].spend);
+    expect(r4[2].failed).toBe(false);
+    expect(r4[2].ranOut).toBe(true);
   });
 
   it('one-offs: a gift arriving lowers the withdrawal, a cost raises it', () => {

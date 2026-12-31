@@ -62,7 +62,7 @@ research/.venv/bin/python -I research/harness.py --rule gk
 
 Options: `--age`, `--plan-to`, `--portfolio`, `--floor` (default 3% of the portfolio; 0 = off),
 `--no-ss`, `--fee` (default 0.001), `--haircut`, `--tilt`, `--override`, `--shock`
-(`cliff|graduated|half|cliff-drawdown|off`), `--basis` (`nominal|real`), `--stock-share`, `--glide`,
+(`off|graduated|cliff|half|cliff-drawdown`, default `off` as in rule 1.0.0), `--basis` (`nominal|real`), `--stock-share`, `--glide`,
 `--signal` (`us|blended|none`), `--collar`, `--guardrails`, `--rule`
 (`combined|fixed|vanguard|gk|vpw`), `--json`.
 
@@ -81,12 +81,20 @@ rows = R.simulate(plan, R.historical_market(data, 1966, plan["horizon"]))   # on
 ```
 
 - `make_plan(age, plan_to=100, portfolio, ss=True, ss_monthly, ss_age, ss_share, floor=None, **overrides)`:
-  the brief's set-up. Overrides use the keys of `docs/spec/data-format.md`; nested dicts (`shock`,
-  `collar`, `guardrails`) merge.
+  the brief's set-up with the rule 1.0.0 defaults (shock rule off). Overrides use the keys of
+  `docs/spec/data-format.md`; nested dicts (`shock`, `collar`, `guardrails`) merge.
+- `make_brief_plan(...)`: the same with the shock rule the research brief assumed (`cliff`,
+  nominal, on). `claims_check.py` and the B2-B4 scripts use it, so their published figures still
+  reproduce; `claims_check.py` ends with the frozen-default figures ("After the rule was frozen" in
+  `docs/research/claims-check.md`).
 - Shock variants live in `rule.shock_status` (one function); parameters `shock.gradStart` (0.10),
-  `shock.halfShare` (0.5), `shock.drawdown` (0.20).
+  `shock.halfShare` (0.5), `shock.drawdown` (0.20). Switched on with no variant, the shock rule is
+  `graduated` (spec section 8).
+- `rule.RULE_VERSION` is the rule version the reference files are written for; it must equal
+  `RULE_VERSION` in `src/engine/VERSION.ts`.
 - Valuation signal: `valuationSignal="blended"` needs a `valuationEx` array added to `returns.json`
-  (B3 will build it; `rule.load_returns` and `historical_market` already read it).
+  (B3 built a proxy in `research/partb/` and did not adopt it, so the shipped file has none;
+  `rule.load_returns` and `historical_market` read it if present).
   `valuationSignal="none"` fixes the stock return estimate at 4.5%.
 - For alternative data (the cash buffer, other ex-US constructions) pass a modified copy of `data`:
   `d = dict(data); d["exUsStock"] = {...}`. `research/out/series.csv` holds the equal-weighted and

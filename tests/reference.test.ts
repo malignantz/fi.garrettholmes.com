@@ -14,6 +14,7 @@ import {
   replayStartYear,
   riskSummary,
   ruleFor,
+  RULE_VERSION,
   simulateFixed,
   simulateHistorical,
   thisYear,
@@ -105,6 +106,14 @@ const inputsOf = (c: RefCase): EngineInputs => withDefaults(c.inputs);
 const paths = load('./reference/paths.json');
 const thisYearDoc = load('./reference/this-year.json');
 const summaryDoc = load('./reference/summary-default.json');
+
+describe('reference: rule version', () => {
+  it.skipIf(!paths && !thisYearDoc && !summaryDoc)('every reference file was written for this RULE_VERSION', () => {
+    for (const doc of [paths, thisYearDoc, summaryDoc]) {
+      if (doc) expect((doc as { ruleVersion?: string }).ruleVersion).toBe(RULE_VERSION);
+    }
+  });
+});
 
 describe('reference: year-by-year paths (tests/reference/paths.json)', () => {
   if (!paths) {
@@ -204,7 +213,7 @@ describe('reference: summary for the default plan (tests/reference/summary-defau
         portfolioNeededFor30000: { portfolio: portfolioSolve.value, startYearsTested: portfolioSolve.startYearsTested },
       },
     };
-    const { generated: _g, inputs: _i, ...expected } = c as Record<string, unknown>;
+    const { generated: _g, ruleVersion: _v, inputs: _i, ...expected } = c as Record<string, unknown>;
     const out: string[] = [];
     diff(expected, actual, 'summary', '', out);
     expect(out).toEqual([]);

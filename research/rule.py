@@ -9,8 +9,8 @@ so both implementations see identical numbers.
 
 Plan inputs use the key names of docs/spec/data-format.md (`inputs` of a reference case). See
 `default_plan()` for every key and its default. Keys this module adds beyond data-format.md, all
-optional and all defaulting to the spec's behaviour:
-    shock.variant         "cliff" (spec) | "graduated" | "half" | "cliff-drawdown" | "off"
+optional and all defaulting to the spec's behaviour (rule version 1.0.0):
+    shock.variant         "graduated" (default when shock.enabled) | "cliff" | "half" | "cliff-drawdown" | "off"
     shock.gradStart       graduated: fall at which the bonus starts to shrink (0.10)
     shock.halfShare       half: share of the bonus paid after a fall >= bunker (0.5)
     shock.drawdown        cliff-drawdown: required fall below the earlier peak balance (0.20)
@@ -29,6 +29,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RETURNS_JSON = ROOT / "src" / "data" / "returns.json"
+
+RULE_VERSION = "1.0.0"  # docs/spec/rule-v1.md; must equal RULE_VERSION in src/engine/VERSION.ts
 
 MONEY_EPS = 0.005  # half a cent, sections 9 and 12
 R_EPS = 1e-9       # section 3: |r| < 1e-9 is the r = 0 limit
@@ -57,7 +59,8 @@ def load_returns(path: str | Path = RETURNS_JSON) -> dict:
 # ---------------------------------------------------------------------------------------------
 
 def default_plan(**overrides) -> dict:
-    """The site's default plan (build plan defaults, fee 0.10%, no Social Security).
+    """The site's default plan (rule-v1.md section 16: fee 0.10%, shock rule off and `graduated`
+    when switched on), with no Social Security and the reference CAPE values 39.8 / 21.5.
 
     Pass keyword overrides; nested dicts (shock, collar, guardrails) are merged key by key.
     `income` and `oneOff` default to zero arrays of length horizon + 10.
@@ -82,8 +85,8 @@ def default_plan(**overrides) -> dict:
         "tilt": 1.0,
         "baseGrowth": 0.04,
         "baseCapShare": 2.0 / 3.0,
-        "shock": {"enabled": True, "bunker": 0.2, "deep": 0.3, "recoveryShare": 0.5,
-                  "basis": "nominal", "variant": "cliff"},
+        "shock": {"enabled": False, "bunker": 0.2, "deep": 0.3, "recoveryShare": 0.5,
+                  "basis": "nominal", "variant": "graduated"},
         "collar": {"enabled": False, "maxRaise": 0.05, "maxCut": 0.03},
         "guardrails": {"enabled": False, "upper": 1.25, "lower": 0.8, "cut": 0.1, "raise": 0.15},
     }
@@ -210,9 +213,16 @@ def apply_collar(target: float, spendPrev: float | None, collar: dict) -> float:
     return min(max(target, spendPrev * (1.0 - collar["maxCut"])), spendPrev * (1.0 + collar["maxRaise"]))
 
 
+def guardrail_input(target: float, c: float, spendPrev: float | None, collar: dict) -> float:
+    """Section 6: the value the guardrails test. The collar's value when the collar is on;
+    last year's spending when it is off (rule 1.0.0, spec question 1); target in a first year."""
+    if collar.get("enabled") or spendPrev is None:
+        return c
+    return spendPrev
+
+
 def apply_guardrails(target: float, c: float, spendPrev: float | None, g: dict) -> float:
-    """Section 6, guardrails g. `c` is the collar value, or `target` when the collar is off
-    (as the spec says; see docs/research/spec-questions.md: with the collar off this is a no-op)."""
+    """Section 6, guardrails g. `c` is the value tested: see `guardrail_input`."""
     if not g.get("enabled") or spendPrev is None:
         return c
     if c > g["upper"] * target:
@@ -242,16 +252,16 @@ def shock_status(shock: dict, F: float, retPrev: float | None, retPrev2: float |
     Returns (status, bonusShare): spend = base + bonusShare * bonus.
     The shock rule is off when the floor is off (F == 0), section 7.
     Variants:
-      cliff           spec: share 0 after a fall >= bunker; recovery share the year after a fall >= deep
-      graduated       share falls linearly from 1 at a fall of gradStart to 0 at a fall of deep;
-                      recovery share the year after a fall >= deep
+      graduated       default when on: share falls linearly from 1 at a fall of gradStart to 0 at a
+                      fall of deep; recovery share the year after a fall >= deep
+      cliff           all or nothing: share 0 after a fall >= bunker; recovery share after deep
       half            share halfShare after a fall >= bunker, 0 after a fall >= deep; recovery after deep
       cliff-drawdown  cliff, applied only when in_drawdown (balance >= drawdown below earlier peak)
       off             always normal
     When both a fall rule and a recovery apply, the smaller share wins (for cliff this is exactly
     the spec's "a new shock takes precedence over a recovery year").
     """
-    variant = shock.get("variant", "cliff")
+    variant = shock.get("variant", "graduated")
     if not shock.get("enabled") or variant == "off" or F <= 0:
         return "normal", 1.0
     if variant == "cliff-drawdown" and not in_drawdown:
@@ -303,7 +313,8 @@ def decide(ctx: dict) -> dict:
     target = W * factor * ctx["tilt"]
     spendPrev = ctx.get("spendPrev")
     c = apply_collar(target, spendPrev, ctx["collar"])
-    T = apply_guardrails(target, c, spendPrev, ctx["guardrails"])
+    g = ctx["guardrails"]
+    T = apply_guardrails(target, guardrail_input(target, c, spendPrev, ctx["collar"]), spendPrev, g) if g.get("enabled") else c
     F = ctx["F"]
     base, bonus = base_and_bonus(T, F, ctx.get("basePrev"), ctx["baseGrowth"], ctx["baseCapShare"])
     status, share = shock_status(ctx["shock"], F, ctx.get("retPrev"), ctx.get("retPrev2"), ctx.get("inDrawdown"))
@@ -419,9 +430,11 @@ def simulate_combined(plan: dict, market: list[dict], y0: int | None = None) -> 
         one = at(plan["oneOff"], k)
         need = d["spend"] - inc - one
         withdrawal = min(need, P)
-        shortfall = need - withdrawal
+        unpaid = need - withdrawal
+        shortfall = min(unpaid, d["spend"])  # section 9: an unpaid cost beyond spending is not spending
         spendActual = d["spend"] - shortfall
         failed = spendActual < F - MONEY_EPS
+        ranOut = unpaid > MONEY_EPS
         if m.get("fixed"):
             realReturn = d["r"]
         else:
@@ -434,7 +447,7 @@ def simulate_combined(plan: dict, market: list[dict], y0: int | None = None) -> 
             "target": d["target"], "base": d["base"], "bonus": d["bonus"], "spend": d["spend"],
             "spendActual": spendActual, "withdrawal": withdrawal, "income": inc, "oneOff": one,
             "status": d["status"], "realReturn": realReturn, "nominalReturn": nominalReturn,
-            "endBalance": endBalance, "failed": failed,
+            "endBalance": endBalance, "failed": failed, "ranOut": ranOut,
         })
         # carry state into next year
         peak = P if peak is None else max(peak, P)
@@ -547,7 +560,7 @@ def simulate_comparison(plan: dict, market: list[dict]) -> list[dict]:
             "year": m["year"], "age": plan["age"] + k, "balance": P, "scheduled": sched, "withdrawal": w,
             "income": inc, "oneOff": one, "spend": spend, "spendActual": spend, "status": "normal",
             "realReturn": realReturn, "nominalReturn": nominalReturn, "endBalance": endBalance,
-            "failed": failed,
+            "failed": failed, "ranOut": failed,
         })
         infl_prev = m["inflation"]
         nom_prev = nominalReturn
