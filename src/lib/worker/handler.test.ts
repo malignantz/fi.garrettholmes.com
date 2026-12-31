@@ -54,6 +54,24 @@ describe('engine worker handler', () => {
     expect(c.fixedPercentiles!.spend.p50[0]).toBeCloseTo(0.035 * plan.portfolio + 12 * 1800 * 0 * 0.8, 0);
   });
 
+  it('compare adds first-year spending, the spread of yearly spending and ran-out start years', () => {
+    const c = handle('compare', { plan, january: false, options: { rate: 0.04 } });
+    const fixed = c.entries.find((e) => e.rule === 'fixed')!;
+    expect(fixed.firstYear).toBeCloseTo(0.04 * plan.portfolio, 6);
+    const combined = c.entries.find((e) => e.rule === 'combined')!;
+    expect(combined.firstYear).toBeCloseTo(planSimulate(plan, data).fixed.rows[0].spendActual, 6);
+    for (const e of c.entries) {
+      const s = e.spread!;
+      expect(s.lowest).toBeLessThanOrEqual(s.p10);
+      expect(s.p10).toBeLessThanOrEqual(s.median);
+      expect(s.median).toBeLessThanOrEqual(s.p90);
+      expect(s.p90).toBeLessThanOrEqual(s.highest);
+      expect(s.lowest).toBeCloseTo(e.summary.lowestYear.worst, 6);
+      expect(Array.isArray(e.ranOutStartYears)).toBe(true);
+    }
+    expect(JSON.stringify(c)).not.toMatch(/NaN|Infinity/);
+  });
+
   it('solvers answer', () => {
     const s = handle('safeFloor', { plan, january: false });
     expect(s.value === null || s.value > 0).toBe(true);

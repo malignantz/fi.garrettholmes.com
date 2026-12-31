@@ -1,8 +1,264 @@
-<!-- Placeholder: replaced by the author who builds this section. The id and heading are final. -->
+<!--
+  "Replay one start year": one past start year, year by year. Base and bonus bars with the floor,
+  the balance, a table, and a two-sentence summary. The risk strip also picks the year here.
+-->
 <script lang="ts">
+  import { app } from '../state/app.svelte';
   import Section from '../ui/Section.svelte';
+  import DataTable from '../ui/DataTable.svelte';
+  import Notice from '../ui/Notice.svelte';
+  import type { Column } from '../ui/table';
+  import type { YearRow } from '../../engine/types';
+  import AgeChart from '../charts/AgeChart.svelte';
+  import Legend from './parts/Legend.svelte';
+  import Readout from './parts/Readout.svelte';
+  import ReplayBars from './parts/ReplayBars.svelte';
+  import SlotNote from './parts/SlotNote.svelte';
+  import { results } from './parts/shared.svelte';
+  import { replaySummary, shockWords } from './parts/replaySummary';
+  import { money, percent, percentShort } from '../format';
+  import { plural } from '../charts/scale';
+
+  const sim = $derived(app.sim.data);
+  const range = $derived(sim?.replayRange ?? null);
+  const floor = $derived(sim?.floor ?? app.floor);
+  const horizon = $derived(sim?.horizon ?? app.thisYear.horizon);
+  const badYear = $derived(sim?.badYear?.startYear ?? null);
+
+  $effect(() => {
+    app.ensureReplay(results.replayYear);
+  });
+  const slot = $derived(app.replay);
+  const path = $derived(slot.data);
+  const current = $derived(path && path.startYear === results.replayYear ? path : null);
+  const shown = $derived(path);
+  const rows = $derived(shown?.rows ?? []);
+
+  const years = $derived.by(() => {
+    if (!range) return [] as number[];
+    const out: number[] = [];
+    for (let y = range.first; y <= range.partialLast; y++) out.push(y);
+    return out;
+  });
+  const yearsLeft = (y: number) => (range ? range.dataLastYear - y + 1 : 0);
+  const partialNote = (y: number) => (range && y + horizon - 1 > range.dataLastYear ? ` (data end after ${plural(yearsLeft(y), 'year')})` : '');
+
+  const quick = $derived.by(() => {
+    const list: { year: number; label: string }[] = [
+      { year: 1929, label: '1929' },
+      { year: 1966, label: '1966' },
+      { year: 2000, label: '2000' },
+    ];
+    if (badYear !== null && !list.some((q) => q.year === badYear)) list.push({ year: badYear, label: `${badYear}, a bad case` });
+    return list.filter((q) => !range || (q.year >= range.first && q.year <= range.partialLast));
+  });
+
+  function pick(y: number): void {
+    if (Number.isFinite(y)) results.replayYear = y;
+  }
+
+  let index = $state<number | null>(null);
+  let balIndex = $state<number | null>(null);
+  const sel = $derived(index !== null && index < rows.length ? index : null);
+  const balSel = $derived(balIndex !== null && balIndex < rows.length ? balIndex : null);
+
+  const basis = $derived(app.plan.shock.basis === 'real' ? 'real' : 'nominal');
+  const statusWord = (r: YearRow): string => {
+    if (r.failed) return 'floor not paid';
+    if (r.ranOut) return 'ran out';
+    if (r.status === 'shock') return `shock: ${percentShort(r.bonusShare, 0)} of the bonus`;
+    if (r.status === 'recovery') return `recovery: ${percentShort(r.bonusShare, 0)} of the bonus`;
+    if (floor > 0 && r.spendActual <= floor + 0.005) return 'at the floor';
+    return 'normal';
+  };
+  const bonusPaid = (r: YearRow) => Math.max(0, r.spendActual - Math.min(r.base, r.spendActual));
+
+  const shockYears = $derived(rows.filter((r) => r.status === 'shock').map((r) => r.year).filter((y): y is number => y !== null));
+  const recoveryYears = $derived(rows.filter((r) => r.status === 'recovery').map((r) => r.year).filter((y): y is number => y !== null));
+  /** One line per shock or recovery year, from the row's data. */
+  const shockLines = $derived(
+    rows.map((r, i) => (r.status === 'normal' ? null : `${r.year ?? `age ${r.age}`}: ${shockWords(rows, i, basis)}`)).filter((x): x is string => x !== null),
+  );
+  const summary = $derived(shown ? replaySummary(shown, floor) : '');
+  const lastRow = $derived(rows.length ? rows[rows.length - 1] : null);
+
+  const label = $derived(shown ? `Spending each year for the ${shown.startYear} start year, base and bonus. ${summary}` : 'Replay chart. No result yet.');
+  const balLabel = $derived(
+    shown && lastRow ? `Portfolio balance for the ${shown.startYear} start year, from ${money(rows[0].balance, 1000)} to ${money(lastRow.endBalance, 1000)}.` : 'Balance chart.',
+  );
+
+  interface TRow extends Record<string, unknown> {
+    age: number;
+    year: number | null;
+    ret: number;
+    balance: number;
+    base: number;
+    bonus: number;
+    spend: number;
+    withdrawal: number;
+    status: string;
+  }
+  const tableRows = $derived(
+    rows.map(
+      (r): TRow => ({
+        age: r.age,
+        year: r.year,
+        ret: r.realReturn,
+        balance: r.balance,
+        base: Math.min(r.base, r.spendActual),
+        bonus: bonusPaid(r),
+        spend: r.spendActual,
+        withdrawal: r.withdrawal,
+        status: statusWord(r),
+      }),
+    ),
+  );
+  const m = (v: unknown) => money(typeof v === 'number' ? v : NaN);
+  const cols: Column<TRow>[] = [
+    { key: 'age', label: 'Age', align: 'left' },
+    { key: 'year', label: 'Year' },
+    { key: 'ret', label: 'Return after inflation', format: (v) => percent(v as number, 1) },
+    { key: 'balance', label: 'Balance at the start', format: m },
+    { key: 'base', label: 'Base', format: m },
+    { key: 'bonus', label: 'Bonus paid', format: m },
+    { key: 'spend', label: 'Spending', format: m },
+    { key: 'withdrawal', label: 'Withdrawal', format: m },
+    { key: 'status', label: 'Year', align: 'left' },
+  ];
+  const lead = $derived(summary || 'Walk through one past start year, year by year: base, bonus and balance.');
 </script>
 
-<Section id="replay" title="Replay one start year" lead="Walk through one past start year, year by year: base, bonus and balance.">
-  <p class="placeholder">Not built yet.</p>
+<Section id="replay" title="Replay one start year" {lead}>
+  <div class="controls">
+    <div class="quick" role="group" aria-label="Start years to replay">
+      {#each quick as q (q.year)}
+        <button type="button" class="button" aria-pressed={results.replayYear === q.year} onclick={() => pick(q.year)}>{q.label}</button>
+      {/each}
+    </div>
+    {#if years.length > 0}
+      <label class="pick">
+        <span>Any start year</span>
+        <select class="text-input" value={results.replayYear} onchange={(e) => pick(Number((e.currentTarget as HTMLSelectElement).value))}>
+          {#each years as y (y)}
+            <option value={y}>{y}{partialNote(y)}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+  </div>
+  {#if badYear !== null}
+    <p class="small muted">{badYear} is the start year whose average spending over the plan was nearest the 10th percentile of all start years: a typical bad case, not the worst.</p>
+  {/if}
+
+  <SlotNote status={slot.status} error={slot.error} hasData={!!shown} what="that start year" />
+  {#if slot.status === 'ready' && path === null}
+    <Notice level="caution">There are no returns for {results.replayYear} in the data. Choose a year from {range?.first ?? '—'} to {range?.partialLast ?? '—'}.</Notice>
+  {/if}
+  {#if shown && rows.length > 0}
+    <div class={['body', { stale: slot.status === 'running' || !current }]}>
+      {#if shown.partial}
+        <Notice level="caution" title="Partial">
+          The data end after {plural(rows.length, 'year')}, in {lastRow?.year}, so this replay stops at age {lastRow?.age} instead of running all {horizon} years. It
+          is not one of the start years behind the bands and counts above.
+        </Notice>
+      {/if}
+
+      <Legend
+        items={[
+          { kind: 'base', label: 'Base' },
+          { kind: 'bonus', label: 'Bonus paid' },
+          ...(floor > 0 ? [{ kind: 'floor' as const, label: 'Floor' }] : []),
+          ...(rows.some((r) => r.failed) ? [{ kind: 'bad' as const, label: '× Floor not paid' }] : []),
+        ]}
+      />
+      {#if shockYears.length || recoveryYears.length}
+        <p class="marks small"><span aria-hidden="true">▼</span> shock year (less of the bonus after a fall) · <span aria-hidden="true">▽</span> recovery year</p>
+      {/if}
+      <ReplayBars {rows} {floor} {label} bind:index describedby="replay-readout" />
+      <Readout id="replay-readout" active={sel !== null}>
+        {#if sel !== null}
+          {@render yearLine(rows[sel])}
+        {/if}
+      </Readout>
+
+      <p class="small status-list">
+        {#if shockYears.length || recoveryYears.length}
+          Shock and recovery years: {shockLines.join('; ')}.
+        {:else if app.plan.shock.on && floor > 0}
+          No shock years in this start year.
+        {:else}
+          The shock rule is off, so every year pays the full bonus the rule works out.
+        {/if}
+      </p>
+
+      <h3 class="sub">Balance</h3>
+      <AgeChart
+        xs={rows.map((r) => r.age)}
+        lines={[{ values: rows.map((r) => r.balance), kind: 'median', label: 'Balance' }]}
+        label={balLabel}
+        height={170}
+        bind:index={balIndex}
+        describedby="replay-bal-readout"
+      />
+      <Readout id="replay-bal-readout" active={balSel !== null}>
+        {#if balSel !== null}
+          <strong>Age {rows[balSel].age}</strong>{rows[balSel].year !== null ? ` (${rows[balSel].year})` : ''}: balance {money(rows[balSel].balance, 1000)} at the start of the year,
+          return {percent(rows[balSel].realReturn, 1)} after inflation.
+        {/if}
+      </Readout>
+
+      <DataTable caption={`The ${shown.startYear} start year, today’s dollars`} columns={cols} rows={tableRows} />
+    </div>
+  {/if}
 </Section>
+
+{#snippet yearLine(r: YearRow)}
+  <strong>Age {r.age}</strong>{r.year !== null ? ` (${r.year})` : ''}: spending {money(r.spendActual, 100)} = base {money(Math.min(r.base, r.spendActual), 100)} + bonus
+  {money(bonusPaid(r), 100)}; {statusWord(r)}; balance {money(r.balance, 1000)}; return {percent(r.realReturn, 1)} after inflation.
+{/snippet}
+
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: flex-end;
+    margin-bottom: 0.5rem;
+  }
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quick .button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .pick {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-width: 12rem;
+  }
+  .body {
+    transition: opacity 0.2s ease;
+  }
+  .body.stale {
+    opacity: 0.6;
+  }
+  .marks {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+  }
+  .status-list {
+    margin-top: 0.5rem;
+  }
+  .sub {
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 1.25rem 0 0;
+  }
+</style>

@@ -57,8 +57,14 @@
   });
 
   const shareWhy = $derived.by(() => {
-    if (r.status === 'shock') return `A shock year: last year’s return was a fall of ${percentShort(p.shock.bunker, 0)} or more, so none of the bonus is paid.`;
-    if (r.status === 'recovery') return `A recovery year after a fall of ${percentShort(p.shock.deep, 0)} or more, so ${percentShort(r.bonusShare, 0)} of the bonus is paid.`;
+    const last = p.january.lastYearReturn;
+    const fall = typeof last === 'number' && last < 0 ? ` of ${percentShort(-last, 0)}` : '';
+    if (r.status === 'shock') {
+      return r.bonusShare <= 0
+        ? `A shock year: after last year’s fall${fall}, none of the bonus is paid, only the base.`
+        : `A shock year: after last year’s fall${fall}, ${percentShort(r.bonusShare, 0)} of the bonus is paid.`;
+    }
+    if (r.status === 'recovery') return `A recovery year: the year before last fell ${percentShort(p.shock.deep, 0)} or more, so ${percentShort(r.bonusShare, 0)} of the bonus is paid.`;
     return 'A normal year, so all of the bonus is paid.';
   });
 </script>

@@ -68,9 +68,24 @@ export interface SimBundle {
   replayRange: ReplayRange | null;
 }
 
+/** Every yearly spending figure of a rule, pooled over all start years and all years, real $. */
+export interface SpendSpread {
+  lowest: number;
+  p10: number;
+  median: number;
+  p90: number;
+  highest: number;
+}
+
 export interface CompareBundleEntry {
   rule: RuleName;
   summary: ComparisonSummary;
+  /** Spending in year 0 with today's valuation reading (the fixed-return path's first row), real $. Added for the comparison table. */
+  firstYear?: number;
+  /** Spread of all yearly spending figures, for the comparison chart. */
+  spread?: SpendSpread;
+  /** Start years that paid less than planned at some point ("ran out of money"). */
+  ranOutStartYears?: (number | null)[];
 }
 
 export interface CompareBundle {

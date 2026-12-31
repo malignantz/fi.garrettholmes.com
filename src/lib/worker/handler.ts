@@ -1,11 +1,13 @@
 // The worker's request handler as a plain function, so tests (and the main-thread fallback) can
 // call it without a Worker.
 import { CENT_TOLERANCE } from '../../engine/defaults';
-import { planCompare, planPortfolioForFloor, planReplay, planSafeFloor, planSimulate, sanitizePlan } from '../../engine/plan';
+import { planCompare, planPortfolioForFloor, planReplay, planSafeFloor, planSimulate, planToEngine, sanitizePlan } from '../../engine/plan';
+import { percentileSorted } from '../../engine/aggregates';
+import { ruleFor } from '../../engine/rules';
 import type { Plan } from '../../engine/plan';
-import { firstUsableYear } from '../../engine/simulate';
-import type { PathResult, ReturnsData } from '../../engine/types';
-import type { CompareBundle, EngineKind, EngineRequests, EngineResponses, ReplayRange, SimBundle, StartYearSummary } from './protocol';
+import { firstUsableYear, simulateFixed } from '../../engine/simulate';
+import type { HistoricalRun, PathResult, ReturnsData, RuleParams } from '../../engine/types';
+import type { CompareBundle, CompareBundleEntry, EngineKind, EngineRequests, EngineResponses, ReplayRange, SimBundle, StartYearSummary } from './protocol';
 
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
@@ -29,6 +31,20 @@ function startSummary(p: PathResult, floor: number): StartYearSummary {
     shockYears,
     recoveryYears,
     endBalance: p.rows.length ? p.rows[p.rows.length - 1].endBalance : 0,
+  };
+}
+
+function spread(run: HistoricalRun): CompareBundleEntry['spread'] {
+  const all: number[] = [];
+  for (const p of run.paths) for (const r of p.rows) all.push(r.spendActual);
+  if (all.length === 0) return { lowest: 0, p10: 0, median: 0, p90: 0, highest: 0 };
+  all.sort((a, b) => a - b);
+  return {
+    lowest: all[0],
+    p10: percentileSorted(all, 10),
+    median: percentileSorted(all, 50),
+    p90: percentileSorted(all, 90),
+    highest: all[all.length - 1],
   };
 }
 
@@ -73,11 +89,23 @@ export function createHandler(data: ReturnsData): Handler {
     },
     compare({ plan, january, options }): CompareBundle {
       const rate = options?.rate ?? 0.04;
-      const entries = planCompare(clean(plan), data, { january, rate, rules: options?.rules });
+      const p = clean(plan);
+      const entries = planCompare(p, data, { january, rate, rules: options?.rules, keepRuns: true });
+      const inputs = planToEngine(p, { january }).inputs;
       const fixed = entries.find((e) => e.rule === 'fixed');
       return {
         rate,
-        entries: entries.map((e) => ({ rule: e.rule, summary: e.summary })),
+        entries: entries.map((e): CompareBundleEntry => {
+          const params: RuleParams = e.rule === 'fixed' || e.rule === 'vanguard' || e.rule === 'gk' ? { rate } : {};
+          const first = simulateFixed({ ...inputs, rule: e.rule, ruleParams: params }, { rule: ruleFor(e.rule, params) }).rows[0];
+          return {
+            rule: e.rule,
+            summary: e.summary,
+            firstYear: first ? first.spendActual : 0,
+            spread: e.run ? spread(e.run) : undefined,
+            ranOutStartYears: e.run ? e.run.paths.filter((x) => x.ranOut).map((x) => x.startYear) : [],
+          };
+        }),
         fixedPercentiles: fixed ? fixed.percentiles : null,
       };
     },
