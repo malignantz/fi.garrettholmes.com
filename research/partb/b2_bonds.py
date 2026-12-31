@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    research/.venv/bin/python -I research/partb/b2_bonds.py            # everything (about 4 minutes)
+    research/.venv/bin/python -I research/partb/b2_bonds.py            # everything (about 1.5 minutes)
     research/.venv/bin/python -I research/partb/b2_bonds.py --quick    # no highest-floor searches
 
 Writes research/out/partb/b2-bonds.txt (tables) and b2-bonds.json (every number).
@@ -200,6 +200,26 @@ def table(rows: list[dict], with_floor: bool) -> str:
     return "\n".join(lines)
 
 
+def cross_tables(results: list[dict], with_floor: bool) -> str:
+    """One measure across the 18 situations (docs/research/b2-bonds.md, section 2)."""
+    vs = list(VARIANTS)
+    g = lambda a, s, h, v: next(m for m in results if m["age"] == a and m["ss"] == s and m["haircut"] == h and m["variant"] == v)  # noqa: E731
+    specs = [("failed", str, "Failing start years"), ("lifetimeMedian", money, "Median lifetime spending"),
+             ("lifetimeP10", money, "10th-percentile lifetime spending"), ("worstCut", lambda x: f"{x:.0%}", "Largest cut"),
+             ("cutP90", lambda x: f"{x:.0%}", "90th-percentile largest cut")]
+    if with_floor:
+        specs.insert(0, ("highestFloor", money, "Highest floor"))
+    L = []
+    for key, fmt, title in specs:
+        L += [f"## Across situations: {title}", "| Age | SS | Haircut | " + " | ".join(vs) + " |", "|" + " --- |" * (3 + len(vs))]
+        for a in AGES:
+            for s in (True, False):
+                for h in HAIRCUTS:
+                    L.append(f"| {a} | {'on' if s else 'off'} | {h:.0%} | " + " | ".join(fmt(g(a, s, h, v)[key]) for v in vs) + " |")
+        L.append("")
+    return "\n".join(L)
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="skip the highest-floor searches")
@@ -242,6 +262,7 @@ def main(argv):
                            f"(windows {rows[0]['windows']})")
                 txt.append(table(rows, with_floor))
                 txt.append("")
+    txt.append(cross_tables(results, with_floor))
     out_txt = "\n".join(txt)
     (OUT / "b2-bonds.txt").write_text(out_txt)
     print(out_txt)

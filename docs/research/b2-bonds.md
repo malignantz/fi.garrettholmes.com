@@ -7,9 +7,10 @@ stocks?
 
 ## Answer in short
 
-- **Bonds did not make the floor more secure.** A 10-30% bond holding raised the highest floor that
-  never failed by $500 to $1,500 (2-5%) when the future is as good as the past, and by nothing or
-  less once a haircut of 1 or 2 points is applied. Spending the same amount less while staying in
+- **Bonds did not make the floor more secure.** At best, a 10-30% bond holding raised the highest
+  floor that never failed by $800 to $1,700 (2-6%) when the future is as good as the past. With a
+  haircut of 1 or 2 points it raised it by up to $1,300 at age 55, and by little or nothing (or
+  lowered it) at ages 40 and 65. Spending the same amount less while staying in
   stocks raised it more: in all 24 equal-cost comparisons with 80/20 and 60/40 it had a higher floor,
   no more failures and higher 10th-percentile lifetime spending (table 3).
 - **Bonds did make spending smoother.** With 20% bonds the largest one-year cut fell from 65% to 53%
@@ -18,9 +19,10 @@ stocks?
 - **Bonds cost a lot of typical spending.** Median lifetime spending fell by 10% at 80/20 and by 24%
   at 60/40 (age 40, Social Security on; 7-12% and 15-31% across all 18 situations).
   10th-percentile lifetime spending fell too, by 4% and 10%.
-- **The two late-life glides were worse than staying in stocks** for the 40- and 55-year-olds on
-  every bad-case measure. For the 65-year-old they amount to holding 10-40% bonds from the start and
-  behave like the fixed mixes.
+- **The two late-life glides were worse than staying in stocks** for the 40- and 55-year-olds: a
+  lower highest floor in all 24 cases, as many or more failing start years in 23, usually lower
+  spending after 75, and about the same largest cut. For the 65-year-old they amount to holding 10-40% bonds from
+  the start and behave like the fixed mixes.
 - **Recommendation:** keep the stock share a plain constant input, default 100%. Do not offer a glide
   in version 1 and do not make one the default. Replace the "100% stocks is aggressive" warning with
   the wording under "What the page may say".
@@ -159,16 +161,16 @@ haircut 1) has 80/20 $367 above 90/10, still below 100/0 (all tables in `b2-bond
 
 What these show:
 
-- **Floor.** A small bond holding (10-30%) raised the highest floor by $500-1,500 with no haircut,
-  at ages 40 and 55. With a haircut of 1-2 points it helped little or hurt; at age 40 without Social
+- **Floor.** A small bond holding (10-30%) raised the highest floor by $300-1,700 with no haircut,
+  at every age. With a haircut of 1-2 points it helped little or hurt; at age 40 without Social
   Security and with a haircut, every bond step lowered it. 40% bonds lowered it or left it level in
-  12 of the 18 situations. 60/40 had fewer failing start years than 100/0 in only two situations
+  11 of the 18 situations. 60/40 had fewer failing start years than 100/0 in only two situations
   (age 55 without Social Security and no haircut, 2 against 6; age 65 without Social Security,
   haircut 1, 22 against 24) and more in nine. Bonds help some bad start years and hurt
   others. At age 40 without Social Security, 80/20 lifted the worst start year, 1906, from a $25,959
   to a $28,580 lifetime average, but it made 1899 run out of money.
 - **Largest cut.** 80/20 made the largest cut 10 to 15 points smaller than 100/0 in every situation
-  where neither ran out, and 60/40 made it 13 to 19 points smaller. This is the one bad-case
+  where neither ran out, and 60/40 made it 14 to 22 points smaller. This is the one bad-case
   measure bonds clearly improve.
 - **Median spending.** It fell steadily with each step into bonds: by 2-5% at 90/10, 7-12% at 80/20,
   11-23% at 70/30 and 15-31% at 60/40 across the 18 situations.
@@ -200,9 +202,11 @@ Mix / 100% stocks at tilt t:
 Across all 48 equal-cost pairs (4 mixes × 3 ages × SS on/off × haircut 0/1;
 `research/out/partb/b2-diagnostics.txt`), 100% stocks at lower spending had a highest floor at least
 as high in 47, no more failures in 47, higher 10th-percentile lifetime spending in 46 and higher
-median lifetime spending in all 48. The four exceptions are all glides, and the largest gap among
-them is $1,500 of highest floor (glide60-75 and glide65-80 at age 40, no Social Security, haircut 1,
-where 100% stocks needs no tilt at all). For the fixed 80/20 and 60/40 mixes, stocks won all three
+median lifetime spending in all 48. The four exceptions are all glides, where the matched tilt is
+1.000 or close to it, and all are small: glide65-80 at 65 with Social Security had a highest floor
+$100 higher; at 55 without Social Security, haircut 1, it failed in one start year fewer (32 against
+33); and at 40 without Social Security, haircut 1, the two glides had 10th-percentile lifetime
+spending $143 and $315 higher (with highest floors $1,500 and $2,800 lower). For the fixed 80/20 and 60/40 mixes, stocks won all three
 bad-case measures in all 24 pairs. The bond mix had the smaller largest cut in 23 of the 29 pairs
 where neither ran out.
 
@@ -231,9 +235,9 @@ chosen, a reader with bonds trips it less often.
 
 - Ages 40 and 55: the glides spend the same as s100 for the first 20 or 5 years and then less. They
   have a lower highest floor than s100 in all 12 situations each, as many or more failing start
-  years in 23 of the 24 cases (more in 13), lower spending
-  after 75 (age 40, SS on: 10th percentile $38,174 and $36,619 against $45,136), and the same largest
-  cut, because the worst cuts (1931, 1938) come before the glide starts.
+  years in 23 of the 24 cases (more in 13), usually lower spending
+  after 75 (age 40, SS on: 10th percentile $38,174 and $36,619 against $45,136), and about the same
+  largest cut, because the worst cuts (1931, 1938) come before the glide starts.
 - The reason is partly the data: for the 1881-1921 starts the glide years fall in 1941-1981, when
   bonds lost 55% in real terms. It is also the rule: spending after 75 already falls with the
   balance, and the 10-year minimum horizon makes late-life spending react strongly to the balance.
@@ -296,5 +300,6 @@ research/.venv/bin/python -I research/partb/b2_bonds.py         # tables 1-2, bo
 research/.venv/bin/python -I research/partb/b2_diagnostics.py   # tables 3-4, decade check; about 2.5 minutes
 ```
 
-Output: `research/out/partb/b2-bonds.txt` / `.json` and `b2-diagnostics.txt` / `.json`.
+Output: `research/out/partb/b2-bonds.txt` / `.json` (per-situation tables, the bond facts, then the
+across-situation tables of section 2) and `b2-diagnostics.txt` / `.json`.
 `b2_bonds.py --quick` skips the highest-floor searches. Both use four worker processes.

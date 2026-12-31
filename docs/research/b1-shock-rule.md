@@ -136,8 +136,9 @@ crash.
 - **How often.** A 60-year plan spends about one year in 23 in a shock under `cliff` (2.6 shock
   years), and 85% of start years see at least one. `graduated` acts more often (5.4 years per start,
   every start year), but each cut is smaller.
-- **Lifetime spending given up: none, on average.** No variant costs any start year more than 0.3% of
-  lifetime spending, discounted or not, in any situation. The rule moves spending from the years
+- **Lifetime spending given up: none on average, and little in any start year.** Across all 36
+  situations, no variant costs any start year more than 0.7% of lifetime spending, discounted or not.
+  The worst case is `cliff`, at age 65; `graduated` costs at most 0.5%. The rule moves spending from the years
   after a crash to later years. It does not lose spending, but it does not add any to speak of once
   the deferral is discounted.
 - **Cuts of 30% or more** go from 0.21 per start year (`off`) to 1.41 (`cliff`), 1.20 (`graduated`)
@@ -191,7 +192,7 @@ leaves those out.)
 **Failures.** At haircut 0 no variant changes a single failure, in any situation, on either data
 set. Every start year the rule saves is in a haircut-1 or haircut-2 run: GDP data, age 40 with SS,
 1898 at haircut 1 (12 failures become 11), and one start year at haircut 2 (30 become 29);
-equal-weighted, 1892-1897 or 1913-1929 starts, where up to 3 of 17-38 failures go. No variant ever
+equal-weighted, start years between 1892 and 1929, where up to 3 of 6-38 failures go. No variant ever
 adds a failure.
 
 **Worst cut in a year the floor was still paid** (run-out years left out), GDP data:
@@ -211,8 +212,9 @@ adds a failure.
 | 65, no SS, hc 0 | 43.4% | 72.0% | 70.6% | 59.7% | 60.0% | 58.2% | 63.7% |
 | 65, no SS, hc 2 | 45.3% | 66.8% | 66.8% | 56.3% | 57.5% | 45.4% | 56.6% |
 
-The rule makes the worst cut deeper the shorter the horizon. At 65 the bonus is a larger share of
-spending (Social Security sits in the base), so taking all of it away cuts more.
+The rule makes the worst cut deeper the shorter the horizon. At 65 the yearly total starts at about
+twice the $30,000 floor, and the base grows toward it only 4% a year. The bonus is therefore a
+larger share of spending, and taking all of it away cuts more.
 
 **Highest floor that never failed**, GDP data, selected situations:
 
@@ -303,7 +305,7 @@ sentence of explanation for no effect. Drop it.
 - The discounted measure uses one rate (4% real, about the rule's own `r`). At 0% the comparison is
   the undiscounted one in the same tables. Neither changes the ranking.
 - Only one portfolio was run (100% stocks, 60/40 US/ex-US) and one portfolio size. With bonds (B2)
-  falls of 20% are rarer, so a shock rule would act even less.
+  falls of 20% are rarer, so a shock rule would probably act even less (not tested here).
 
 ## Spec changes needed
 

@@ -1,7 +1,7 @@
 """Research brief B4: a cash buffer beside the portfolio, spent when stocks are more than 10% below
 their peak.
 
-    research/.venv/bin/python -I research/partb/b4_buffer.py            # everything (about 5 minutes)
+    research/.venv/bin/python -I research/partb/b4_buffer.py            # everything (about 1.5 minutes)
     research/.venv/bin/python -I research/partb/b4_buffer.py --quick    # no highest-floor searches
     research/.venv/bin/python -I research/partb/b4_buffer.py --check    # only the zero-buffer identity check
 
@@ -287,6 +287,69 @@ def table(rows, with_floor):
     return "\n".join(L)
 
 
+def summary_tables(results, with_floor) -> str:
+    """Tables 2 and 3 of docs/research/b4-cash-buffer.md."""
+    g = lambda a, s, h, v: next(m for m in results if m["age"] == a and m["ss"] == s and m["haircut"] == h and m["variant"] == v)  # noqa: E731
+    sits = [(a, s, h) for a in AGES for s in (True, False) for h in HAIRCUTS]
+    L = []
+    if with_floor:
+        vs = ["none", "2y (brief)", "5y", "2y nominal balance", "2y index", "2y never spent", "2y outside"]
+        L += ["## Summary: highest floor (failing start years)", "| Age | SS | Haircut | " + " | ".join(vs) + " |",
+              "|" + " --- |" * (3 + len(vs))]
+        for a, s, h in sits:
+            L.append(f"| {a} | {'on' if s else 'off'} | {h * 100:.0f} | " + " | ".join(
+                f"{money(g(a, s, h, v)['highestFloor'])} ({g(a, s, h, v)['failed']})" for v in vs) + " |")
+        L.append("")
+    L += ["## Summary: change against no buffer over the 18 situations",
+          "| Variant | Highest floor (range, median) | Failing start years | Life p10 | Life median | Largest cut, points (where neither ran out) |",
+          "| --- | --- | --- | --- | --- | --- |"]
+    for v in VARIANTS:
+        if v == "none":
+            continue
+        dh, df, dp, dm, dc = [], [], [], [], []
+        for a, s, h in sits:
+            n, m = g(a, s, h, "none"), g(a, s, h, v)
+            if with_floor:
+                dh.append(m["highestFloor"] - n["highestFloor"])
+            df.append(m["failed"] - n["failed"])
+            dp.append(m["lifetimeP10"] / n["lifetimeP10"] - 1)
+            dm.append(m["lifetimeMedian"] / n["lifetimeMedian"] - 1)
+            if n["worstCut"] < 0.999 and m["worstCut"] < 0.999:
+                dc.append((m["worstCut"] - n["worstCut"]) * 100)
+        hf = f"{min(dh):+,.0f} to {max(dh):+,.0f}, {sorted(dh)[len(dh) // 2]:+,.0f}" if dh else "not run"
+        L.append(f"| {v} | {hf} | fewer in {sum(x < 0 for x in df)}, more in {sum(x > 0 for x in df)} | "
+                 f"{min(dp):+.1%} to {max(dp):+.1%} | {min(dm):+.1%} to {max(dm):+.1%} | {min(dc):+.1f} to {max(dc):+.1f} |")
+    return "\n".join(L)
+
+
+def timing_facts() -> str:
+    """When the buffer is used, and three named start years (b4-cash-buffer.md, "Why it does so little")."""
+    data = R.load_returns()
+    idx = stock_index(data)
+    L = ["## Timing (SS on, haircut 0)"]
+    for age in (40, 65):
+        plan = Hn.make_plan(age=age, fee=FEE)
+        for name in ("2y (brief)", "2y nominal balance", "2y index"):
+            p = run_buffer(plan, data, {**BASE, **VARIANTS[name]}, idx)
+            first = sorted(next((r["age"] - age for r in rows if r["fromBuffer"] > 0), 999) for rows in p.values())
+            held = sum(sum(1 for r in rows if r["buffer"] > 1) / len(rows) for rows in p.values()) / len(p)
+            by_dec = {}
+            for rows in p.values():
+                for r in rows:
+                    by_dec.setdefault((r["age"] - age) // 10, []).append(r["triggered"])
+            L.append(f"age {age}, {name}: median first use in year {first[len(first) // 2]}, buffer holds money in "
+                     f"{held:.0%} of years, trigger on by decade of the plan "
+                     + ", ".join(f"{sum(v) / len(v):.0%}" for _, v in sorted(by_dec.items())))
+    plan = Hn.make_plan(age=65, fee=FEE)
+    for y in (1929, 1966, 1973):
+        for name in ("none", "2y (brief)", "2y index"):
+            rows = run_buffer(plan, data, {**BASE, **VARIANTS[name]}, idx, [y])[y]
+            sp = [r["spendActual"] for r in rows]
+            L.append(f"age 65, start {y}, {name}: lifetime average {money(sum(sp) / len(sp))}, lowest {money(min(sp))}, "
+                     f"buffer paid in {[r['year'] for r in rows if r['fromBuffer'] > 0]}")
+    return "\n".join(L)
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
@@ -309,6 +372,9 @@ def main(argv):
                 L.append(f"## Age {age}, SS {'on' if ss else 'off'}, haircut {hc:.0%}, fee 0.10% (windows {rows[0]['windows']})")
                 L.append(table(rows, not a.quick))
                 L.append("")
+    L.append(summary_tables(results, not a.quick))
+    L.append("")
+    L.append(timing_facts())
     txt = "\n".join(L)
     (OUT / "b4-buffer.txt").write_text(txt)
     print(txt)
