@@ -7,6 +7,8 @@ Writes (all numbers at full double precision; never edit these files by hand):
 
 tests/reference/paths.json      {"generated", "dataFile", "cases": [case]}
     case = {"name", "kind": "historical" | "fixed", "startYear" (historical only),
+            "partial" (historical only: true when the window runs past 2020, so rows has fewer than
+            `horizon` entries; section 10 allows this for named-year replays),
             "inputs": {... docs/spec/data-format.md inputs ...}, "rows": [row]}
     Combined-rule rows have the section 12 keys: year, age, balance, r, H, pv, target, base, bonus,
     spend, spendActual, withdrawal, income, oneOff, status, realReturn, nominalReturn, endBalance,
@@ -85,8 +87,9 @@ def check_finite(obj):
 
 def hist(name, plan, y0, data):
     rows = R.simulate(plan, R.historical_market(data, y0, plan["horizon"]))
-    assert len(rows) == plan["horizon"], f"{name}: partial window"
-    return {"name": name, "kind": "historical", "startYear": y0, "inputs": plan, "rows": rows}
+    # Section 10: a named-year replay may run a partial window (data end in 2020), labelled partial.
+    return {"name": name, "kind": "historical", "startYear": y0, "partial": len(rows) < plan["horizon"],
+            "inputs": plan, "rows": rows}
 
 
 def fixed(name, plan):
