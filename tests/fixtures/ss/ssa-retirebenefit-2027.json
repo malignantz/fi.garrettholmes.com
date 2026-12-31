@@ -1,0 +1,534 @@
+{
+ "sources": [
+  "https://www.ssa.gov/OACT/ProgData/retirebenefit1.html",
+  "https://www.ssa.gov/OACT/ProgData/retirebenefit2.html"
+ ],
+ "read": "2026-12-31",
+ "title": "Benefit Calculation Examples for Workers Retiring in 2027",
+ "note": "Indexing factors are shown by SSA to 4 decimals and indexed earnings to the dollar; the totals, AIME, PIA and benefit are exact.",
+ "cases": [
+  {
+   "id": "A",
+   "birthYear": 1965,
+   "eligibilityYear": 2027,
+   "claimAgeYears": 62,
+   "claimAgeMonths": 0,
+   "rows": [
+    {
+     "year": 1987,
+     "earnings": 17229.0,
+     "indexFactor": 3.9508,
+     "indexed": 68069.0
+    },
+    {
+     "year": 1988,
+     "earnings": 18134.0,
+     "indexFactor": 3.7654,
+     "indexed": 68282.0
+    },
+    {
+     "year": 1989,
+     "earnings": 18912.0,
+     "indexFactor": 3.622,
+     "indexed": 68499.0
+    },
+    {
+     "year": 1990,
+     "earnings": 19847.0,
+     "indexFactor": 3.4621,
+     "indexed": 68712.0
+    },
+    {
+     "year": 1991,
+     "earnings": 20651.0,
+     "indexFactor": 3.3377,
+     "indexed": 68927.0
+    },
+    {
+     "year": 1992,
+     "earnings": 21783.0,
+     "indexFactor": 3.1741,
+     "indexed": 69142.0
+    },
+    {
+     "year": 1993,
+     "earnings": 22038.0,
+     "indexFactor": 3.1471,
+     "indexed": 69355.0
+    },
+    {
+     "year": 1994,
+     "earnings": 22700.0,
+     "indexFactor": 3.0648,
+     "indexed": 69571.0
+    },
+    {
+     "year": 1995,
+     "earnings": 23683.0,
+     "indexFactor": 2.9467,
+     "indexed": 69787.0
+    },
+    {
+     "year": 1996,
+     "earnings": 24917.0,
+     "indexFactor": 2.8093,
+     "indexed": 70000.0
+    },
+    {
+     "year": 1997,
+     "earnings": 26452.0,
+     "indexFactor": 2.6544,
+     "indexed": 70215.0
+    },
+    {
+     "year": 1998,
+     "earnings": 27922.0,
+     "indexFactor": 2.5224,
+     "indexed": 70431.0
+    },
+    {
+     "year": 1999,
+     "earnings": 29567.0,
+     "indexFactor": 2.3893,
+     "indexed": 70643.0
+    },
+    {
+     "year": 2000,
+     "earnings": 31297.0,
+     "indexFactor": 2.2641,
+     "indexed": 70858.0
+    },
+    {
+     "year": 2001,
+     "earnings": 32141.0,
+     "indexFactor": 2.2113,
+     "indexed": 71073.0
+    },
+    {
+     "year": 2002,
+     "earnings": 32561.0,
+     "indexFactor": 2.1893,
+     "indexed": 71287.0
+    },
+    {
+     "year": 2003,
+     "earnings": 33458.0,
+     "indexFactor": 2.1371,
+     "indexed": 71503.0
+    },
+    {
+     "year": 2004,
+     "earnings": 35118.0,
+     "indexFactor": 2.0422,
+     "indexed": 71717.0
+    },
+    {
+     "year": 2005,
+     "earnings": 36512.0,
+     "indexFactor": 1.9701,
+     "indexed": 71932.0
+    },
+    {
+     "year": 2006,
+     "earnings": 38305.0,
+     "indexFactor": 1.8835,
+     "indexed": 72148.0
+    },
+    {
+     "year": 2007,
+     "earnings": 40162.0,
+     "indexFactor": 1.8017,
+     "indexed": 72362.0
+    },
+    {
+     "year": 2008,
+     "earnings": 41208.0,
+     "indexFactor": 1.7612,
+     "indexed": 72577.0
+    },
+    {
+     "year": 2009,
+     "earnings": 40706.0,
+     "indexFactor": 1.7882,
+     "indexed": 72790.0
+    },
+    {
+     "year": 2010,
+     "earnings": 41791.0,
+     "indexFactor": 1.7469,
+     "indexed": 73005.0
+    },
+    {
+     "year": 2011,
+     "earnings": 43228.0,
+     "indexFactor": 1.6938,
+     "indexed": 73221.0
+    },
+    {
+     "year": 2012,
+     "earnings": 44708.0,
+     "indexFactor": 1.6425,
+     "indexed": 73435.0
+    },
+    {
+     "year": 2013,
+     "earnings": 45412.0,
+     "indexFactor": 1.6218,
+     "indexed": 73650.0
+    },
+    {
+     "year": 2014,
+     "earnings": 47161.0,
+     "indexFactor": 1.5662,
+     "indexed": 73865.0
+    },
+    {
+     "year": 2015,
+     "earnings": 48943.0,
+     "indexFactor": 1.5136,
+     "indexed": 74078.0
+    },
+    {
+     "year": 2016,
+     "earnings": 49640.0,
+     "indexFactor": 1.4967,
+     "indexed": 74294.0
+    },
+    {
+     "year": 2017,
+     "earnings": 51503.0,
+     "indexFactor": 1.4467,
+     "indexed": 74509.0
+    },
+    {
+     "year": 2018,
+     "earnings": 53523.0,
+     "indexFactor": 1.3961,
+     "indexed": 74723.0
+    },
+    {
+     "year": 2019,
+     "earnings": 55688.0,
+     "indexFactor": 1.3457,
+     "indexed": 74937.0
+    },
+    {
+     "year": 2020,
+     "earnings": 57426.0,
+     "indexFactor": 1.3087,
+     "indexed": 75153.0
+    },
+    {
+     "year": 2021,
+     "earnings": 62711.0,
+     "indexFactor": 1.2018,
+     "indexed": 75367.0
+    },
+    {
+     "year": 2022,
+     "earnings": 66232.0,
+     "indexFactor": 1.1412,
+     "indexed": 75581.0
+    },
+    {
+     "year": 2023,
+     "earnings": 69364.0,
+     "indexFactor": 1.0927,
+     "indexed": 75797.0
+    },
+    {
+     "year": 2024,
+     "earnings": 72927.0,
+     "indexFactor": 1.0423,
+     "indexed": 76011.0
+    },
+    {
+     "year": 2025,
+     "earnings": 76226.0,
+     "indexFactor": 1.0,
+     "indexed": 76226.0
+    },
+    {
+     "year": 2026,
+     "earnings": 79009.0,
+     "indexFactor": 1.0,
+     "indexed": 79009.0
+    }
+   ],
+   "top35Total": 2550252,
+   "aime": 6072,
+   "bendPoints": [
+    1340,
+    8077
+   ],
+   "piaUnrounded": 2720.24,
+   "pia": 2720.2,
+   "monthlyBenefit": 1904
+  },
+  {
+   "id": "B",
+   "birthYear": 1960,
+   "eligibilityYear": 2022,
+   "claimAgeYears": 67,
+   "claimAgeMonths": 0,
+   "rows": [
+    {
+     "year": 1987,
+     "earnings": 43800.0,
+     "indexFactor": 3.0189,
+     "indexed": 132230.0
+    },
+    {
+     "year": 1988,
+     "earnings": 45000.0,
+     "indexFactor": 2.8772,
+     "indexed": 129476.0
+    },
+    {
+     "year": 1989,
+     "earnings": 48000.0,
+     "indexFactor": 2.7677,
+     "indexed": 132847.0
+    },
+    {
+     "year": 1990,
+     "earnings": 51300.0,
+     "indexFactor": 2.6455,
+     "indexed": 135712.0
+    },
+    {
+     "year": 1991,
+     "earnings": 53400.0,
+     "indexFactor": 2.5504,
+     "indexed": 136192.0
+    },
+    {
+     "year": 1992,
+     "earnings": 55500.0,
+     "indexFactor": 2.4254,
+     "indexed": 134612.0
+    },
+    {
+     "year": 1993,
+     "earnings": 57600.0,
+     "indexFactor": 2.4048,
+     "indexed": 138514.0
+    },
+    {
+     "year": 1994,
+     "earnings": 60600.0,
+     "indexFactor": 2.3419,
+     "indexed": 141920.0
+    },
+    {
+     "year": 1995,
+     "earnings": 61200.0,
+     "indexFactor": 2.2517,
+     "indexed": 137801.0
+    },
+    {
+     "year": 1996,
+     "earnings": 62700.0,
+     "indexFactor": 2.1467,
+     "indexed": 134596.0
+    },
+    {
+     "year": 1997,
+     "earnings": 65400.0,
+     "indexFactor": 2.0283,
+     "indexed": 132652.0
+    },
+    {
+     "year": 1998,
+     "earnings": 68400.0,
+     "indexFactor": 1.9274,
+     "indexed": 131837.0
+    },
+    {
+     "year": 1999,
+     "earnings": 72600.0,
+     "indexFactor": 1.8257,
+     "indexed": 132545.0
+    },
+    {
+     "year": 2000,
+     "earnings": 76200.0,
+     "indexFactor": 1.73,
+     "indexed": 131828.0
+    },
+    {
+     "year": 2001,
+     "earnings": 80400.0,
+     "indexFactor": 1.6897,
+     "indexed": 135853.0
+    },
+    {
+     "year": 2002,
+     "earnings": 84900.0,
+     "indexFactor": 1.6729,
+     "indexed": 142032.0
+    },
+    {
+     "year": 2003,
+     "earnings": 87000.0,
+     "indexFactor": 1.633,
+     "indexed": 142072.0
+    },
+    {
+     "year": 2004,
+     "earnings": 87900.0,
+     "indexFactor": 1.5605,
+     "indexed": 137166.0
+    },
+    {
+     "year": 2005,
+     "earnings": 90000.0,
+     "indexFactor": 1.5054,
+     "indexed": 135485.0
+    },
+    {
+     "year": 2006,
+     "earnings": 94200.0,
+     "indexFactor": 1.4392,
+     "indexed": 135576.0
+    },
+    {
+     "year": 2007,
+     "earnings": 97500.0,
+     "indexFactor": 1.3768,
+     "indexed": 134234.0
+    },
+    {
+     "year": 2008,
+     "earnings": 102000.0,
+     "indexFactor": 1.3458,
+     "indexed": 137272.0
+    },
+    {
+     "year": 2009,
+     "earnings": 106800.0,
+     "indexFactor": 1.3664,
+     "indexed": 145932.0
+    },
+    {
+     "year": 2010,
+     "earnings": 106800.0,
+     "indexFactor": 1.3349,
+     "indexed": 142563.0
+    },
+    {
+     "year": 2011,
+     "earnings": 106800.0,
+     "indexFactor": 1.2943,
+     "indexed": 138231.0
+    },
+    {
+     "year": 2012,
+     "earnings": 110100.0,
+     "indexFactor": 1.2551,
+     "indexed": 138188.0
+    },
+    {
+     "year": 2013,
+     "earnings": 113700.0,
+     "indexFactor": 1.2393,
+     "indexed": 140905.0
+    },
+    {
+     "year": 2014,
+     "earnings": 117000.0,
+     "indexFactor": 1.1968,
+     "indexed": 140024.0
+    },
+    {
+     "year": 2015,
+     "earnings": 118500.0,
+     "indexFactor": 1.1566,
+     "indexed": 137051.0
+    },
+    {
+     "year": 2016,
+     "earnings": 118500.0,
+     "indexFactor": 1.1436,
+     "indexed": 135520.0
+    },
+    {
+     "year": 2017,
+     "earnings": 127200.0,
+     "indexFactor": 1.1055,
+     "indexed": 140614.0
+    },
+    {
+     "year": 2018,
+     "earnings": 128400.0,
+     "indexFactor": 1.0668,
+     "indexed": 136976.0
+    },
+    {
+     "year": 2019,
+     "earnings": 132900.0,
+     "indexFactor": 1.0283,
+     "indexed": 136655.0
+    },
+    {
+     "year": 2020,
+     "earnings": 137700.0,
+     "indexFactor": 1.0,
+     "indexed": 137700.0
+    },
+    {
+     "year": 2021,
+     "earnings": 142800.0,
+     "indexFactor": 1.0,
+     "indexed": 142800.0
+    },
+    {
+     "year": 2022,
+     "earnings": 147000.0,
+     "indexFactor": 1.0,
+     "indexed": 147000.0
+    },
+    {
+     "year": 2023,
+     "earnings": 160200.0,
+     "indexFactor": 1.0,
+     "indexed": 160200.0
+    },
+    {
+     "year": 2024,
+     "earnings": 168600.0,
+     "indexFactor": 1.0,
+     "indexed": 168600.0
+    },
+    {
+     "year": 2025,
+     "earnings": 176100.0,
+     "indexFactor": 1.0,
+     "indexed": 176100.0
+    },
+    {
+     "year": 2026,
+     "earnings": 184500.0,
+     "indexFactor": 1.0,
+     "indexed": 184500.0
+    }
+   ],
+   "top35Total": 4974097,
+   "aime": 11843,
+   "bendPoints": [
+    1024,
+    6172
+   ],
+   "piaUnrounded": 3419.61,
+   "colas": [
+    8.7,
+    3.2,
+    2.5,
+    2.8,
+    3.6
+   ],
+   "pia": 4187.4,
+   "monthlyBenefit": 4187
+  }
+ ]
+}

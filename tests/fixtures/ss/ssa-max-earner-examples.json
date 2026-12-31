@@ -1,0 +1,1648 @@
+{
+ "source": "https://www.ssa.gov/OACT/COLA/examplemax.html",
+ "read": "2026-12-31",
+ "title": "Benefit examples for workers with maximum-taxable earnings since age 22",
+ "assumptions": "Retirement in January of the stated year; maximum-taxable earnings every year from age 22 through the year before retirement; 'In 2027' reflects all COLAs since. Age 62 means exact age 62 and 1 month (59 or 35 reduction months). Year of eligibility = retirement year - (claim age years - 62); birth year = retirement year - claim age years.",
+ "rows": [
+  {
+   "retirementYear": 1987,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 2205,
+     "initialBenefit": 666,
+     "benefitIn2027": 2014
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 2009,
+     "initialBenefit": 789,
+     "benefitIn2027": 2384
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 1955,
+     "initialBenefit": 806,
+     "benefitIn2027": 2437
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 1861,
+     "initialBenefit": 825,
+     "benefitIn2027": 2494
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 1725,
+     "initialBenefit": 1056,
+     "benefitIn2027": 3193
+    }
+   ]
+  },
+  {
+   "retirementYear": 1988,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 2311,
+     "initialBenefit": 691,
+     "benefitIn2027": 2005
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 2139,
+     "initialBenefit": 838,
+     "benefitIn2027": 2431
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 2089,
+     "initialBenefit": 860,
+     "benefitIn2027": 2495
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 2040,
+     "initialBenefit": 880,
+     "benefitIn2027": 2553
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 1859,
+     "initialBenefit": 1080,
+     "benefitIn2027": 3133
+    }
+   ]
+  },
+  {
+   "retirementYear": 1989,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 2490,
+     "initialBenefit": 739,
+     "benefitIn2027": 2060
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 2287,
+     "initialBenefit": 899,
+     "benefitIn2027": 2507
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 2217,
+     "initialBenefit": 911,
+     "benefitIn2027": 2542
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 2171,
+     "initialBenefit": 936,
+     "benefitIn2027": 2611
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 2000,
+     "initialBenefit": 1063,
+     "benefitIn2027": 2965
+    }
+   ]
+  },
+  {
+   "retirementYear": 1990,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 2648,
+     "initialBenefit": 780,
+     "benefitIn2027": 2077
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 2417,
+     "initialBenefit": 975,
+     "benefitIn2027": 2596
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 2368,
+     "initialBenefit": 984,
+     "benefitIn2027": 2621
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 2302,
+     "initialBenefit": 998,
+     "benefitIn2027": 2658
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 2154,
+     "initialBenefit": 1085,
+     "benefitIn2027": 2890
+    }
+   ]
+  },
+  {
+   "retirementYear": 1991,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 2792,
+     "initialBenefit": 815,
+     "benefitIn2027": 2060
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 2531,
+     "initialBenefit": 1022,
+     "benefitIn2027": 2584
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 2502,
+     "initialBenefit": 1079,
+     "benefitIn2027": 2727
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 2457,
+     "initialBenefit": 1084,
+     "benefitIn2027": 2740
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 2332,
+     "initialBenefit": 1163,
+     "benefitIn2027": 2941
+    }
+   ]
+  },
+  {
+   "retirementYear": 1992,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 2978,
+     "initialBenefit": 860,
+     "benefitIn2027": 2095
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 2716,
+     "initialBenefit": 1088,
+     "benefitIn2027": 2653
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 2617,
+     "initialBenefit": 1113,
+     "benefitIn2027": 2713
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 2592,
+     "initialBenefit": 1175,
+     "benefitIn2027": 2863
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 2470,
+     "initialBenefit": 1231,
+     "benefitIn2027": 3001
+    }
+   ]
+  },
+  {
+   "retirementYear": 1993,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 3154,
+     "initialBenefit": 899,
+     "benefitIn2027": 2129
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 2878,
+     "initialBenefit": 1128,
+     "benefitIn2027": 2671
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 2801,
+     "initialBenefit": 1181,
+     "benefitIn2027": 2796
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 2708,
+     "initialBenefit": 1203,
+     "benefitIn2027": 2848
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 2605,
+     "initialBenefit": 1289,
+     "benefitIn2027": 3050
+    }
+   ]
+  },
+  {
+   "retirementYear": 1994,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 3384,
+     "initialBenefit": 954,
+     "benefitIn2027": 2201
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 3024,
+     "initialBenefit": 1147,
+     "benefitIn2027": 2646
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 2963,
+     "initialBenefit": 1219,
+     "benefitIn2027": 2813
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 2891,
+     "initialBenefit": 1276,
+     "benefitIn2027": 2944
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 2758,
+     "initialBenefit": 1358,
+     "benefitIn2027": 3133
+    }
+   ]
+  },
+  {
+   "retirementYear": 1995,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 3493,
+     "initialBenefit": 972,
+     "benefitIn2027": 2182
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 3219,
+     "initialBenefit": 1199,
+     "benefitIn2027": 2690
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 3112,
+     "initialBenefit": 1248,
+     "benefitIn2027": 2800
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 3055,
+     "initialBenefit": 1319,
+     "benefitIn2027": 2960
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 2896,
+     "initialBenefit": 1474,
+     "benefitIn2027": 3307
+    }
+   ]
+  },
+  {
+   "retirementYear": 1996,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 3657,
+     "initialBenefit": 1006,
+     "benefitIn2027": 2201
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 3402,
+     "initialBenefit": 1248,
+     "benefitIn2027": 2731
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 3306,
+     "initialBenefit": 1300,
+     "benefitIn2027": 2844
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 3201,
+     "initialBenefit": 1352,
+     "benefitIn2027": 2958
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 3012,
+     "initialBenefit": 1501,
+     "benefitIn2027": 3283
+    }
+   ]
+  },
+  {
+   "retirementYear": 1997,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 3877,
+     "initialBenefit": 1056,
+     "benefitIn2027": 2245
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 3634,
+     "initialBenefit": 1326,
+     "benefitIn2027": 2819
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 3490,
+     "initialBenefit": 1364,
+     "benefitIn2027": 2900
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 3396,
+     "initialBenefit": 1412,
+     "benefitIn2027": 3002
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 3189,
+     "initialBenefit": 1609,
+     "benefitIn2027": 3421
+    }
+   ]
+  },
+  {
+   "retirementYear": 1998,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 4144,
+     "initialBenefit": 1117,
+     "benefitIn2027": 2326
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 3750,
+     "initialBenefit": 1342,
+     "benefitIn2027": 2795
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 3724,
+     "initialBenefit": 1437,
+     "benefitIn2027": 2993
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 3584,
+     "initialBenefit": 1477,
+     "benefitIn2027": 3075
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 3348,
+     "initialBenefit": 1648,
+     "benefitIn2027": 3430
+    }
+   ]
+  },
+  {
+   "retirementYear": 1999,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 4463,
+     "initialBenefit": 1191,
+     "benefitIn2027": 2449
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 3926,
+     "initialBenefit": 1373,
+     "benefitIn2027": 2821
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 3847,
+     "initialBenefit": 1451,
+     "benefitIn2027": 2983
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 3822,
+     "initialBenefit": 1544,
+     "benefitIn2027": 3173
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 3496,
+     "initialBenefit": 1684,
+     "benefitIn2027": 3461
+    }
+   ]
+  },
+  {
+   "retirementYear": 2000,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 4775,
+     "initialBenefit": 1248,
+     "benefitIn2027": 2502
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 4161,
+     "initialBenefit": 1435,
+     "benefitIn2027": 2878
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 4031,
+     "initialBenefit": 1502,
+     "benefitIn2027": 3013
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 3954,
+     "initialBenefit": 1585,
+     "benefitIn2027": 3178
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 3707,
+     "initialBenefit": 1752,
+     "benefitIn2027": 3514
+    }
+   ]
+  },
+  {
+   "retirementYear": 2001,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 5126,
+     "initialBenefit": 1314,
+     "benefitIn2027": 2546
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 4440,
+     "initialBenefit": 1538,
+     "benefitIn2027": 2979
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 4272,
+     "initialBenefit": 1593,
+     "benefitIn2027": 3087
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 4144,
+     "initialBenefit": 1657,
+     "benefitIn2027": 3211
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 3912,
+     "initialBenefit": 1879,
+     "benefitIn2027": 3640
+    }
+   ]
+  },
+  {
+   "retirementYear": 2002,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 5499,
+     "initialBenefit": 1382,
+     "benefitIn2027": 2610
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 4770,
+     "initialBenefit": 1660,
+     "benefitIn2027": 3135
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 4555,
+     "initialBenefit": 1692,
+     "benefitIn2027": 3196
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 4390,
+     "initialBenefit": 1750,
+     "benefitIn2027": 3304
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 4165,
+     "initialBenefit": 1988,
+     "benefitIn2027": 3754
+    }
+   ]
+  },
+  {
+   "retirementYear": 2003,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 5729,
+     "initialBenefit": 1412,
+     "benefitIn2027": 2629
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 5099,
+     "initialBenefit": 1721,
+     "benefitIn2027": 3206
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 4890,
+     "initialBenefit": 1814,
+     "benefitIn2027": 3378
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 4679,
+     "initialBenefit": 1836,
+     "benefitIn2027": 3421
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 4321,
+     "initialBenefit": 2045,
+     "benefitIn2027": 3809
+    }
+   ]
+  },
+  {
+   "retirementYear": 2004,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 5892,
+     "initialBenefit": 1422,
+     "benefitIn2027": 2595
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 5457,
+     "initialBenefit": 1784,
+     "benefitIn2027": 3255
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 5219,
+     "initialBenefit": 1894,
+     "benefitIn2027": 3456
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 5015,
+     "initialBenefit": 1989,
+     "benefitIn2027": 3628
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 4532,
+     "initialBenefit": 2111,
+     "benefitIn2027": 3851
+    }
+   ]
+  },
+  {
+   "retirementYear": 2005,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 6137,
+     "initialBenefit": 1452,
+     "benefitIn2027": 2580
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 5827,
+     "initialBenefit": 1874,
+     "benefitIn2027": 3329
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 5574,
+     "initialBenefit": 1982,
+     "benefitIn2027": 3520
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 5341,
+     "initialBenefit": 2088,
+     "benefitIn2027": 3710
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 4786,
+     "initialBenefit": 2252,
+     "benefitIn2027": 4000
+    }
+   ]
+  },
+  {
+   "retirementYear": 2006,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 6515,
+     "initialBenefit": 1530,
+     "benefitIn2027": 2612
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 6058,
+     "initialBenefit": 1961,
+     "benefitIn2027": 3347
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 5940,
+     "initialBenefit": 2108,
+     "benefitIn2027": 3597
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 5692,
+     "initialBenefit": 2223,
+     "benefitIn2027": 3794
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 5072,
+     "initialBenefit": 2420,
+     "benefitIn2027": 4130
+    }
+   ]
+  },
+  {
+   "retirementYear": 2007,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 6852,
+     "initialBenefit": 1598,
+     "benefitIn2027": 2639
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 6229,
+     "initialBenefit": 1998,
+     "benefitIn2027": 3301
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 6177,
+     "initialBenefit": 2194,
+     "benefitIn2027": 3625
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 6062,
+     "initialBenefit": 2348,
+     "benefitIn2027": 3879
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 5406,
+     "initialBenefit": 2672,
+     "benefitIn2027": 4415
+    }
+   ]
+  },
+  {
+   "retirementYear": 2008,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 7260,
+     "initialBenefit": 1682,
+     "benefitIn2027": 2715
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 6479,
+     "initialBenefit": 2030,
+     "benefitIn2027": 3279
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 6350,
+     "initialBenefit": 2212,
+     "benefitIn2027": 3573
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 6300,
+     "initialBenefit": 2432,
+     "benefitIn2027": 3928
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 5733,
+     "initialBenefit": 2794,
+     "benefitIn2027": 4512
+    }
+   ]
+  },
+  {
+   "retirementYear": 2009,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 7685,
+     "initialBenefit": 1769,
+     "benefitIn2027": 2700
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 6861,
+     "initialBenefit": 2172,
+     "benefitIn2027": 3315
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 6606,
+     "initialBenefit": 2323,
+     "benefitIn2027": 3546
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 6480,
+     "initialBenefit": 2539,
+     "benefitIn2027": 3876
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 6090,
+     "initialBenefit": 3054,
+     "benefitIn2027": 4661
+    }
+   ]
+  },
+  {
+   "retirementYear": 2010,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 7949,
+     "initialBenefit": 1820,
+     "benefitIn2027": 2777
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 7189,
+     "initialBenefit": 2191,
+     "benefitIn2027": 3345
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 6976,
+     "initialBenefit": 2346,
+     "benefitIn2027": 3581
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 6728,
+     "initialBenefit": 2532,
+     "benefitIn2027": 3865
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 6450,
+     "initialBenefit": 3119,
+     "benefitIn2027": 4761
+    }
+   ]
+  },
+  {
+   "retirementYear": 2011,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 7928,
+     "initialBenefit": 1803,
+     "benefitIn2027": 2752
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 7579,
+     "initialBenefit": 2249,
+     "benefitIn2027": 3433
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 7299,
+     "initialBenefit": 2366,
+     "benefitIn2027": 3611
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 7091,
+     "initialBenefit": 2555,
+     "benefitIn2027": 3900
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 6683,
+     "initialBenefit": 3193,
+     "benefitIn2027": 4873
+    }
+   ]
+  },
+  {
+   "retirementYear": 2012,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 8199,
+     "initialBenefit": 1855,
+     "benefitIn2027": 2734
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 7973,
+     "initialBenefit": 2310,
+     "benefitIn2027": 3403
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 7680,
+     "initialBenefit": 2513,
+     "benefitIn2027": 3703
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 7407,
+     "initialBenefit": 2666,
+     "benefitIn2027": 3929
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 6852,
+     "initialBenefit": 3266,
+     "benefitIn2027": 4812
+    }
+   ]
+  },
+  {
+   "retirementYear": 2013,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 8539,
+     "initialBenefit": 1923,
+     "benefitIn2027": 2786
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 8230,
+     "initialBenefit": 2414,
+     "benefitIn2027": 3497
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 8074,
+     "initialBenefit": 2533,
+     "benefitIn2027": 3670
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 7788,
+     "initialBenefit": 2780,
+     "benefitIn2027": 4027
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 7095,
+     "initialBenefit": 3350,
+     "benefitIn2027": 4854
+    }
+   ]
+  },
+  {
+   "retirementYear": 2014,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 8890,
+     "initialBenefit": 1992,
+     "benefitIn2027": 2844
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 8229,
+     "initialBenefit": 2431,
+     "benefitIn2027": 3471
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 8335,
+     "initialBenefit": 2642,
+     "benefitIn2027": 3771
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 8182,
+     "initialBenefit": 2795,
+     "benefitIn2027": 3990
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 7452,
+     "initialBenefit": 3425,
+     "benefitIn2027": 4889
+    }
+   ]
+  },
+  {
+   "retirementYear": 2015,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 9066,
+     "initialBenefit": 2025,
+     "benefitIn2027": 2842
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 8479,
+     "initialBenefit": 2452,
+     "benefitIn2027": 3441
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 8314,
+     "initialBenefit": 2663,
+     "benefitIn2027": 3738
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 8417,
+     "initialBenefit": 2916,
+     "benefitIn2027": 4093
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 7747,
+     "initialBenefit": 3501,
+     "benefitIn2027": 4913
+    }
+   ]
+  },
+  {
+   "retirementYear": 2016,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 9431,
+     "initialBenefit": 2102,
+     "benefitIn2027": 2950
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 8782,
+     "initialBenefit": 2491,
+     "benefitIn2027": 3497
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 8556,
+     "initialBenefit": 2639,
+     "benefitIn2027": 3704
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 8395,
+     "initialBenefit": 2891,
+     "benefitIn2027": 4057
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 8090,
+     "initialBenefit": 3576,
+     "benefitIn2027": 5019
+    }
+   ]
+  },
+  {
+   "retirementYear": 2017,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 9784,
+     "initialBenefit": 2153,
+     "benefitIn2027": 3013
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 9076,
+     "initialBenefit": 2542,
+     "benefitIn2027": 3557
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 8843,
+     "initialBenefit": 2687,
+     "benefitIn2027": 3760
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 8624,
+     "initialBenefit": 2870,
+     "benefitIn2027": 4016
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 8426,
+     "initialBenefit": 3538,
+     "benefitIn2027": 4951
+    }
+   ]
+  },
+  {
+   "retirementYear": 2018,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 9936,
+     "initialBenefit": 2158,
+     "benefitIn2027": 2961
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 9243,
+     "initialBenefit": 2589,
+     "benefitIn2027": 3552
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 9144,
+     "initialBenefit": 2788,
+     "benefitIn2027": 3825
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 8918,
+     "initialBenefit": 2973,
+     "benefitIn2027": 4078
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 8649,
+     "initialBenefit": 3698,
+     "benefitIn2027": 5073
+    }
+   ]
+  },
+  {
+   "retirementYear": 2019,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 10296,
+     "initialBenefit": 2209,
+     "benefitIn2027": 2949
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 9578,
+     "initialBenefit": 2757,
+     "benefitIn2027": 3680
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 9300,
+     "initialBenefit": 2861,
+     "benefitIn2027": 3818
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 9204,
+     "initialBenefit": 3106,
+     "benefitIn2027": 4146
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 8635,
+     "initialBenefit": 3770,
+     "benefitIn2027": 5031
+    }
+   ]
+  },
+  {
+   "retirementYear": 2020,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 10683,
+     "initialBenefit": 2265,
+     "benefitIn2027": 2975
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 9919,
+     "initialBenefit": 2857,
+     "benefitIn2027": 3752
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 9636,
+     "initialBenefit": 3011,
+     "benefitIn2027": 3955
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 9366,
+     "initialBenefit": 3150,
+     "benefitIn2027": 4138
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 8864,
+     "initialBenefit": 3790,
+     "benefitIn2027": 4979
+    }
+   ]
+  },
+  {
+   "retirementYear": 2021,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 11098,
+     "initialBenefit": 2324,
+     "benefitIn2027": 3014
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 10074,
+     "initialBenefit": 2841,
+     "benefitIn2027": 3684
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 9979,
+     "initialBenefit": 3113,
+     "benefitIn2027": 4036
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 9704,
+     "initialBenefit": 3306,
+     "benefitIn2027": 4287
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 9150,
+     "initialBenefit": 3895,
+     "benefitIn2027": 5051
+    }
+   ]
+  },
+  {
+   "retirementYear": 2022,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 11430,
+     "initialBenefit": 2364,
+     "benefitIn2027": 2895
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 10437,
+     "initialBenefit": 2993,
+     "benefitIn2027": 3665
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 10141,
+     "initialBenefit": 3240,
+     "benefitIn2027": 3967
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 10049,
+     "initialBenefit": 3568,
+     "benefitIn2027": 4370
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 9446,
+     "initialBenefit": 4194,
+     "benefitIn2027": 5136
+    }
+   ]
+  },
+  {
+   "retirementYear": 2023,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 12427,
+     "initialBenefit": 2572,
+     "benefitIn2027": 2898
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 10824,
+     "initialBenefit": 3279,
+     "benefitIn2027": 3694
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 10503,
+     "initialBenefit": 3506,
+     "benefitIn2027": 3949
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 10217,
+     "initialBenefit": 3808,
+     "benefitIn2027": 4290
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 9628,
+     "initialBenefit": 4555,
+     "benefitIn2027": 5131
+    }
+   ]
+  },
+  {
+   "retirementYear": 2024,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 13100,
+     "initialBenefit": 2710,
+     "benefitIn2027": 2958
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 11256,
+     "initialBenefit": 3426,
+     "benefitIn2027": 3740
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 10911,
+     "initialBenefit": 3652,
+     "benefitIn2027": 3987
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 10600,
+     "initialBenefit": 3911,
+     "benefitIn2027": 4269
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 9990,
+     "initialBenefit": 4873,
+     "benefitIn2027": 5319
+    }
+   ]
+  },
+  {
+   "retirementYear": 2025,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 13689,
+     "initialBenefit": 2831,
+     "benefitIn2027": 3015
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 11621,
+     "initialBenefit": 3374,
+     "benefitIn2027": 3593
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 11351,
+     "initialBenefit": 3795,
+     "benefitIn2027": 4042
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 11017,
+     "initialBenefit": 4043,
+     "benefitIn2027": 4305
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 10367,
+     "initialBenefit": 5108,
+     "benefitIn2027": 5440
+    }
+   ]
+  },
+  {
+   "retirementYear": 2026,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 14358,
+     "initialBenefit": 2969,
+     "benefitIn2027": 3076
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 12602,
+     "initialBenefit": 3467,
+     "benefitIn2027": 3592
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 11724,
+     "initialBenefit": 3752,
+     "benefitIn2027": 3887
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 11463,
+     "initialBenefit": 4207,
+     "benefitIn2027": 4359
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 10593,
+     "initialBenefit": 5181,
+     "benefitIn2027": 5368
+    }
+   ]
+  },
+  {
+   "retirementYear": 2027,
+   "columns": [
+    {
+     "claimAgeYears": 62,
+     "claimAgeMonths": 1,
+     "aime": 14966,
+     "initialBenefit": 3094,
+     "benefitIn2027": 3094
+    },
+    {
+     "claimAgeYears": 65,
+     "claimAgeMonths": 0,
+     "aime": 13279,
+     "initialBenefit": 3666,
+     "benefitIn2027": 3666
+    },
+    {
+     "claimAgeYears": 66,
+     "claimAgeMonths": 0,
+     "aime": 12698,
+     "initialBenefit": 3883,
+     "benefitIn2027": 3883
+    },
+    {
+     "claimAgeYears": 67,
+     "claimAgeMonths": 0,
+     "aime": 11848,
+     "initialBenefit": 4188,
+     "benefitIn2027": 4188
+    },
+    {
+     "claimAgeYears": 70,
+     "claimAgeMonths": 0,
+     "aime": 11004,
+     "initialBenefit": 5358,
+     "benefitIn2027": 5358
+    }
+   ]
+  }
+ ]
+}
