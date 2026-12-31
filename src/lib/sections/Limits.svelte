@@ -8,9 +8,11 @@
   import Section from '../ui/Section.svelte';
   import { money, moneyHero, percent, percentShort } from '../format';
   import { pastRecordWords, ssCondition } from '../caveat';
+  import { futureMoney } from '../hero/futureMoney';
 
   const p = $derived(app.plan);
   const r = $derived(app.thisYear.result);
+  const fm = $derived(futureMoney(r));
   const sim = $derived(app.sim.data);
   const cut = $derived(sim?.risk.largestCut ?? null);
   const shockOn = $derived(p.shock.on && p.floorOn && app.floor > 0);
@@ -77,6 +79,14 @@
         The plan has no dated one-offs.
       {/if}
       A car, a roof, a wedding, a mortgage paid off or a house sold all move the answer; add them under One-off amounts.
+    </li>
+    <li>
+      <strong>Money that has not arrived yet is spent from today.</strong>
+      The rule counts Social Security, pensions and one-off amounts at their value today, so it starts spending them years before they are
+      paid. {#if fm.future > 0.5}In this plan, outside money still to come is worth {money(fm.future, 1000)} today, {percent(fm.share, 0)} of the
+      total wealth behind this year’s figure.{/if} If it arrives late, smaller or not at all, the portfolio has already paid for it. A large
+      inheritance expected in twenty years, counted in full, can raise this year’s spending far beyond what the portfolio can carry. Count only
+      money you are confident of, and lower the share counted where it is uncertain.
     </li>
     <li>
       <strong>Long-term care.</strong>

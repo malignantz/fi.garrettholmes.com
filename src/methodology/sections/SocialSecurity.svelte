@@ -58,7 +58,9 @@
       Claiming before full retirement age (67 for anyone born in 1960 or later) cuts the benefit by 5/9 of 1% a
       month for the first 36 months and 5/12 of 1% beyond; waiting past it adds 2/3 of 1% a month up to 70. So
       a full-retirement-age benefit of $1,000 is $700 at 62 and $1,240 at 70. The monthly amount is rounded down
-      to the dollar.
+      to the dollar. The page counts claiming ages in whole years. SSA pays for a month only if the person is 62
+      for the whole of it, so for most people the first possible month is at 62 and 1 month (those born on the 1st
+      or 2nd of a month are the exception); the page’s figure at 62 is for 62 exactly.
     </li>
     <li>
       Forty credits are needed for any retirement benefit (for anyone born after 1928). At most four are earned in

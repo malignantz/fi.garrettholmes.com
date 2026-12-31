@@ -119,7 +119,9 @@
       onchange={pick}
     />
     <p class="field-note">
-      Claiming at 62 is the earliest and smallest; each year of waiting adds to every later payment, up to 70.
+      Claiming at 62 is the earliest and smallest; each year of waiting adds to every later payment, up to 70. SSA pays for a month only
+      if you are 62 for the whole of it, so for most people the first possible month is at 62 and 1 month (born on the 1st or 2nd of a
+      month: at 62). The figure for 62 here is for 62 exactly, a little lower than that first month’s.
     </p>
     <div class="use-row">
       <button type="button" class="button" onclick={use} disabled={inPlan}>

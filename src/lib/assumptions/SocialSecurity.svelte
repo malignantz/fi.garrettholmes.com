@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FutureMoneyNote from '../hero/FutureMoneyNote.svelte';
   import { app } from '../state/app.svelte';
   import Group from '../ui/Group.svelte';
   import MoneyField from '../ui/MoneyField.svelte';
@@ -57,4 +58,5 @@
     {/if}
     <SsPanel person={who === 'person1' ? 1 : 2} />
   {/each}
+  <FutureMoneyNote compact />
 </Group>

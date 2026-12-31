@@ -11,12 +11,14 @@
   import { shockWords } from '../plans/diff';
   import { zeroTicks } from '../charts/scale';
   import { pastRecordWords, ssCondition } from '../caveat';
+  import { futureMoney } from '../hero/futureMoney';
 
   const p = $derived(app.plan);
   const t = $derived(app.thisYear);
   const r = $derived(t.result);
   const sim = $derived(app.sim.data);
   const m = app.market;
+  const fm = $derived(futureMoney(r));
   const bonusPaid = $derived(Math.max(r.spend - r.base, 0));
   const status = $derived(statusSentence(r, p, app.mode, app.floor));
   const printed = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -116,7 +118,12 @@
     {money(r.spend / 12, 10)} a month · withdraw {moneyHero(r.withdrawal)}{r.withdrawalShare !== null ? `, ${percent(r.withdrawalShare, 1)} of the portfolio` : ''}
     {#if p.taxRate > 0} · about {moneyHero(t.afterTax.spend)} after a rough {percentShort(p.taxRate, 1)} tax{/if}
   </p>
-  <p class="ps-status"><strong>{status.title}</strong> {status.body} All amounts are in today’s dollars.</p>
+  <p class="ps-status"><strong>{status.title}</strong> {status.body} All amounts are in today’s dollars.
+    {#if p.floorOn && t.floor > 0}The base and bonus name the parts of the figure; only the floor holds, and only as long as the money lasts.{/if}</p>
+  {#if fm.warn}
+    <p class="ps-status"><strong>Spent before it arrives.</strong> Outside money still to come is worth {money(fm.future, 1000)} today,
+      {percent(fm.share, 0)} of total wealth, and the rule spends it from this year.</p>
+  {/if}
 
   <div class="ps-cols">
     <section>

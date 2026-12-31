@@ -1,11 +1,11 @@
 // Every figure the methodology page computes rather than quotes. It runs the engine on the
 // default plan, so the worked example cannot drift from the code: when a default changes, the
 // page changes with it. Quoted research figures live in the components, each with its source file.
-import { defaultPlan, effectiveFloor, planThisYear } from '../engine/plan';
+import { defaultPlan, effectiveFloor, planSimulate, planThisYear } from '../engine/plan';
 import type { Plan } from '../engine/plan';
 import { DEFAULT_SHOCK, MIN_YEARS_LEFT, RETURN_CONSTANTS } from '../engine/defaults';
 import { MARKET_DEFAULTS } from '../engine/market';
-import type { ThisYearResult } from '../engine/types';
+import type { ReturnsData, ThisYearResult } from '../engine/types';
 import { defaultTables } from '../engine/ss';
 import returns from '../data/returns.json';
 
@@ -40,6 +40,36 @@ export function workedExample(year: number): WorkedExample {
     t,
     noSs,
     usOnly,
+  };
+}
+
+/** Money counted before it arrives: the default plan, and the same plan with a large inheritance far ahead. */
+export interface FutureMoneyExample {
+  /** Share of total wealth that is outside money still to come, in the default plan. */
+  defaultShare: number;
+  inheritance: number;
+  inheritanceYear: number;
+  /** This year's spending with the inheritance counted in full. */
+  spend: number;
+  /** Start years that fail with it, and how many were tested. */
+  failed: number;
+  windows: number;
+}
+
+export function futureMoneyExample(year: number): FutureMoneyExample {
+  const plan = defaultPlan(year);
+  const t = planThisYear(plan).result;
+  const inheritance = 5_000_000;
+  const inheritanceYear = year + 14;
+  const withIt: Plan = { ...plan, oneOffs: [{ label: 'Inheritance', amount: inheritance, year: inheritanceYear }] };
+  const sim = planSimulate(withIt, returns as unknown as ReturnsData);
+  return {
+    defaultShare: t.wealth > 0 ? (t.pv - t.income - t.oneOff) / t.wealth : 0,
+    inheritance,
+    inheritanceYear,
+    spend: planThisYear(withIt).result.spend,
+    failed: sim.risk.failed.length,
+    windows: sim.risk.windows,
   };
 }
 

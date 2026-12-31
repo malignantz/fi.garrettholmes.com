@@ -9,7 +9,9 @@ describe('plain-language summary', () => {
     const t = planThisYear(plan);
     const s = plainSummary(plan, t, null);
     expect(s).toContain(`At 40 with $1,000,000, the rule suggests spending about ${moneyHero(t.result.spend)} this year`);
-    expect(s).toContain(`${moneyHero(t.result.base)} base that holds`);
+    expect(s).toContain(`${moneyHero(t.result.base)} base and a`);
+    expect(s).toContain(`only the ${moneyHero(t.floor)} floor holds`);
+    expect(s).not.toMatch(/base that holds/);
     expect(s).toContain('Social Security of $1,800 a month from 67, counted at 80%');
     expect(s).not.toMatch(/\b(will|safe|guaranteed)\b/i);
     expect(s).toMatch(/could be worse/);

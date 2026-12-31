@@ -9,6 +9,7 @@
   import { money, moneyHero, parseMoney, parseNumber, percent, percentShort } from '../format';
   import { PLAN_LIMITS } from '../../engine/plan';
   import { statusSentence } from './status';
+  import FutureMoneyNote from './FutureMoneyNote.svelte';
 
   const r = $derived(app.thisYear.result);
   const spend = $derived(r.spend);
@@ -19,6 +20,7 @@
   const status = $derived(statusSentence(r, app.plan, app.mode, app.floor));
   const tax = $derived(app.plan.taxRate);
   // The hero sentence edits only the age; say so when it has passed the plan-to age set below.
+  const shockOnHero = $derived(app.plan.shock.on && app.plan.floorOn && app.floor > 0);
   const pastPlanTo = $derived(!app.plan.person2 && app.plan.person1.age >= app.plan.person1.planToAge);
   const basePct = $derived(spend > 0 ? Math.min(100, Math.max(0, (base / spend) * 100)) : 0);
 
@@ -106,13 +108,16 @@
     <span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus" style:width={`${100 - basePct}%`}></span>
   </div>
   <p class="split-legend small muted">
-    The <strong class="ink">base</strong> is the part that holds: it does not fall unless the total falls below it, and never below the floor.
-    The <strong class="ink">bonus</strong> is the part that flexes with markets.
+    The <strong class="ink">base</strong> is the steadier part of the figure and the <strong class="ink">bonus</strong> the part most likely
+    to shrink after a bad year. {#if shockOnHero}With the shock rule on, the bonus is what gets held back.{:else}With the shock rule off,
+    as here, the whole figure moves with markets: the split is a way of reading it, for example to cover fixed costs from the base.{/if}
+    {#if app.floor > 0}Only the floor holds, and only as long as the money lasts.{/if}
   </p>
 
   </div>
   <div class="hero-side">
   <p class={['hero-status', { 'hero-status-alert': r.status !== 'normal' }]}><strong>{status.title}</strong> {status.body}</p>
+  <FutureMoneyNote />
 
   {#if tax > 0}
     <p class="hero-tax">

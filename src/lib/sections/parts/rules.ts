@@ -19,7 +19,7 @@ export function ruleText(rule: RuleName, rate: number): RuleText {
       return {
         name: 'Base and bonus (this page)',
         short: 'Base and bonus',
-        what: 'Each year, spending is worked out again from the portfolio, outside income and the years left; a base near the floor holds and a bonus on top flexes.',
+        what: 'Each year, spending is worked out again from the portfolio, outside income and the years left, and never set below the floor while the money lasts. It is shown as a steadier base and a bonus on top; with the shock rule off the split names the parts and does not change the amount.',
         strength: 'Keeps a floor while spending more when markets allow.',
         weakness: 'Spending can drop sharply in one year when the balance falls.',
       };

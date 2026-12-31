@@ -46,7 +46,7 @@ export function statusSentence(r: ThisYearResult, plan: Plan, mode: Mode, floor:
   if (!plan.shock.on) {
     return {
       title: 'A normal year.',
-      body: 'Base and full bonus. The bonus is worked out again each January from the balance, so after a fall it is smaller.',
+      body: 'Base and full bonus. The whole figure is worked out again each January from the balance, so after a fall it is smaller.',
     };
   }
   if (mode === 'january' && ret !== null) {

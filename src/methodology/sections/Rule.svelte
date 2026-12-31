@@ -4,6 +4,8 @@
   import type { WorkedExample } from '../numbers';
   import Table from './Table.svelte';
   import { repoFile } from '../toc';
+  import { inflationForLastYear } from '../../lib/january/carry';
+  import defaultsJson from '../../data/defaults.json';
 
   interface Props {
     ex: WorkedExample;
@@ -20,6 +22,10 @@
   const bunker = shockDefaults.bunker;
   const variantName = (v: string): string => (v === 'graduated' ? 'graduated' : v === 'cliff' ? 'all or nothing' : v);
   const n2 = (x: number): string => x.toFixed(2);
+  // Which published inflation figure the January check-in fills, this year and from next January.
+  const prev = (defaultsJson as { lastYearInflation?: { previousYear?: { value: number; year: number; source?: string; url?: string } } }).lastYearInflation?.previousYear ?? null;
+  const infl = $derived(inflationForLastYear(ex.year, market.lastYearInflation, prev));
+  const inflNext = $derived(inflationForLastYear(ex.year + 1, market.lastYearInflation, prev));
 </script>
 
 <section class="m-section" id="the-rule" aria-labelledby="the-rule-h">
@@ -92,6 +98,12 @@ H = max(plan-to age₁ − age₁, plan-to age₂ − age₂, {minYearsLeft})  t
   <p>The rule turns all of this into one lump: its present value at the assumed return.</p>
   <pre class="formula"><code>PV = Σ (income[j] + oneOff[j]) ÷ (1 + r)^j      for j = 0 … H − 1</code></pre>
   <p>
+    Counting the present value from the first year means the rule spends future money before it arrives: Social
+    Security, pensions and dated one-offs raise this year’s spending decades before they are paid, and the
+    portfolio carries the gap until then. If that money is late, smaller or never comes, the plan has overspent.
+    See the <a href="#limits">limits</a>.
+  </p>
+  <p>
     This year (<code>j = 0</code>) is not discounted, because the money arrives at the start of the year. In
     the default plan the counted Social Security is 12 × {money(ss.monthlyBenefitAtClaim)} × {pct(ss.countedShare, 0)}
     = {money(ex.ssYearly)} a year, from year {ex.ssStartsIn} (age {ss.claimAge}) to year {ex.ssEndsIn}:
@@ -130,6 +142,19 @@ bonus = max(T − base, 0)</code></pre>
   <pre class="formula"><code>base  = F = {money(ex.floor)}
 bonus = {cents(t.target)} − {money(ex.floor)} = {cents(t.bonus)}
 spend = {cents(t.spend)} this year, {cents(t.monthly.spend)} a month</code></pre>
+  <div class="m-callout">
+    <p>
+      <strong>What the split does and does not do.</strong> With the shock rule off, as in the default plan, the
+      year’s spending is exactly the larger of the total <code>T</code> and the floor <code>F</code>:
+      <code>spend = base + bonus = max(T, F)</code>. The base, its 4% growth and the two-thirds cap change no number;
+      they only name the parts. So the base does not hold spending up: in the default plan’s worst start year
+      (1951, in 2009) spending followed the total down 39%. What holds is the floor, and only while the money lasts.
+      The base matters to the amount only with the shock rule on, where it is the part still paid when the bonus is
+      held back. It is still worth reading: the base is the steadier part and a natural limit for fixed costs, and
+      the bonus is the part most likely to shrink. This property is checked in the test suite
+      (<code>tests/properties.test.ts</code>).
+    </p>
+  </div>
 
   <h3 id="rule-shock">6. The shock rule (optional)</h3>
   <p>
@@ -190,9 +215,14 @@ P next year = (P − withdrawal) × (1 + realReturn)</code></pre>
   <ul>
     <li>
       <strong>Last year’s base</strong>, which you know in last year’s dollars. It is converted with last
-      year’s inflation: base in today’s dollars = last year’s base × (1 + inflation). The page pre-fills the
-      published figure ({pct(market.lastYearInflation.value, 1)}, {market.lastYearInflation.source.split(',')[0]},
-      to {monthName(market.lastYearInflation.asOf)}).
+      year’s inflation: base in today’s dollars = last year’s base × (1 + inflation). With the shock rule off it
+      changes only how the figure splits into base and bonus, not the amount. The January check-in pre-fills
+      inflation for the calendar year before the one on your device’s clock, from the dated values in
+      <a href={repoFile('src/data/defaults.json')} rel="noopener">defaults.json</a>, and shows the figure’s source
+      and date beside it.
+      {#if infl}Opened in {ex.year}, it fills {infl.year}: {pct(infl.value, 1)}, as of {monthName(infl.asOf)}{infl.provisional ? ', not yet the full calendar year' : ''}.{/if}
+      {#if inflNext}From January {ex.year + 1} it fills {inflNext.year}: {pct(inflNext.value, 1)}, as of {monthName(inflNext.asOf)}{inflNext.provisional ? ', a provisional figure until December’s is published in mid-January' : ''}.{/if}
+      The file is updated by hand each January.
     </li>
     <li><strong>Last year’s return</strong>, as the statement shows it, for the shock rule.</li>
     <li><strong>The return of the year before</strong>, for the recovery year.</li>

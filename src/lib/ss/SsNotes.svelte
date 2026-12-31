@@ -22,6 +22,7 @@
   <ul>
     <li><strong>Spousal and survivor benefits:</strong> each person’s own benefit only; a spouse can get up to half of the other’s, and a survivor keeps the larger of the two.</li>
     <li><strong>The earnings test:</strong> claiming before full retirement age while still working can hold back some payments for a while.</li>
+    <li><strong>The first month at 62:</strong> SSA pays for a month only if you are 62 throughout it, so most people’s earliest start is 62 and 1 month (those born on the 1st or 2nd of a month can start at 62). The page treats 62 as a whole year of age.</li>
     <li><strong>Pensions from work without Social Security tax:</strong> the two reductions that used to apply (WEP and GPO) were repealed by the Social Security Fairness Act, signed in January 2025, for benefits from January 2024 on, so neither is applied.</li>
     <li><strong>Tax on benefits:</strong> part of the benefit can be taxable income; the tax-rate field is the only tax the page applies.</li>
     <li><strong>Other countries’ pensions:</strong> only US Social Security is worked out; add others as an income row.</li>

@@ -196,7 +196,7 @@
   <h2 id={`${uid}-title`}>January check-in</h2>
   <p class="lead">
     Explore starts the plan fresh, as if this were its first year. The January check-in carries last year’s base forward
-    with last year’s inflation, so the base keeps holding{shockOn ? ', and reads last year’s return for the shock rule' : ''};
+    with last year’s inflation{shockOn ? ', so the base paid in a shock year keeps growing, and reads last year’s return for the shock rule' : ', so the split into base and bonus carries on (with the shock rule off it does not change the amount)'};
     enter this January’s balance as the portfolio above.
   </p>
 

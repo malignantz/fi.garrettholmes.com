@@ -25,9 +25,9 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
   } else if (r.status === 'shock') {
     first += `: a ${moneyHero(r.base)} base plus ${moneyHero(bonusPaid)}, which is ${percentShort(r.bonusShare, 0)} of a ${moneyHero(r.bonus)} bonus, because last year’s fall triggered the shock rule.`;
   } else if (r.status === 'recovery') {
-    first += `: a ${moneyHero(r.base)} base that holds, plus ${moneyHero(bonusPaid)}, which is ${percentShort(r.bonusShare, 0)} of a ${moneyHero(r.bonus)} bonus, because the portfolio fell sharply the year before last.`;
+    first += `: a ${moneyHero(r.base)} base, plus ${moneyHero(bonusPaid)}, which is ${percentShort(r.bonusShare, 0)} of a ${moneyHero(r.bonus)} bonus, because the portfolio fell sharply the year before last.`;
   } else {
-    first += `: a ${moneyHero(r.base)} base that holds, plus a ${moneyHero(bonusPaid)} bonus that moves with markets.`;
+    first += `: a ${moneyHero(r.base)} base and a ${moneyHero(bonusPaid)} bonus. The whole figure can fall after a bad year; only the ${moneyHero(t.floor)} floor holds, and only as long as the money lasts.`;
   }
   parts.push(first);
 

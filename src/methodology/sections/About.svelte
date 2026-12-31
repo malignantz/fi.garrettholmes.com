@@ -11,9 +11,11 @@
     <em>start year</em> is one past year in which a plan like yours could have begun.
   </p>
   <p>
-    The rule splits the year’s spending into a <strong>base</strong>, which holds steady and only falls when
-    it has to, and a <strong>bonus</strong>, which moves with markets. Under both sits an optional floor: the
-    lowest yearly spending you would accept.
+    The rule works out the year’s spending again each January and never sets it below an optional
+    <strong>floor</strong>, the lowest yearly spending you would accept, for as long as the money lasts. The
+    figure is shown in two parts: a <strong>base</strong>, the steadier part, and a <strong>bonus</strong>, the
+    part most likely to shrink after a bad year. With the shock rule off (the default) the split does not change
+    the amount: it is a way of reading it. Only the floor holds.
   </p>
   <p>It is not a full financial plan. It does not model:</p>
   <ul>

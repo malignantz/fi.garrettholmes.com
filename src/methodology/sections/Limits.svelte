@@ -1,3 +1,9 @@
+<script lang="ts">
+  import { futureMoneyExample } from '../numbers';
+  import { money } from '../../lib/format';
+  const fx = futureMoneyExample(new Date().getFullYear());
+</script>
+
 <section class="m-section" id="limits" aria-labelledby="limits-h">
   <h2 id="limits-h">Limits</h2>
   <p>Everything the method cannot see, in one place.</p>
@@ -17,6 +23,14 @@
   <h3 id="limits-money">Money the rule does not see</h3>
   <ul>
     <li>Taxes, beyond one effective rate. The rule’s figures are before tax.</li>
+    <li>
+      Money that has not arrived yet. Total wealth counts the present value of Social Security, pensions and
+      one-off amounts from the first year, so the rule spends that money before it is paid. Social Security does
+      this mildly in the default plan ({Math.round(fx.defaultShare * 100)}% of total wealth). A large one-off far
+      ahead does it a lot: the default plan with a {money(fx.inheritance)} inheritance in {fx.inheritanceYear} would
+      spend {money(fx.spend, 100)} in its first year, and in the past it would have failed in {fx.failed} of the
+      {fx.windows} start years. The calculator warns when money still to come is more than a third of total wealth.
+    </li>
     <li>Health insurance before 65: subsidies depend on taxable income, so the withdrawal mix changes the real cost.</li>
     <li>Access to retirement accounts before 59½: the rule treats the portfolio as one pot.</li>
     <li>Fund costs beyond the fee you enter, trading costs, and the taxes of rebalancing.</li>
@@ -26,7 +40,7 @@
   </ul>
   <h3 id="limits-rule">The rule itself</h3>
   <ul>
-    <li>Spending can fall a lot in one year after a crash, even with the shock rule off (39% in the default plan’s worst start year). The base is the part that holds.</li>
+    <li>Spending can fall a lot in one year after a crash, even with the shock rule off (39% in the default plan’s worst start year). Nothing above the floor holds: with the shock rule off, spending is the year’s total or the floor, whichever is larger.</li>
     <li>The floor is only as good as the evidence behind it: a 1-point haircut on returns took the default $30,000 floor from no failing start years to 11 or 12, depending on the shock setting, in the research (age 40, with Social Security).</li>
   </ul>
 </section>

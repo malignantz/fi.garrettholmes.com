@@ -8,8 +8,10 @@ A free, static calculator that answers one question for someone living off a por
 could I spend this year? It has no login, no ads and no tracking, and nothing typed into it leaves
 the browser.
 
-The rule splits the year's spending into a **base** that holds and a **bonus** that moves with
-markets, above an optional hard floor. It recalculates every January from the portfolio's value,
+The rule works out the year's spending again each January and never sets it below an optional
+**floor** while the money lasts. The figure is shown as a steadier **base** and a **bonus**, the part
+most likely to shrink; with the shock rule off (the default) the split names the parts and does not
+change the amount, and only the floor holds. It recalculates every January from the portfolio's value,
 the years left, a return assumption built from stock valuations, and the present value of outside
 income such as Social Security. The page shows what that rule would have done in every past start
 year since 1881 and compares it with the fixed 4% rule, Vanguard's dynamic rule, Guyton-Klinger

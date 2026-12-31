@@ -4,6 +4,7 @@
   the screen (each takes a few hundred milliseconds), then follow the inputs.
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { app } from '../state/app.svelte';
   import Section from '../ui/Section.svelte';
   import MoneyField from '../ui/MoneyField.svelte';
@@ -44,10 +45,16 @@
   const needRatio = $derived(need && need.result.value !== null && portfolio > 0 ? need.result.value / portfolio : null);
   const margin = $derived(safe?.value != null && floor > 0 ? safe.value - floor : null);
 
-  function useIt(): void {
+  let usedMsg = $state('');
+  let usedEl: HTMLElement | undefined = $state();
+  async function useIt(): Promise<void> {
     if (!safe || safe.value === null) return;
     app.plan.floorOn = true;
     app.setFloor(safe.value);
+    // The button disables itself; put focus on the message that says what happened.
+    usedMsg = `The plan’s floor is now ${money(safe.value)}. It has no margin: this is the edge of what the past allowed.`;
+    await tick();
+    usedEl?.focus();
   }
 </script>
 
@@ -71,6 +78,7 @@
               {#if safe.atUpperBound}The search stopped at its upper limit, so the true figure may be higher.{/if}
             </p>
             <button type="button" class="button" onclick={useIt} disabled={app.plan.floorOn && Math.abs(floor - safe.value) < 0.5}>Use this floor</button>
+            <p class={['small', 'used', { shown: !!usedMsg }]} role="status" tabindex="-1" bind:this={usedEl}>{usedMsg}</p>
           {/if}
           <p class="small caveat">
             This is the edge of what the past allowed, found to the nearest $100. {pastCaveat(app.sim.data, app.plan)} One more bad era, or returns a point
@@ -136,6 +144,12 @@
   .caveat {
     color: var(--muted);
     margin-top: 0.75rem;
+  }
+  .used {
+    margin: 0;
+  }
+  .used.shown {
+    margin-top: 0.5rem;
   }
   .waiting {
     color: var(--muted);

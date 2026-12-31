@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FutureMoneyNote from '../hero/FutureMoneyNote.svelte';
   import { app } from '../state/app.svelte';
   import Group from '../ui/Group.svelte';
   import MoneyField from '../ui/MoneyField.svelte';
@@ -73,4 +74,5 @@
   {#if app.plan.oneOffs.length < max}
     <button type="button" class="button" onclick={add}>Add a one-off amount</button>
   {/if}
+  <FutureMoneyNote compact />
 </Group>
