@@ -1,6 +1,6 @@
 // Agreement with the Python reference (research/export_reference.py), docs/spec/data-format.md:
 // money to within one cent, rates to within 1e-9, everything else exact.
-// Each file is skipped, with a message, until it exists. Never edit a reference file by hand and
+// A missing file fails the suite (it used to be skipped, which would hide the check). Never edit a reference file by hand and
 // never loosen these tolerances to make a test pass.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -108,7 +108,13 @@ const thisYearDoc = load('./reference/this-year.json');
 const summaryDoc = load('./reference/summary-default.json');
 
 describe('reference: rule version', () => {
-  it.skipIf(!paths && !thisYearDoc && !summaryDoc)('every reference file was written for this RULE_VERSION', () => {
+  it('every reference file and the returns data exist (a missing file must fail, not skip)', () => {
+    expect(data, 'src/data/returns.json is missing').not.toBeNull();
+    expect(paths, 'tests/reference/paths.json is missing').not.toBeNull();
+    expect(thisYearDoc, 'tests/reference/this-year.json is missing').not.toBeNull();
+    expect(summaryDoc, 'tests/reference/summary-default.json is missing').not.toBeNull();
+  });
+  it('every reference file was written for this RULE_VERSION', () => {
     for (const doc of [paths, thisYearDoc, summaryDoc]) {
       if (doc) expect((doc as { ruleVersion?: string }).ruleVersion).toBe(RULE_VERSION);
     }
@@ -117,12 +123,13 @@ describe('reference: rule version', () => {
 
 describe('reference: year-by-year paths (tests/reference/paths.json)', () => {
   if (!paths) {
-    it.skip('tests/reference/paths.json does not exist yet (written by research/export_reference.py)', () => {});
+    it('tests/reference/paths.json exists (written by research/export_reference.py)', () => expect.fail('missing'));
     return;
   }
   for (const c of cases(paths)) {
     const needsData = c.kind !== 'fixed';
-    it.skipIf(needsData && !data)(`${c.name}`, () => {
+    it(`${c.name}`, () => {
+      if (needsData) expect(data, 'src/data/returns.json is missing').not.toBeNull();
       const inputs = inputsOf(c);
       const rule = ruleFor(inputs.rule, inputs.ruleParams);
       const res =
@@ -139,7 +146,7 @@ describe('reference: year-by-year paths (tests/reference/paths.json)', () => {
 
 describe('reference: single-year decisions (tests/reference/this-year.json)', () => {
   if (!thisYearDoc) {
-    it.skip('tests/reference/this-year.json does not exist yet', () => {});
+    it('tests/reference/this-year.json exists', () => expect.fail('missing'));
     return;
   }
   for (const c of cases(thisYearDoc)) {
@@ -166,10 +173,11 @@ describe('reference: single-year decisions (tests/reference/this-year.json)', ()
 
 describe('reference: summary for the default plan (tests/reference/summary-default.json)', () => {
   if (!summaryDoc) {
-    it.skip('tests/reference/summary-default.json does not exist yet', () => {});
+    it('tests/reference/summary-default.json exists', () => expect.fail('missing'));
     return;
   }
-  it.skipIf(!data)('summary', () => {
+  it('summary', () => {
+    expect(data, 'src/data/returns.json is missing').not.toBeNull();
     const c = summaryDoc as RefCase;
     const inputs = inputsOf(c);
     const run = simulateHistorical(inputs, data as ReturnsData);

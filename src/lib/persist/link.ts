@@ -5,6 +5,7 @@
 // The earnings record and the January log are not part of a Plan, and encodePlan refuses objects
 // that carry them, both in its type and at run time (it copies only Plan fields).
 import { defaultPlan, sanitizePlan } from '../../engine/plan';
+import { rollJanuaryToYear } from './rollover';
 import type { Plan, PlanWarning } from '../../engine/plan';
 import { NAME_MAX } from './storage';
 
@@ -157,15 +158,15 @@ export function decodeFragment(hash: string | null | undefined, currentYear: num
   if (madeIn !== currentYear) {
     warnings.push({
       field: 'currentYear',
-      message: `This link was made in ${madeIn}. Ages, balances and dates are as the sender entered them then.`,
+      message: madeIn < currentYear ? `This link was made in ${madeIn}. Ages have been moved on to ${currentYear}; balances and dates are as the sender entered them then.` : `This link was made in ${madeIn}. Ages, balances and dates are as the sender entered them then.`,
       level: 'note',
     });
   }
   const template = defaultPlan(currentYear) as unknown as Obj;
   const merged = merge(template, payload.d);
   merged.version = template.version;
-  merged.currentYear = currentYear;
-  const { plan, warnings: pw } = sanitizePlan(merged, currentYear);
+  merged.currentYear = madeIn;
+  const { plan, warnings: pw } = sanitizePlan(rollJanuaryToYear(merged, currentYear), currentYear);
   warnings.push(...pw);
   const name = typeof payload.n === 'string' && payload.n.trim() !== '' ? payload.n.trim().slice(0, NAME_MAX) : null;
   return { plan, name, warnings };

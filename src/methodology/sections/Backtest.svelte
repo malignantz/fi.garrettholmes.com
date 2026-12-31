@@ -64,7 +64,8 @@
     <dd>Points taken off every simulated year’s return, to ask what a worse future would do. It does not change the plan’s own assumption.</dd>
   </dl>
   <p>
-    “Never failed” always means: in these {d.windows(H)} overlapping start years, from surviving markets, with
-    these settings. It is thin evidence, and the page says so wherever it says it.
+    “Never failed” always means: in these {d.windows(H)} overlapping start years of US and international stock
+    history from 1881, from markets that survived, with these settings, including whatever Social Security the
+    plan counts. It is thin evidence, and the page says so wherever it says it.
   </p>
 </section>

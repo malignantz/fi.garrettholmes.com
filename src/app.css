@@ -34,7 +34,7 @@
   /* Input borders need 3:1 against the paper; the rule colour is too faint for that. */
   --line: #7f8781;
   --base: #1f5d4c;
-  --bonus: #c2841a;
+  --bonus: #bc8017;
   --bad: #a5412d;
   --compare: #56697f;
   --focus: #1b6fd0;
@@ -42,6 +42,9 @@
   --base-wash: rgba(31, 93, 76, 0.1);
   --bad-wash: rgba(165, 65, 45, 0.08);
   --bonus-wash: rgba(194, 132, 26, 0.12);
+  /* Start-year strip, "85% to 100%" cells: chosen so the digits pass 4.5:1 in each theme. */
+  --strip-high-bg: color-mix(in srgb, var(--base) 60%, var(--surface));
+  --strip-high-ink: var(--ink);
 
   --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --sans: 'Atkinson Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -70,6 +73,8 @@
     --base-wash: rgba(93, 187, 157, 0.12);
     --bad-wash: rgba(229, 138, 115, 0.1);
     --bonus-wash: rgba(228, 179, 81, 0.12);
+  --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
+  --strip-high-ink: var(--paper);
   }
 }
 :root[data-theme='dark'] {
@@ -89,6 +94,8 @@
   --base-wash: rgba(93, 187, 157, 0.12);
   --bad-wash: rgba(229, 138, 115, 0.1);
   --bonus-wash: rgba(228, 179, 81, 0.12);
+  --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
+  --strip-high-ink: var(--paper);
 }
 
 *,
@@ -859,7 +866,7 @@ tbody tr:last-child > * {
     --rule: #ccc;
     --line: #888;
     --base: #1f5d4c;
-    --bonus: #c2841a;
+    --bonus: #bc8017;
     --bad: #a5412d;
     --compare: #56697f;
   }

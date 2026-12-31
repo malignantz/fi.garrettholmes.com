@@ -56,6 +56,9 @@
  *                               plan with the same inputs, marked unsaved until it is saved again.
  *   app.attachTo(record)        Link the open plan to a saved record again (undo of a delete) without
  *                               changing its inputs; edits since then show as unsaved.
+ *   app.prefill(apply)          Fill in values the page supplies (January's published inflation, last
+ *                               year's base from the log). `apply` must only fill empty fields; it runs
+ *                               on the plan and on the saved baseline, so it never marks a plan unsaved.
  *   app.store                   The PlanStore (src/lib/persist/storage.ts) for anything else.
  *   app.engine                  The EngineClient, for one-off requests in a slot of your own.
  */
@@ -228,12 +231,14 @@ class AppState {
       const w = this.store.loadWorking();
       if (w) {
         const saved = w.savedId ? this.store.get(w.savedId) : null;
+        // A plan whose saved record was deleted (here or in another tab) stays unsaved after a reload.
+        const orphan = !saved && (w.source === 'working' || w.source === 'saved' || w.savedId !== null);
         this.plan = w.plan;
         this.mode = w.mode;
         this.earnings = w.earnings ?? saved?.earnings ?? {};
-        this.active = { id: saved ? saved.id : null, name: saved ? saved.name : w.name, source: saved ? 'saved' : w.source };
+        this.active = { id: saved ? saved.id : null, name: saved ? saved.name : w.name, source: saved ? 'saved' : orphan ? 'working' : w.source };
         // Unsaved edits to a saved plan stay marked as unsaved after a reload.
-        this.baseline = saved ? json(saved.plan) : json(w.plan);
+        this.baseline = saved ? json(saved.plan) : orphan ? '' : json(w.plan);
         this.everSaved = !!saved;
       }
     }
@@ -546,6 +551,19 @@ class AppState {
     this.everSaved = true;
     this.store.setLastOpen(record.id);
     this.refreshSaved();
+  }
+
+  prefill(apply: (plan: Plan) => void): void {
+    apply(this.plan);
+    if (this.baseline) {
+      try {
+        const b = JSON.parse(this.baseline) as Plan;
+        apply(b);
+        this.baseline = json(b);
+      } catch {
+        // leave the baseline as it was
+      }
+    }
   }
 
   dismissNotice(i: number): void {

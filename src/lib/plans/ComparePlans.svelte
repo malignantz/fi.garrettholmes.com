@@ -9,6 +9,7 @@
   import type { PlanThisYear } from '../../engine/plan';
   import type { SimBundle } from '../worker/protocol';
   import { money, moneyHero } from '../format';
+  import { pastRecordWords } from '../caveat';
   import { planDifferences } from './diff';
 
   interface Props {
@@ -71,7 +72,7 @@
       low ? `${moneyHero(low.value)}${low.startYear !== null ? ` (${low.startYear} start)` : ''}` : '—',
       sim.floor > 0 ? `${sim.risk.floorTouches.length} of ${sim.windows}` : 'no floor',
       sim.floor > 0 ? `${sim.risk.failed.length} of ${sim.windows}` : 'no floor',
-      `${moneyHero(sim.endBalances.p50)} (10th percentile ${moneyHero(sim.endBalances.p10)})`,
+      `${money(sim.endBalances.p50, 1000)} (10th percentile ${money(sim.endBalances.p10, 1000)})`,
     ];
   }
 
@@ -154,8 +155,8 @@
     </div>
     {#if simBStatus === 'error'}<p class="small warn">The past record for “{other.name}” could not be worked out.</p>{/if}
     <p class="small muted">
-      The past record is {app.sim.data ? app.sim.data.windows : 'about 81'} overlapping start years from markets that stayed open: only a handful of independent eras. A plan
-      that never failed there could still fail in a future that is worse.
+      The past record is {pastRecordWords(app.sim.data)}, from markets that stayed open: only a handful of independent eras. A plan that never failed
+      there could still fail in a future that is worse.
     </p>
 
     <h3>Inputs that differ</h3>

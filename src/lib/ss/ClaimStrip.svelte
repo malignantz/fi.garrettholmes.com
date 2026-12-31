@@ -61,7 +61,7 @@
     grid-template-areas: 'age bar amount' 'age tag tag';
     align-items: center;
     column-gap: 10px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 4px 10px;
     cursor: pointer;
     border-bottom: 1px solid var(--rule);

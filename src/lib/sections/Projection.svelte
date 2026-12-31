@@ -18,7 +18,9 @@
   import SlotNote from './parts/SlotNote.svelte';
   import { rateWord, results } from './parts/shared.svelte';
   import { money, percent } from '../format';
+  import { pastRecordWords } from '../caveat';
   import { fin, plural } from '../charts/scale';
+  import { percentile } from '../../engine/aggregates';
 
   const slot = $derived(app.sim);
   const d = $derived(slot.data);
@@ -63,7 +65,11 @@
 
   const mean = (xs: readonly number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
   const avgMedian = $derived(pc ? mean(pc.spend.p50) : 0);
-  const avgP10 = $derived(pc ? mean(pc.spend.p10) : 0);
+  // Each start year's average yearly spending over the whole plan: the same measure as "Whole plan,
+  // median" in the comparison, so the two sections quote the same figure.
+  const lifetimes = $derived((d?.starts ?? []).map((s) => s.lifetimeAverage));
+  const lifeMedian = $derived(lifetimes.length ? percentile(lifetimes, 50) : 0);
+  const lifeP10 = $derived(lifetimes.length ? percentile(lifetimes, 10) : 0);
   const lowP10 = $derived.by(() => {
     if (!pc || pc.spend.p10.length === 0) return null;
     let i = 0;
@@ -76,7 +82,7 @@
   const lead = $derived.by(() => {
     if (!d || !pc || d.windows === 0) return 'Spending by age in today’s dollars across the past start years, with the floor.';
     const parts = [
-      `Across ${plural(d.windows, 'past start year')}, the median one would have spent about ${money(avgMedian, 100)} a year on average over the plan, and the 10th-percentile line about ${money(avgP10, 100)}.`,
+      `Across ${plural(d.windows, 'past start year')}, the median one would have spent ${money(lifeMedian, 100)} a year on average over the whole plan; 9 in 10 start years averaged more than ${money(lifeP10, 100)}.`,
     ];
     if (lowP10) {
       if (floor > 0 && lowP10.value <= floor + 1) parts.push(`In the worst tenth of start years, spending fell to the floor of ${money(floor)}, lowest around age ${lowP10.age}.`);
@@ -90,7 +96,7 @@
 
   const label = $derived.by(() => {
     if (!pc || !d) return 'Chart of spending by age. No result yet.';
-    return `Spending by age, in today’s dollars, from age ${ages[0]} to ${ages[ages.length - 1]}. Median start year averages ${money(avgMedian, 100)} a year; 10th percentile averages ${money(avgP10, 100)}.${floor > 0 ? ` Floor ${money(floor)}.` : ''}`;
+    return `Spending by age, in today’s dollars, from age ${ages[0]} to ${ages[ages.length - 1]}. The median start year averaged ${money(lifeMedian, 100)} a year over the plan; 9 in 10 averaged more than ${money(lifeP10, 100)}.${floor > 0 ? ` Floor ${money(floor)}.` : ''}`;
   });
 
   interface DecadeRow extends Record<string, unknown> {
@@ -158,7 +164,7 @@
   ]);
 </script>
 
-<Section id="projection" title="What might spending look like over the years?" {lead}>
+<Section id="projection" title="What might spending look like over the years?" {lead} busy={app.sim.status === 'running' && !!app.sim.data}>
   <SlotNote status={slot.status} error={slot.error} hasData={!!d} />
   {#if d && pc}
     {#if d.windows === 0}
@@ -171,6 +177,12 @@
       {/if}
       <div class={['chart-wrap', { stale: slot.status === 'running' }]}>
         <Legend items={legend} />
+        {#if Math.abs(pc.spend.p50[0] - r.spend) >= 100}
+          <p class="small muted year0">
+            At age {ages[0]} the median start year spends {money(pc.spend.p50[0], 100)}, not this year’s {money(r.spend, 100)}: each past start year
+            worked out its first year from the stock valuation (CAPE) of its own January, not today’s.
+          </p>
+        {/if}
         <AgeChart xs={ages} band={{ lo: pc.spend.p10, hi: pc.spend.p90 }} {lines} {floor} {label} bind:index describedby="projection-readout" />
         <Readout id="projection-readout" active={sel !== null}>
           {#if sel !== null}
@@ -191,13 +203,12 @@
       <div class="notes small">
         <p>
           Shaded: the 10th to 90th percentile. At the lower edge, 9 in 10 start years did better; at the upper edge, 1 in 10 did. A start year is one
-          past year in which this plan could have begun; each is run for {d.horizon} years on what markets actually did next. These come from
-          {plural(d.windows, 'start year')}, {d.firstStartYear} to {d.lastStartYear}: about {d.windows} overlapping periods, only a handful of independent
-          eras.
+          past year in which this plan could have begun; each is run for {d.horizon} years on what markets actually did next. These are
+          {pastRecordWords(d)}: only a handful of independent eras.
         </p>
         <p>
           The thin pine line is this plan if every year returned exactly the assumed {percent(r.r, 1)} after inflation and fees. It starts at this year’s
-          figure, {money(r.spend, 100)}. The bands start elsewhere because each past start year used the valuation reading of its own January.
+          figure, {money(r.spend, 100)}.
           {#if avgMedian > mean(fixedPath) * 1.02}In most past periods returns ran above the assumed rate, which is why the median sits above the pine
             line; that is the past, not a forecast.{:else if avgMedian < mean(fixedPath) * 0.98}With these inputs the median start year spent less than the
             pine line: past returns, after any haircut and fees, ran below the assumed rate.{/if}
@@ -227,6 +238,10 @@
   }
   .chart-wrap.stale {
     opacity: 0.6;
+  }
+  .year0 {
+    margin: 0.25rem 0 0;
+    max-width: var(--measure);
   }
   .switch-narrow {
     max-width: 34rem;

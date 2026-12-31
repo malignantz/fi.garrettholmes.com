@@ -56,9 +56,12 @@ the CC BY-NC-SA data file; keep it in `defaults.json` with its own credit.
   machine on 2026-12-31, so SSA's own wording was **not read**. A search extract of an archived SSA
   website-policy page says "most of the material on our website consists of new or republished
   government documents and as such, it is considered public domain."
-- The plan says SSA "states it is not copyrighted" about the ANYPIA calculator source. **Not
-  verified**: the source page (https://www.ssa.gov/OACT/anypia/source.html) could not be loaded, and
-  the search extract showed no such statement. The § 105 point covers it anyway for SSA-written code.
+- The plan says SSA "states it is not copyrighted" about the ANYPIA calculator source. The web pages
+  do not say so, and the source page could not be loaded from this machine when this section was
+  first written. It was checked later (`social-security.md`, "AnyPIA"): the Windows program's version
+  resource (`anypia32/Anypia32.rc`) sets `LegalCopyright` to "Not Copyrighted", and as SSA-written
+  code it has no US copyright anyway (17 U.S.C. § 105). A few bundled helper files are third-party;
+  `social-security.md` is the record on this.
 
 ### ssa.tools
 
@@ -89,6 +92,12 @@ source-available under the PolyForm Noncommercial License 1.0.0 … Required Not
 
 We reuse no code from FI Calc, cFIREsim or TPAW.
 
+> **Corrected 2026-12-31.** The two notice drafts below first said the bond returns and inflation came
+> from JST and that the file was "combined into a 60/40 US/ex-US series". That was wrong:
+> `data-construction.md` and `src/data/README.md` are the record (US stocks, US bonds, inflation and
+> US CAPE from Shiller; ex-US stocks and bills from JST; series kept separate). The drafts are
+> corrected; the notices in use are on the methodology page and in `src/data/README.md`.
+
 ## 2. Licence for this site
 
 The data licence binds the data, not the code. CC BY-NC-SA's share-alike applies to "adapted
@@ -113,19 +122,23 @@ file are separate works and can take any licence.
 
 > **Data and licences**
 >
-> International stock returns, bond returns, inflation and exchange rates for 1870-2020 come from the
-> Jordà-Schularick-Taylor Macrohistory Database, release 6 (https://www.macrohistory.net/database/),
+> Stock returns outside the US (with the exchange rates and GDP used to combine them) and US bill rates
+> for 1870-2020 come from the Jordà-Schularick-Taylor Macrohistory Database, release 6 (https://www.macrohistory.net/database/),
 > consulted 31 December 2026. Cite as: Òscar Jordà, Katharina Knoll, Dmitry Kuvshinov, Moritz
 > Schularick and Alan M. Taylor (2019), "The Rate of Return on Everything, 1870–2015", *Quarterly
 > Journal of Economics* 134(3), 1225-1298; and Òscar Jordà, Moritz Schularick and Alan M. Taylor
 > (2017), "Macrofinancial History and the New Business Cycle Facts", *NBER Macroeconomics Annual
 > 2016*, volume 31, University of Chicago Press. The database is licensed under CC BY-NC-SA 4.0
 > (https://creativecommons.org/licenses/by-nc-sa/4.0/). This site's annual returns file is adapted
-> from it (converted to annual real returns and combined into a 60/40 US/ex-US series) and is shared
-> under the same licence. It may not be used commercially.
+> from it (annual real returns computed from the JST series; the countries other than the US combined
+> into one GDP-weighted ex-US stock series; US stock and bond returns, inflation and CAPE taken from
+> Shiller's data) and is shared under the same licence: credit the sources, no commercial use, and
+> adaptations under the same licence. The series are kept separate in the file; the 60/40 US/ex-US
+> mix is made by the engine, not stored.
 >
-> US stock prices, dividends, earnings, CPI and CAPE come from Robert J. Shiller's online data
-> (https://shillerdata.com). The current ex-US CAPE is quoted from Siblis Research
+> US stock prices, dividends, earnings, CPI, CAPE and the 10-year Treasury bond return come from
+> Robert J. Shiller's online data (https://shillerdata.com). They carry no stated licence and are used
+> with credit; this notice does not claim to license them. The current ex-US CAPE is quoted from Siblis Research
 > (https://siblisresearch.com/data/global-markets-ex-us/). The TIPS yield is from the Federal Reserve
 > (FRED series DFII10) and inflation from the US Bureau of Labor Statistics. Social Security tables
 > are from the Social Security Administration and are public domain.
@@ -138,8 +151,9 @@ file are separate works and can take any licence.
 > (https://www.macrohistory.net/database/), consulted 2026-12-31, by Jordà, Knoll, Kuvshinov,
 > Schularick and Taylor (2019), "The Rate of Return on Everything, 1870–2015", QJE 134(3); and Jordà,
 > Schularick and Taylor (2017), NBER Macroeconomics Annual 2016, vol. 31. Changes: annual real returns
-> computed from the JST series, US CAPE added from Robert J. Shiller's data (https://shillerdata.com),
-> countries combined into a 60/40 US/ex-US stock series. Licensed under CC BY-NC-SA 4.0
+> computed from the JST series; countries other than the US combined into one GDP-weighted ex-US
+> stock series; US stock and bond returns, inflation and CAPE taken from Robert J. Shiller's data
+> (https://shillerdata.com). Licensed under CC BY-NC-SA 4.0
 > (https://creativecommons.org/licenses/by-nc-sa/4.0/). Non-commercial use only; share adaptations
 > under the same licence. No warranty.
 

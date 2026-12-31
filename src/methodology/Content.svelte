@@ -223,8 +223,12 @@
       overflow: visible;
       border: 0;
     }
+    /* Formulas keep their columns: a smaller size fits the longest line on a Letter or A4 page. */
     .m-doc :global(.formula) {
-      white-space: pre-wrap;
+      white-space: pre;
+      overflow: visible;
+      max-width: none;
+      font-size: 7.5pt;
       break-inside: avoid;
     }
     .m-doc :global(a[href^='http'])::after {

@@ -13,13 +13,14 @@ This file is adapted from the Jordà-Schularick-Taylor Macrohistory Database, re
   Business Cycle Facts", *NBER Macroeconomics Annual 2016*, volume 31, University of Chicago Press.
 
 Changes made: annual real returns computed from the JST series; countries other than the US combined
-into one ex-US stock series; US stock returns, inflation and CAPE taken from Robert J. Shiller's
-online data (https://shillerdata.com). How each column was built is in
+into one GDP-weighted ex-US stock series; US stock and bond returns, inflation and CAPE taken from
+Robert J. Shiller's online data (https://shillerdata.com). The series are kept separate; the 60/40
+US/ex-US mix is made by the engine, not stored in the file. How each column was built is in
 `docs/research/data-construction.md`, and `research/build_series.py` rebuilds the file.
 
 Licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License
-(https://creativecommons.org/licenses/by-nc-sa/4.0/). Non-commercial use only; share adaptations
-under the same licence. No warranty.
+(https://creativecommons.org/licenses/by-nc-sa/4.0/): give credit to the sources above (attribution),
+non-commercial use only, and share adaptations under the same licence. No warranty.
 
 Shiller's data carries no stated licence. It is used here with credit, and this notice does not
 claim to license it: Robert J. Shiller, *Irrational Exuberance* data, https://shillerdata.com.

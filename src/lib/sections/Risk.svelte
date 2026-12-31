@@ -12,6 +12,7 @@
   import { results, showReplay } from './parts/shared.svelte';
   import { stripClass, STRIP_BINS } from './parts/strip';
   import { money, percent } from '../format';
+  import { pastCaveat } from '../caveat';
   import { median, plural, yearRuns } from '../charts/scale';
   import type { StartYearSummary } from '../worker/protocol';
 
@@ -99,7 +100,7 @@
   ]);
 </script>
 
-<Section id="risk" title="How bad did it get in the past?" {lead}>
+<Section id="risk" title="How bad did it get in the past?" {lead} busy={app.sim.status === 'running' && !!app.sim.data}>
   <SlotNote status={slot.status} error={slot.error} hasData={!!d} />
   {#if d && risk && n > 0}
     <div class={['body', { stale: slot.status === 'running' }]}>
@@ -115,8 +116,8 @@
             {:else}
               <dd class="v">None of {n}</dd>
               <dd class="note caveat">
-                That is in the past only: about {n} overlapping start years, only a handful of independent eras, on one construction of the ex-US returns
-                (others give different counts). The future can be worse than any of them; the return haircut under the assumptions tests that.
+                {pastCaveat(d, app.plan)} The returns outside the US are one construction of the record (others give different counts). The future can
+                be worse than any of them; the return haircut under the assumptions tests that.
               </dd>
             {/if}
           </div>

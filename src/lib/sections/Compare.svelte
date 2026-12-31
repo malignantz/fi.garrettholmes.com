@@ -16,6 +16,7 @@
   import { rateWord, results } from './parts/shared.svelte';
   import { ruleText } from './parts/rules';
   import { money, percent } from '../format';
+  import { pastRecordWords } from '../caveat';
   import { plural, yearRuns } from '../charts/scale';
   import type { CompareBundleEntry } from '../worker/protocol';
 
@@ -50,9 +51,12 @@
     const failing = entries.filter((e) => e.summary.failedCount > 0);
     const bits = [];
     if (most) bits.push(`${ruleText(most.rule, rate).short} spent the most over a whole plan in the median start year (${money(most.summary.lifetime.median, 100)} a year)`);
-    if (steadiest) bits.push(`${ruleText(steadiest.rule, rate).short} had the highest worst year (${money(steadiest.summary.lowestYear.worst, 100)})`);
+    if (steadiest) {
+      const why = steadiest.rule === 'combined' && floor > 0 ? ', the only one of the five with a floor,' : '';
+      bits.push(`${ruleText(steadiest.rule, rate).short}${why} had the highest worst year (${money(steadiest.summary.lowestYear.worst, 100)})`);
+    }
     let s = `Across the same ${n} start years, ${bits.join(', and ')}.`;
-    if (failing.length) s += ` ${failing.map((e) => `${ruleText(e.rule, rate).short} fell short in ${e.summary.failedCount}`).join('; ')}.`;
+    if (failing.length) s += ` ${failing.map((e) => `${ruleText(e.rule, rate).short} fell short in ${plural(e.summary.failedCount, 'start year')}`).join('; ')}.`;
     else s += ' None fell short of what it set out to pay.';
     return s;
   });
@@ -108,7 +112,7 @@
   ];
 </script>
 
-<Section id="compare" title="How do the standard rules compare?" {lead}>
+<Section id="compare" title="How do the standard rules compare?" {lead} busy={app.compare.status === 'running' && !!app.compare.data}>
   <div class="rate">
     <PercentField
       label="Starting rate for the fixed, Vanguard and Guyton-Klinger rules"
@@ -149,9 +153,12 @@
         {/each}
       </ul>
       <p class="small muted">
-        “Fell short” means the rule could not pay what it set out to: the floor for base and bonus, the scheduled withdrawal for the others. All five run on the
-        same {plural(n, 'start year')}, returns, fees, haircut and outside income: about {n} overlapping periods, only a handful of independent eras. The
-        rules’ sources and exact definitions are on the <a href="methodology/#comparison-rules">methodology page</a>.
+        “Fell short” means the rule could not pay what it set out to: the floor for base and bonus, and for the others the withdrawal the rule itself
+        scheduled for that year. Vanguard dynamic, Guyton-Klinger and VPW have no minimum, so a low year is not a shortfall for them: their worst single
+        year shows how low spending went. Base and bonus has a floor by design, so its worst year cannot be below the floor unless the money runs out. The fixed, Vanguard and Guyton-Klinger rules all start at the shared
+        {rateWord(rate)} here, not at each one’s customary rate, so the comparison shows how the rules react to markets rather than where they start.
+        All five run on the same returns, fees, haircut and outside income: {pastRecordWords(app.sim.data)}, only a handful of independent eras. Each rule
+        is defined, with its source, on the <a href="methodology/#comparison-rules">methodology page</a>.
       </p>
       <DataTable caption={`Rules compared at a ${rateWord(rate)} starting rate, today’s dollars`} columns={cols} {rows} summary="The measures as a table" open={false} />
     </div>

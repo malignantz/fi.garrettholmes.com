@@ -10,6 +10,7 @@
   import Notice from '../ui/Notice.svelte';
   import { visible } from '../charts/visible';
   import { money, percent } from '../format';
+  import { pastCaveat } from '../caveat';
 
   let started = $state(false);
   function start(): void {
@@ -40,6 +41,7 @@
     return `With these inputs, the highest floor that was paid in every one of the ${n} past start years was ${money(safe.value)} a year${share}.`;
   });
 
+  const needRatio = $derived(need && need.result.value !== null && portfolio > 0 ? need.result.value / portfolio : null);
   const margin = $derived(safe?.value != null && floor > 0 ? safe.value - floor : null);
 
   function useIt(): void {
@@ -49,11 +51,8 @@
   }
 </script>
 
-<Section id="floor-solver" title="What floor can this plan carry?" {lead}>
+<Section id="floor-solver" title="What floor can this plan carry?" {lead} busy={running && !!slot.data}>
   <div {@attach visible(start)}>
-    {#if !started}
-      <button type="button" class="button" onclick={start}>Work it out</button>
-    {/if}
     {#if slot.status === 'error'}
       <Notice level="bad">This could not be worked out ({slot.error}). Change any input to try again.</Notice>
     {/if}
@@ -74,11 +73,10 @@
             <button type="button" class="button" onclick={useIt} disabled={app.plan.floorOn && Math.abs(floor - safe.value) < 0.5}>Use this floor</button>
           {/if}
           <p class="small caveat">
-            This is the edge of what the past allowed, found to the nearest $100: about {n} overlapping start years, only a handful of independent eras, on one
-            construction of the ex-US returns. One more bad era, or returns a point lower (try the haircut), would lower it. A floor set right at this figure has
-            no margin.
+            This is the edge of what the past allowed, found to the nearest $100. {pastCaveat(app.sim.data, app.plan)} One more bad era, or returns a point
+            lower (try the haircut), would lower it. A floor set right at this figure has no margin.
           </p>
-        {:else if started}
+        {:else}
           <p class="waiting" role="status">Working…</p>
         {/if}
       </div>
@@ -86,7 +84,7 @@
       <div class="answer">
         <h3>Portfolio a floor would need</h3>
         <div class="field-wrap">
-          <MoneyField label="Floor" unit="a year, today’s dollars" bind:value={target} bind:message={targetMsg} min={1000} max={1e8} />
+          <MoneyField label="Floor to test" unit="a year, today’s dollars" bind:value={target} bind:message={targetMsg} min={1000} max={1e8} />
         </div>
         {#if need && Math.abs(need.floor - target) < 0.5}
           {#if need.result.value !== null}
@@ -94,14 +92,15 @@
             <p class="small">
               The smallest portfolio, to the nearest $1,000, with which a {money(need.floor)} floor was paid in every one of the {need.result.startYearsTested} past
               start years, with everything else as it is now.{#if need.result.atUpperBound} The search stopped at its upper limit; the true figure may be higher.{/if}
-              {#if portfolio > 0}That is {percent(Math.abs(need.result.value / portfolio - 1), 0)} {need.result.value >= portfolio ? 'more than' : 'less than'} your portfolio.{/if}
+              {#if needRatio !== null}{#if needRatio >= 3}That is about {Math.round(needRatio)} times your portfolio.{:else}That is
+                  {percent(Math.abs(needRatio - 1), 0)} {needRatio >= 1 ? 'more than' : 'less than'} your portfolio.{/if}{/if}
             </p>
           {:else}
             <p class="big">Not found</p>
             <p class="small">No portfolio in the search range paid this floor in every past start year, usually because the floor is large next to the plan’s income.</p>
           {/if}
           <p class="small caveat">The same caveat applies: the past start years are few and overlapping, and the future can be worse.</p>
-        {:else if started}
+        {:else}
           <p class="waiting" role="status">Working…</p>
         {/if}
       </div>

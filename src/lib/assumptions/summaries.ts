@@ -17,10 +17,10 @@ export function portfolioSummary(p: Plan, r: number): string {
 
 export function floorSummary(p: Plan): string {
   const tilt = `tilt ${percentShort(p.tilt, 0)}`;
-  if (!p.floorOn) return `no floor · ${tilt} · no cut after a fall`;
+  if (!p.floorOn) return `no floor · ${tilt} · shock rule off`;
   const f = effectiveFloor(p);
   const fl = p.floorFollowsPortfolio ? `floor ${money(f, 100)} (${percentShort(p.floorShare, 1)} of the portfolio)` : `floor ${money(f, 100)}`;
-  const shock = !p.shock.on ? 'no cut after a fall' : p.shock.variant === 'cliff' ? 'all-or-nothing cut after a fall' : 'gradual cut after a fall';
+  const shock = !p.shock.on ? 'shock rule off' : p.shock.variant === 'cliff' ? 'shock rule on, all-or-nothing' : 'shock rule on, gradual';
   return `${fl} · ${tilt} · ${shock}`;
 }
 

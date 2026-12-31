@@ -27,7 +27,9 @@ export function niceStep(rough: number): number {
 /** Ticks from 0 to a nice top at or above `max`, at most `maxTicks` intervals. */
 export function zeroTicks(max: number, maxTicks = 4): number[] {
   const top = fin(max, 0);
-  if (top <= 0) return [0, 1];
+  // Below one unit (a portfolio of $0 leaves balances of a few billionths) the rounded ticks
+  // would all be 0, which also breaks keyed lists of ticks.
+  if (top < 1) return [0, 1];
   const step = niceStep(top / Math.max(1, maxTicks));
   const n = Math.max(1, Math.ceil(top / step - 1e-9));
   return Array.from({ length: n + 1 }, (_, i) => Math.round(i * step * 1e6) / 1e6);

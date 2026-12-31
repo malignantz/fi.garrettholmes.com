@@ -18,6 +18,8 @@
   const share = $derived(r.withdrawalShare);
   const status = $derived(statusSentence(r, app.plan, app.mode, app.floor));
   const tax = $derived(app.plan.taxRate);
+  // The hero sentence edits only the age; say so when it has passed the plan-to age set below.
+  const pastPlanTo = $derived(!app.plan.person2 && app.plan.person1.age >= app.plan.person1.planToAge);
   const basePct = $derived(spend > 0 ? Math.min(100, Math.max(0, (base / spend) * 100)) : 0);
 
   let portfolioMsg = $state<string | null>(null);
@@ -128,12 +130,20 @@
     All amounts are in today’s dollars, that is, after inflation. Type the portfolio as 1,000,000, 1.2m or 850k: everything you
     have invested for spending, all accounts together. Age is your age this year.
   </p>
-  {#if portfolioMsg || ageMsg}
-    <p class="hero-msg" aria-live="polite">
-      {#if portfolioMsg}<span id="hero-portfolio-msg">Portfolio: {portfolioMsg}</span>{/if}
-      {#if ageMsg}<span id="hero-age-msg">Age: {ageMsg}</span>{/if}
-    </p>
-  {/if}
+  <div aria-live="polite">
+    {#if portfolioMsg || ageMsg}
+      <p class="hero-msg">
+        {#if portfolioMsg}<span id="hero-portfolio-msg">Portfolio: {portfolioMsg}</span>{/if}
+        {#if ageMsg}<span id="hero-age-msg">Age: {ageMsg}</span>{/if}
+      </p>
+    {/if}
+    {#if pastPlanTo}
+      <p class="hero-note">
+        Age {app.plan.person1.age} is at or past the plan-to age of {app.plan.person1.planToAge}, so the plan looks 10 years ahead. Change the plan-to
+        age under People and plan length.
+      </p>
+    {/if}
+  </div>
 
   </div>
   <p class="sr-only" aria-live="polite" aria-atomic="true">{announced}</p>
@@ -285,6 +295,12 @@
   }
   .hero-help {
     margin: 0;
+  }
+  .hero-note {
+    margin: 8px 0 0;
+    font-size: 0.9rem;
+    padding-left: 12px;
+    border-left: 3px solid var(--bonus);
   }
   .hero-msg {
     margin: 8px 0 0;

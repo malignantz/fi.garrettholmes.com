@@ -13,7 +13,7 @@
   import Readout from './parts/Readout.svelte';
   import SlotNote from './parts/SlotNote.svelte';
   import { money, percent } from '../format';
-  import { plural } from '../charts/scale';
+  import { pastRecordWords } from '../caveat';
   import { MIN_YEARS_LEFT } from '../../engine/defaults';
 
   const slot = $derived(app.sim);
@@ -67,7 +67,7 @@
   ];
 </script>
 
-<Section id="balance" title="What happens to the portfolio?" {lead}>
+<Section id="balance" title="What happens to the portfolio?" {lead} busy={app.sim.status === 'running' && !!app.sim.data}>
   <SlotNote status={slot.status} error={slot.error} hasData={!!d} />
   {#if d && pc && d.windows > 0}
     <div class={['chart-wrap', { stale: slot.status === 'running' }]}>
@@ -111,7 +111,7 @@
         The plan-to age is {planTo}, but the plan runs to {endAge} because it always looks at least {MIN_YEARS_LEFT} years ahead.{/if}
     </p>
     <p class="small muted">
-      From {plural(d.windows, 'start year')}, {d.firstStartYear} to {d.lastStartYear}: about {d.windows} overlapping periods, only a handful of independent eras.
+      From {pastRecordWords(d)}: only a handful of independent eras.
     </p>
     <DataTable caption="Portfolio balance at the start of each year, today’s dollars" columns={cols} {rows} />
   {/if}

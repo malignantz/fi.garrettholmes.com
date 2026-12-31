@@ -123,12 +123,12 @@
     { key: 'bonus', label: 'Bonus paid', format: m },
     { key: 'spend', label: 'Spending', format: m },
     { key: 'withdrawal', label: 'Withdrawal', format: m },
-    { key: 'status', label: 'Year', align: 'left' },
+    { key: 'status', label: 'What happened', align: 'left' },
   ];
   const lead = $derived(summary || 'Walk through one past start year, year by year: base, bonus and balance.');
 </script>
 
-<Section id="replay" title="Replay one start year" {lead}>
+<Section id="replay" title="Replay one start year" {lead} busy={(app.replay.status === 'running' || !current) && !!app.replay.data}>
   <div class="controls">
     <div class="quick" role="group" aria-label="Start years to replay">
       {#each quick as q (q.year)}

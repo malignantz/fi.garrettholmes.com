@@ -6,6 +6,7 @@
 // in memory and `note` says so, for the page to show.
 import { RULE_VERSION } from '../../engine/VERSION';
 import { sanitizePlan } from '../../engine/plan';
+import { rollJanuaryToYear } from './rollover';
 import type { Plan, PlanWarning } from '../../engine/plan';
 import type { YearStatus } from '../../engine/types';
 import { STORAGE_PREFIX } from '../site';
@@ -201,7 +202,7 @@ export function sanitizeRecord(raw: unknown, currentYear: number, now = new Date
   const warnings: PlanWarning[] = [];
   if (!isObj(raw)) return { record: null, warnings: [{ field: '', message: 'not a saved plan; dropped', level: 'repaired' }] };
   const nowIso = now.toISOString();
-  const { plan, warnings: pw } = sanitizePlan(raw.plan, currentYear);
+  const { plan, warnings: pw } = sanitizePlan(rollJanuaryToYear(raw.plan, currentYear), currentYear);
   warnings.push(...pw.map((w) => ({ ...w, field: w.field ? `plan.${w.field}` : 'plan' })));
   let id = raw.id;
   if (typeof id !== 'string' || id.trim() === '' || id.length > 100) {
@@ -527,7 +528,7 @@ export function createPlanStore(opts: PlanStoreOptions): PlanStore {
         remove(KEYS.working);
         return null;
       }
-      const { plan } = sanitizePlan(w.plan, opts.currentYear);
+      const { plan } = sanitizePlan(rollJanuaryToYear(w.plan, opts.currentYear), opts.currentYear);
       const sources: PlanSource[] = ['defaults', 'saved', 'link', 'file', 'working'];
       const out: WorkingCopy = {
         plan,

@@ -2,6 +2,7 @@
 // moves between devices. The pasted earnings record goes into the file only when the reader
 // ticks the box (decision D23).
 import { sanitizePlan } from '../../engine/plan';
+import { rollJanuaryToYear } from './rollover';
 import { ENGINE_VERSION, RULE_VERSION } from '../../engine/VERSION';
 import { sanitizeRecord } from './storage';
 import type { SavedPlan } from './storage';
@@ -109,7 +110,7 @@ export function importPlans(text: string, currentYear: number, now = new Date())
   else if (Array.isArray(data)) items = data;
   else if (isObj(data) && isObj(data.plan)) items = [data];
   else if (isObj(data) && ('portfolio' in data || 'person1' in data)) {
-    const { plan, warnings } = sanitizePlan(data, currentYear);
+    const { plan, warnings } = sanitizePlan(rollJanuaryToYear(data, currentYear), currentYear);
     const { record } = sanitizeRecord({ name: 'Imported plan', plan }, currentYear, now);
     if (!record) return report({ ...empty, error: 'The file holds no plans this page can read.' });
     return report({

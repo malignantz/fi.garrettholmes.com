@@ -9,6 +9,8 @@
   import { RULE_VERSION, SITE_NAME, SITE_URL } from '../site';
   import { statusSentence } from '../hero/status';
   import { shockWords } from '../plans/diff';
+  import { zeroTicks } from '../charts/scale';
+  import { pastRecordWords, ssCondition } from '../caveat';
 
   const p = $derived(app.plan);
   const t = $derived(app.thisYear);
@@ -45,13 +47,13 @@
       ['Fees', `${percentShort(p.fee, 2)} a year`],
       ['Floor', p.floorOn ? `${money(t.floor)} a year` : 'off'],
       ['Tilt; base growth', `${percentShort(p.tilt, 0)}; ${percentShort(p.baseGrowth, 1)} a year`],
-      ['Less bonus after a bad year', shockWords(p)],
+      ['Shock rule', shockWords(p)],
       ['Social Security', ss],
     ];
     if (p.otherIncome.length) rows.push(['Other income', `${p.otherIncome.length} ${p.otherIncome.length === 1 ? 'row' : 'rows'}`]);
     if (p.oneOffs.length) rows.push(['One-offs', `${p.oneOffs.length} dated ${p.oneOffs.length === 1 ? 'row' : 'rows'}`]);
     if (p.taxRate > 0) rows.push(['Tax rate (rough)', percentShort(p.taxRate, 1)]);
-    if (p.haircut > 0) rows.push(['Return haircut (tests)', percentShort(p.haircut, 2)]);
+    if (p.haircut > 0) rows.push(['Return haircut (tests)', `${percentShort(p.haircut, 2).replace('%', '')} points off every past year`]);
     if (app.mode === 'january') {
       const j = p.january;
       rows.push(['Last year’s base', j.lastYearBase === null ? 'not entered' : `${money(j.lastYearBase)} (${app.year - 1} dollars)`]);
@@ -81,7 +83,8 @@
     if (!sim || sim.percentiles.ages.length < 2) return null;
     const pc = sim.percentiles;
     const ages = pc.ages;
-    const top = Math.max(...pc.spend.p90, t.floor, 1) * 1.05;
+    const yt = zeroTicks(Math.max(...pc.spend.p90, t.floor, 1) * 1.02, 3);
+    const top = yt[yt.length - 1] || 1;
     const x = (i: number) => PAD.l + (i / (ages.length - 1)) * (CW - PAD.l - PAD.r);
     const y = (v: number) => CH - PAD.b - (Math.max(v, 0) / top) * (CH - PAD.t - PAD.b);
     const upper = pc.spend.p90.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
@@ -92,7 +95,7 @@
     ages.forEach((a, i) => {
       if (a % 10 === 0) ticks.push({ x: x(i), label: String(a) });
     });
-    const yTicks = [0, top / 2, top].map((v) => ({ y: y(v), label: moneyCompact(Math.round(v / 1000) * 1000) }));
+    const yTicks = yt.map((v) => ({ y: y(v), label: moneyCompact(v) }));
     return { band, median, floorY: t.floor > 0 ? y(t.floor) : null, ticks, yTicks };
   });
 
@@ -134,13 +137,13 @@
     <h2>In the past</h2>
     {#if sim && risk}
       <p>
-        Across {sim.windows} start years{sim.firstStartYear !== null ? ` (${sim.firstStartYear}–${sim.lastStartYear})` : ''}:
+        Across {pastRecordWords(sim)}, {ssCondition(p)}:
         {#if t.floor > 0}
           spending fell to the floor in {risk.floorTouches.length}; the floor could not be paid in {risk.failed.length}.
         {/if}
         {#if risk.lowestSpend}Lowest year {moneyHero(risk.lowestSpend.value)}{risk.lowestSpend.startYear !== null ? ` (${risk.lowestSpend.startYear} start, age ${risk.lowestSpend.age})` : ''}.{/if}
         {#if risk.largestCut}Largest one-year cut {percent(risk.largestCut.share, 0)}{risk.largestCut.startYear !== null ? ` (${risk.largestCut.startYear} start, age ${risk.largestCut.age})` : ''}.{/if}
-        Balance left at the plan-to age: median {moneyHero(sim.endBalances.p50)}, 10th percentile {moneyHero(sim.endBalances.p10)}.
+        Balance left at the plan-to age: median {money(sim.endBalances.p50, 1000)}, 10th percentile {money(sim.endBalances.p10, 1000)}.
       </p>
       {#if chart}
         <svg class="ps-chart" viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label="Spending by age in past start years: 10th to 90th percentile band and median">
@@ -212,7 +215,7 @@
     background: #1f5d4c;
   }
   .sw-bonus {
-    background: #c2841a;
+    background: #bc8017;
   }
   h2 {
     font-family: var(--sans);

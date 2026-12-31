@@ -4,7 +4,7 @@
   on). "Record this year" writes the year's figures to the saved plan's yearly log.
 -->
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { app } from '../state/app.svelte';
   import MoneyField from '../ui/MoneyField.svelte';
   import PercentField from '../ui/PercentField.svelte';
@@ -39,13 +39,25 @@
   $effect(() => {
     const key = app.active.id ?? `unsaved:${app.active.name}`;
     const fl = fromLog;
-    if (fl && app.plan.january.lastYearBase === null && filledBaseFor !== key) {
-      app.plan.january.lastYearBase = Math.round(fl.entry.base * 100) / 100;
+    // app.prefill fills the empty field in the plan and in what was last saved, so a value the page
+    // supplies does not mark the plan "not saved".
+    if (fl && filledBaseFor !== key) {
+      const v = Math.round(fl.entry.base * 100) / 100;
+      untrack(() =>
+        app.prefill((p) => {
+          if (p.january.lastYearBase === null) p.january.lastYearBase = v;
+        }),
+      );
       filledBaseFor = key;
       filledBaseYear = fl.entry.year;
     }
-    if (published && app.plan.january.lastYearInflation === null && !filledInflFor.has(key)) {
-      app.plan.january.lastYearInflation = published.value;
+    if (published && !filledInflFor.has(key)) {
+      const v = published.value;
+      untrack(() =>
+        app.prefill((p) => {
+          if (p.january.lastYearInflation === null) p.january.lastYearInflation = v;
+        }),
+      );
       filledInflFor.add(key);
     }
   });

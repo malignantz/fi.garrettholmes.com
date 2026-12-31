@@ -25,8 +25,8 @@
   });
 
   let w = $state(0);
-  const labelW = $derived(w < 520 ? 0 : 170);
-  const rowH = $derived(w < 520 ? 74 : 54);
+  const labelW = $derived(w < 620 ? 0 : 220);
+  const rowH = $derived(w < 620 ? 74 : 54);
   const m = { t: 6, r: 8, b: 6 };
   const height = $derived(m.t + pairs.length * rowH + m.b);
   const maxAbs = $derived(Math.max(1, ...pairs.map((p) => p.size)));
@@ -125,7 +125,7 @@
   <rect class={['bar', delta < 0 ? 'neg' : 'pos']} x={left} y={top} width={Math.max(width, Math.abs(delta) >= 0.5 ? 1.5 : 0)} height="11" />
   <text class="side" x={labelW} y={top + 9.5}>{name}</text>
   <text class="v" x={delta < 0 ? left - 4 : left + width + 4} y={top + 9.5} text-anchor={delta < 0 ? 'end' : 'start'}>
-    {Math.abs(delta) < 0.5 ? '±$0' : `${delta > 0 ? '+' : '−'}${moneyCompact(Math.abs(delta))}`}
+    {Math.abs(delta) < 50 ? '±$0' : `${delta > 0 ? '+' : '−'}${moneyCompact(Math.round(Math.abs(delta) / 100) * 100)}`}
   </text>
 {/snippet}
 

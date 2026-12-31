@@ -79,7 +79,7 @@ const FIELDS: Field[] = [
   { key: 'floor', label: 'Floor', read: (p) => (p.floorOn ? `${money(effectiveFloor(p))} a year` : 'off') },
   { key: 'tilt', label: 'Lifetime tilt', read: (p) => percentShort(p.tilt, 0) },
   { key: 'baseGrowth', label: 'Base growth a year', read: (p) => pct(p.baseGrowth) },
-  { key: 'shock', label: 'Less bonus after a bad year', read: shockWords },
+  { key: 'shock', label: 'Shock rule (less bonus after a bad year)', read: shockWords },
   { key: 'shockBasis', label: 'Bad-year test reads', read: (p) => (!p.shock.on ? 'off' : p.shock.basis === 'nominal' ? 'the statement return' : 'the return after inflation') },
   { key: 'haircut', label: 'Return haircut in the tests', read: (p) => pct(p.haircut) },
   { key: 'taxRate', label: 'Tax rate', read: (p) => pct(p.taxRate) },

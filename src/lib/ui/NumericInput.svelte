@@ -98,6 +98,10 @@
       return;
     }
     const p = parse(t);
+    if (p === null && /^[-−–]\s*[$\d.]/.test(t)) {
+      message = live ? 'This field cannot be negative.' : `This field cannot be negative; kept ${shown(value) || 'the last value'}.`;
+      return;
+    }
     if (p === null) {
       message = live ? 'Not a number this field can read yet.' : `Not a number this field can read; kept ${shown(value) || 'the last value'}.`;
       return;

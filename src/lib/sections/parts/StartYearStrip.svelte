@@ -172,9 +172,6 @@
     outline: 3px solid var(--focus);
     outline-offset: 1px;
   }
-  .digit {
-    opacity: 0.8;
-  }
   .mark {
     position: absolute;
     top: 0;
@@ -189,8 +186,8 @@
     color: var(--paper);
   }
   .c-high {
-    background: color-mix(in srgb, var(--base) 72%, var(--surface));
-    color: var(--paper);
+    background: var(--strip-high-bg);
+    color: var(--strip-high-ink);
   }
   .c-mid {
     background: color-mix(in srgb, var(--base) 42%, var(--surface));

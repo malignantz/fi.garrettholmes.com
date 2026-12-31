@@ -116,7 +116,7 @@ export function sensitivityStrip(plan: Plan, january: boolean): { spend: number;
 }
 
 function signed(d: number): string {
-  if (Math.abs(d) < 0.5) return 'no change';
+  if (Math.abs(d) < 50) return 'no change';
   return `${d > 0 ? '+' : '−'}${money(Math.abs(d), 100)}`;
 }
 

@@ -7,6 +7,7 @@
   import { app } from '../state/app.svelte';
   import Section from '../ui/Section.svelte';
   import { money, moneyHero, percent, percentShort } from '../format';
+  import { pastRecordWords, ssCondition } from '../caveat';
 
   const p = $derived(app.plan);
   const r = $derived(app.thisYear.result);
@@ -79,8 +80,8 @@
     </li>
     <li>
       <strong>Long-term care.</strong>
-      The rule spends down towards nothing at the plan-to age of {p.person1.planToAge}. Care late in life can cost more than any year
-      before it; some people keep a reserve outside the plan for it.
+      The rule always plans at least 10 years ahead, so some money is usually left at the plan-to age of {p.person1.planToAge}, but none of
+      it is set aside for care. Care late in life can cost more than any year before it; some people keep a reserve outside the plan for it.
     </li>
   </ul>
 
@@ -115,12 +116,7 @@
     </li>
     <li>
       <strong>The record is thin and comes from survivors.</strong>
-      {#if sim}
-        The {sim.windows} start years{sim.firstStartYear !== null ? ` from ${sim.firstStartYear} to ${sim.lastStartYear}` : ''} overlap
-        heavily: they hold only a handful of independent eras.
-      {:else}
-        The roughly 81 start years overlap heavily: they hold only a handful of independent eras.
-      {/if}
+      The record is {pastRecordWords(sim)}. They overlap heavily: they hold only a handful of independent eras.
       They come from countries whose markets stayed open; Russia in 1917 and China in 1949 are not in them. The returns outside the US
       are one research team’s construction of the historical record, and they end in 2020.
     </li>
@@ -146,7 +142,7 @@
     </li>
     <li>
       <strong>The future can be worse than any past start year.</strong>
-      “Never failed” here means only that no past start year would have run below the floor. The return haircut under “What if the future is worse” shows
+      “Never failed” here means only that no past start year would have run below the floor, {ssCondition(p)}. The return haircut under “What if the future is worse” shows
       what a worse future would do.
     </li>
     <li>

@@ -35,9 +35,10 @@
   <p>
     The database is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC
     BY-NC-SA 4.0</a>. This site’s annual returns file is adapted from it (annual real returns computed from the
-    JST series; the countries other than the US combined into one ex-US stock series; US stock returns,
-    inflation and CAPE taken from Shiller’s data) and is shared under the same licence. It may not be used
-    commercially; adaptations must be shared under the same licence. No warranty.
+    JST series; the countries other than the US combined into one GDP-weighted ex-US stock series; US stock and
+    bond returns, inflation and CAPE taken from Shiller’s data, kept as separate series) and is shared under the
+    same licence: anyone reusing it must credit the sources, may not use it commercially, and must share
+    adaptations under the same licence. No warranty.
   </p>
 
   <h3 id="licences-other">Other data</h3>

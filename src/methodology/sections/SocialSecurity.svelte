@@ -60,7 +60,10 @@
       a full-retirement-age benefit of $1,000 is $700 at 62 and $1,240 at 70. The monthly amount is rounded down
       to the dollar.
     </li>
-    <li>Forty credits (about ten years of work) are needed for any retirement benefit.</li>
+    <li>
+      Forty credits are needed for any retirement benefit (for anyone born after 1928). At most four are earned in
+      a year, so that means at least ten years of work with earnings above a modest yearly threshold.
+    </li>
   </ol>
   <p>
     The plan then counts {Math.round(ss.countedShare * 100)}% of the benefit by default: the
@@ -90,7 +93,11 @@
   <ul>
     <li>Spousal, survivor, disability and family benefits: each person’s own retirement benefit only.</li>
     <li>The earnings test, which holds back payments for people who claim early and keep working.</li>
-    <li>Pensions from work that did not pay Social Security tax. The old reductions for these (WEP and GPO) were repealed in 2025, so none is applied.</li>
+    <li>
+      Pensions from work that did not pay Social Security tax. The two reductions that used to apply to them, the
+      Windfall Elimination Provision and the Government Pension Offset, were repealed by the Social Security Fairness
+      Act, signed in January 2025, for benefits payable for months after December 2023, so neither is applied.
+    </li>
     <li>Income tax on benefits, beyond the single tax-rate field.</li>
     <li>Military wage credits, the special minimum benefit, and earnings before 1951.</li>
     <li>Pensions from other countries: add them as an income row.</li>

@@ -79,7 +79,7 @@
     checked={p.shock.on}
     disabled={!p.floorOn}
     onchange={(on) => (app.plan.shock.on = on)}
-    hint="Off by default. When on, a fall in the portfolio last year holds back some or all of this year’s bonus; the base is still paid. In the past it raised the floor a plan could carry by a few hundred dollars a year, and made the worst one-year cut deeper."
+    hint="The shock rule. Off by default. When on, a fall in the portfolio last year holds back some or all of this year’s bonus; the base is still paid. In the past it raised the floor a plan could carry by a few hundred dollars a year, and made the worst one-year cut deeper."
   />
   {#if !p.floorOn}
     <p class="field-note">This needs a floor, so it is off while the floor is off.</p>

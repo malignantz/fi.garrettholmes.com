@@ -17,6 +17,7 @@ describe('scales', () => {
     expect(zeroTicks(87_000, 4)).toEqual([0, 25_000, 50_000, 75_000, 100_000]);
     expect(zeroTicks(0)).toEqual([0, 1]);
     expect(zeroTicks(Number.NaN)).toEqual([0, 1]);
+    expect(zeroTicks(3e-9)).toEqual([0, 1]);
     expect(zeroTicks(205_000, 4)[0]).toBe(0);
     expect(zeroTicks(205_000, 4).at(-1)!).toBeGreaterThanOrEqual(205_000);
   });
