@@ -4,6 +4,7 @@ import {
   defaultPlan,
   effectiveFloor,
   planHorizon,
+  planSimulate,
   planStreams,
   planThisYear,
   planToEngine,
@@ -13,6 +14,8 @@ import {
   validatePlan,
 } from './plan';
 import type { Plan } from './plan';
+import type { ReturnsData } from './types';
+import returns from '../data/returns.json';
 import { MARKET_DEFAULTS, monthsSince, parseMarketDefaults, staleMarketValues } from './market';
 
 const cents = (x: number) => Math.round(x * 100) / 100;
@@ -134,6 +137,22 @@ describe('this year from a plan', () => {
     // base holds (it never falls unless the total drops below it)
     expect(t.result.base).toBe(31000 * (1 + 0.03));
     expect(t.result.spend).toBe(t.result.base);
+  });
+});
+
+describe('January mode: a base below this year\'s floor', () => {
+  it('$2.5m, floor $75,000 (3%), last year\'s base $30,000: the base is raised to the floor', () => {
+    const p = plan({ portfolio: 2_500_000 });
+    p.january = { ...p.january, lastYearBase: 30000, lastYearInflation: 0.068, lastYearReturn: 0.05 };
+    expect(effectiveFloor(p)).toBe(75000);
+    const t = planThisYear(p).result;
+    expect(t.base).toBe(75000); // before the fix: 30,000 x 1.068 x 1.04, below the floor, and a failed year
+    expect(t.failed).toBe(false);
+    // Before the fix every start year failed in year 0. Now only 1906 fails, at 94 (Social Security
+    // is small beside a $75,000 floor), the same as the Python reference.
+    const sim = planSimulate(p, returns as unknown as ReturnsData);
+    expect(sim.historical.paths.every((x) => !x.rows[0].failed)).toBe(true);
+    expect(sim.risk.failed.map((f) => f.startYear)).toEqual([1906]);
   });
 });
 

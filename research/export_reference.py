@@ -183,6 +183,8 @@ def this_year_cases() -> list[dict]:
     c.append(ty("later-base-capped-two-thirds", portfolio=1_000_000.0, basePrev=30_000.0, retPrev=0.05, age=41, horizon=59))
     c.append(ty("later-base-held-above-two-thirds", portfolio=1_000_000.0, basePrev=35_000.0, retPrev=0.05, age=41, horizon=59))
     c.append(ty("later-base-cut", portfolio=700_000.0, basePrev=40_000.0, retPrev=-0.1, age=45, horizon=55))
+    c.append(ty("january-base-below-floor", portfolio=2_500_000.0, floor=75_000.0, basePrev=30_000.0, retPrev=0.05,
+                age=41, horizon=59))  # base raised to the floor (spec section 7)
     c.append(ty("later-T-below-floor", portfolio=450_000.0, basePrev=30_000.0, retPrev=-0.15, age=45, horizon=55))
     CLIFF = {**ON, "variant": "cliff"}
     c.append(ty("cliff-nominal-25pct", shock=CLIFF, portfolio=800_000.0, basePrev=31_000.0, retPrev=-0.25, retPrev2=0.1,

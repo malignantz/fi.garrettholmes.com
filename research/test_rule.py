@@ -131,6 +131,27 @@ def test_base_cut_and_floor():
     assert R.base_and_bonus(20_000, 30_000, 35_000) == (30_000, 0.0)
 
 
+def test_base_carried_below_this_years_floor_is_raised_to_it():
+    # January mode: $2.5m, floor $75,000 (3%), last year's base $30,000 (today's dollars). The base
+    # is raised to the floor instead of growing to $31,200, so the year does not fail.
+    T_ok = 106_000.0
+    assert R.base_and_bonus(T_ok, 75_000.0, 30_000.0) == (75_000.0, 31_000.0)
+    assert R.base_and_bonus(60_000.0, 75_000.0, 30_000.0) == (75_000.0, 0.0)  # T below the floor: spend F
+    plan = Hn.make_plan(portfolio=2_500_000.0, fee=0.001, basePrev=30_000.0 * 1.068, retPrev=0.05,
+                        age=41, plan_to=100)
+    assert plan["floor"] == 75_000.0
+    d = R.this_year({**plan, "horizon": 59})
+    assert d["base"] == 75_000.0 and d["spend"] >= 75_000.0
+    # Whole historical run from this January: before the fix every start year failed in year 0. Now
+    # only 1906 fails (at 94: Social Security is small beside a $75,000 floor), as without January values.
+    jan = R.clone(plan, horizon=59, january={"basePrev": 30_000.0 * 1.068, "retPrev": 0.05})
+    paths = R.run_historical(jan, DATA)
+    assert not any(rows[0]["failed"] for rows in paths.values())
+    assert [y for y, rows in paths.items() if any(r["failed"] for r in rows)] == [1906]
+    first = R.run_historical(R.clone(plan, horizon=59), DATA)
+    assert [y for y, rows in first.items() if any(r["failed"] for r in rows)] == [1906]
+
+
 def test_floor_off_is_plain_amortisation():
     b, bonus = R.base_and_bonus(41_000, 0.0, None)
     assert b == 0 and bonus == 41_000

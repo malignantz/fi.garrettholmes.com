@@ -17,24 +17,27 @@ function trigger(plan: Plan): string {
   return `${percentShort(plan.shock.bunker, 0)} or more`;
 }
 
+/** What this year pays, worded from the share of the bonus actually paid. */
+function pays(share: number): string {
+  if (share <= 0) return 'the base only, and the bonus stays invested';
+  if (share >= 1) return 'the base and the full bonus';
+  return `the base and ${percentShort(share, 0)} of the bonus; the rest stays invested`;
+}
+
 export function statusSentence(r: ThisYearResult, plan: Plan, mode: Mode, floor: number): StatusLine {
   const deep = percentShort(plan.shock.deep, 0);
   const ret = plan.january.lastYearReturn;
   if (r.status === 'shock') {
     const fell = ret !== null && ret < 0 ? `Last year the portfolio fell ${percentShort(-ret, 1)}, ` : 'Last year the portfolio fell ';
-    const pays =
-      r.bonusShare > 0
-        ? `so this year pays the base and ${percentShort(r.bonusShare, 0)} of the bonus; the rest stays invested.`
-        : 'so this year pays the base only and the bonus stays invested.';
     return {
       title: 'A shock year.',
-      body: `${fell}which is ${trigger(plan)}, ${pays}`,
+      body: `${fell}which is ${trigger(plan)}, so this year pays ${pays(r.bonusShare)}.`,
     };
   }
   if (r.status === 'recovery') {
     return {
       title: 'A recovery year.',
-      body: `The year before last the portfolio fell ${deep} or more, so this year pays the base and ${percentShort(r.bonusShare, 0)} of the bonus.`,
+      body: `The year before last the portfolio fell ${deep} or more, so this year pays ${pays(r.bonusShare)}.`,
     };
   }
   if (!plan.floorOn || floor <= 0) {

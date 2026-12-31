@@ -240,7 +240,7 @@ def base_and_bonus(T: float, F: float, basePrev: float | None, growth: float = 0
     elif T < basePrev:
         base = max(F, T)
     else:
-        base = max(basePrev, min(basePrev * (1.0 + growth), cap_share * T))
+        base = max(F, basePrev, min(basePrev * (1.0 + growth), cap_share * T))  # never below the floor
     bonus = max(T - base, 0.0)
     return base, bonus
 

@@ -140,13 +140,19 @@ Later years:
 
 ```
 if T < basePrev:   base = max(F, T)                                   the base is cut
-else:              base = max(basePrev, min(basePrev * 1.04, (2/3) * T))
+else:              base = max(F, basePrev, min(basePrev * 1.04, (2/3) * T))
 bonus = max(T - base, 0)
 ```
 
-The base grows 4% a year in real terms but never past two-thirds of the total, and never falls
-unless the total drops below it. When `T < F` the base is `F`, the bonus is 0, and planned spending
-is the floor.
+The base grows 4% a year in real terms but never past two-thirds of the total, never falls unless
+the total drops below it, and is never below the floor. When `T < F` the base is `F`, the bonus is
+0, and planned spending is the floor, as in the first year.
+
+The floor in the later-year branch matters only when last year's base is below this year's floor,
+which a simulated path never produces (its base starts at `F` and the rule keeps it there or above).
+It happens in January mode when the reader raises the floor or enters a base from an earlier plan:
+for example a $2,500,000 portfolio with a $75,000 floor and last year's base of $30,000 gets a base
+of $75,000, not $32,042 with a failed year. (Fixed 2026-12-31, before release; version 1.0.0.)
 
 With the floor switch off, `F = 0`, the base stays 0 and the rule is plain amortisation; the shock
 rule is then off as well, because there is no base to fall back to. The test is `F > 0`, so a floor

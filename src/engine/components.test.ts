@@ -200,6 +200,11 @@ describe('base and bonus (section 7)', () => {
     expect(bonusOf(25000, b)).toBe(0);
     expect(shockSpend(b, 0, 1)).toBe(F);
   });
+  it('a base carried from last year below this year\'s floor is raised to the floor', () => {
+    // January mode: $2.5m, floor $75,000, last year's base $30,000: not $31,200 and a failed year
+    expect(updateBase(106000, 30000, 75000, 0.04, 2 / 3)).toBe(75000);
+    expect(updateBase(60000, 30000, 75000, 0.04, 2 / 3)).toBe(75000);
+  });
   it('floor off: base stays 0', () => {
     expect(updateBase(40000, null, 0, 0.04, 2 / 3)).toBe(0);
     expect(updateBase(40000, 0, 0, 0.04, 2 / 3)).toBe(0);

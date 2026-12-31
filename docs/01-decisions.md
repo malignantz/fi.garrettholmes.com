@@ -136,3 +136,8 @@ changes are in `CHANGELOG.md`.
   say "safe", "guaranteed" or "3% never fails", may not say tilts of 105% or 110% passed (with the
   frozen defaults they fail in 1 and 5 start years), and must show the largest one-year cut (39% in
   the default plan, 65% with the all-or-nothing shock rule).
+- **D37. The base is never below the floor in a later year either** (refines D7). Found in January
+  mode: a base carried from last year below this year's floor (for example after raising the floor,
+  or a $2,500,000 portfolio with a $75,000 floor and last year's base of $30,000) stayed below it,
+  and the year failed. The later-year base is now at least `F`, as in the first year. Simulated
+  paths do not change, because their base starts at `F`. Spec section 7; version stays 1.0.0.

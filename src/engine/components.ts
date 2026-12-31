@@ -155,7 +155,11 @@ export function applyGuardrails(
 
 // --- Section 7: base and bonus -------------------------------------------------------------
 
-/** The base (spec section 7). basePrev null/undefined means the first year: base = F. */
+/**
+ * The base (spec section 7). basePrev null/undefined means the first year: base = F. In later years
+ * the base is never below the floor either (matters only when last year's base, e.g. entered in
+ * January mode, is below this year's floor).
+ */
 export function updateBase(
   T: number,
   basePrev: number | null | undefined,
@@ -165,7 +169,7 @@ export function updateBase(
 ): number {
   if (basePrev === null || basePrev === undefined) return F;
   if (T < basePrev) return Math.max(F, T);
-  return Math.max(basePrev, Math.min(basePrev * (1 + baseGrowth), baseCapShare * T));
+  return Math.max(F, basePrev, Math.min(basePrev * (1 + baseGrowth), baseCapShare * T));
 }
 
 /** bonus = max(T - base, 0). */
