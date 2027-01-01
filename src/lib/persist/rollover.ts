@@ -29,6 +29,7 @@ export function rollJanuaryToYear(raw: unknown, year: number): unknown {
       inflationYearBefore: oneYear ? (j.lastYearInflation ?? null) : null,
       peakBalance: j.peakBalance ?? null,
       lastYearSpend: null,
+      lastYearPlanned: null,
     },
   };
 }

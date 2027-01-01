@@ -143,14 +143,29 @@ describe('present value (section 5)', () => {
   });
 });
 
-describe('collar and guardrails (section 6, off in version 1)', () => {
-  it('collar keeps spending within -3%/+5% of last year', () => {
-    const on = { ...DEFAULT_COLLAR, enabled: true };
+const COLLAR_3_5 = { enabled: true, maxCut: 0.03, maxRaise: 0.05 };
+const COLLAR_OFF = { ...DEFAULT_COLLAR, enabled: false };
+
+describe('collar and guardrails (section 6)', () => {
+  it('rule 1.1.0 default: a 25% limit on cuts, no cap on rises, stopped at the money available', () => {
+    expect(DEFAULT_COLLAR).toEqual({ enabled: true, maxCut: 0.25, maxRaise: null });
+    expect(applyCollar(30000, null, DEFAULT_COLLAR)).toBe(30000);
+    expect(applyCollar(30000, 48000, DEFAULT_COLLAR)).toBeCloseTo(36000, 9);
+    expect(applyCollar(37000, 48000, DEFAULT_COLLAR)).toBe(37000);
+    expect(applyCollar(500000, 48000, DEFAULT_COLLAR)).toBe(500000);
+    expect(applyCollar(30000, 48000, DEFAULT_COLLAR, 33000)).toBe(33000);
+    expect(applyCollar(30000, 48000, DEFAULT_COLLAR, 20000)).toBe(30000);
+    expect(applyCollar(30000, 48000, COLLAR_OFF)).toBe(30000);
+    expect(applyCollar(30000, 48000, { ...DEFAULT_COLLAR, maxCut: null })).toBe(30000);
+    expect(applyCollar(60000, 48000, { enabled: true, maxCut: null, maxRaise: 0.05 })).toBeCloseTo(50400, 9);
+  });
+  it('collar keeps spending within -3%/+5% of last year (sandbox constants)', () => {
+    const on = COLLAR_3_5;
     expect(applyCollar(120, 100, on)).toBeCloseTo(105, 12);
     expect(applyCollar(80, 100, on)).toBeCloseTo(97, 12);
     expect(applyCollar(101, 100, on)).toBe(101);
     expect(applyCollar(80, null, on)).toBe(80);
-    expect(applyCollar(80, 100, DEFAULT_COLLAR)).toBe(80);
+    expect(applyCollar(80, 100, COLLAR_OFF)).toBe(80);
   });
   it('guardrails act on the collared value', () => {
     const g = { ...DEFAULT_GUARDRAILS, enabled: true };
@@ -162,16 +177,16 @@ describe('collar and guardrails (section 6, off in version 1)', () => {
   });
   it('with the collar off, guardrails compare last year\'s spending with the target (rule 1.0.0)', () => {
     const g = { ...DEFAULT_GUARDRAILS, enabled: true };
-    const on = { ...DEFAULT_COLLAR, enabled: true };
-    expect(guardrailInput(100, 300, DEFAULT_COLLAR)).toBe(300);
+    const on = COLLAR_3_5;
+    expect(guardrailInput(100, 300, COLLAR_OFF)).toBe(300);
     expect(guardrailInput(105, 300, on)).toBe(105);
-    expect(guardrailInput(100, null, DEFAULT_COLLAR)).toBe(100);
+    expect(guardrailInput(100, null, COLLAR_OFF)).toBe(100);
     // 300 > 1.25 x 100: cut 10% from last year's 300
-    expect(applyGuardrails(100, guardrailInput(100, 300, DEFAULT_COLLAR), 300, g)).toBeCloseTo(270, 12);
+    expect(applyGuardrails(100, guardrailInput(100, 300, COLLAR_OFF), 300, g)).toBeCloseTo(270, 12);
     // inside the band: spending holds at last year's level
-    expect(applyGuardrails(100, guardrailInput(100, 110, DEFAULT_COLLAR), 110, g)).toBe(110);
+    expect(applyGuardrails(100, guardrailInput(100, 110, COLLAR_OFF), 110, g)).toBe(110);
     // 60 < 0.8 x 100: raise to min(80, 69)
-    expect(applyGuardrails(100, guardrailInput(100, 60, DEFAULT_COLLAR), 60, g)).toBeCloseTo(69, 12);
+    expect(applyGuardrails(100, guardrailInput(100, 60, COLLAR_OFF), 60, g)).toBeCloseTo(69, 12);
   });
 });
 

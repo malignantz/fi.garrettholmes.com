@@ -49,12 +49,12 @@ export interface ShockParams {
 }
 
 export interface CollarParams {
-  /** Collar switch (off in version 1). */
+  /** Collar switch (on by default from rule 1.1.0: the limit on cuts). */
   enabled: boolean;
-  /** Largest yearly raise over last year's planned spending (decimal); default 0.05. */
-  maxRaise: number;
-  /** Largest yearly cut below last year's planned spending (decimal); default 0.03. */
-  maxCut: number;
+  /** Cap on rises over last year's planned spending (decimal); null = no cap (the default, rule 1.1.0). */
+  maxRaise: number | null;
+  /** Limit on cuts below last year's planned spending (decimal); default 0.25 (rule 1.1.0); null = none. */
+  maxCut: number | null;
 }
 
 export interface GuardrailParams {
@@ -169,7 +169,7 @@ export interface EngineInputs {
   baseCapShare: number;
   /** Shock-rule parameters. */
   shock: ShockParams;
-  /** Collar parameters (off in version 1). */
+  /** Collar parameters (rule 1.1.0: limit on cuts on at 25%, no cap on rises). */
   collar: CollarParams;
   /** Guardrail parameters (off in version 1). */
   guardrails: GuardrailParams;
@@ -184,7 +184,7 @@ export interface EngineInputs {
   retPrev?: number | null;
   /** The return of the year before that, on the shock basis (decimal). */
   retPrev2?: number | null;
-  /** Last year's planned total spending, real $ (collar and guardrails only). */
+  /** Last year's planned total spending, real $ (read by the limit on cuts and the guardrails). */
   spendPrev?: number | null;
   /** Highest earlier start-of-year balance, real $ ('cliff-drawdown' only). */
   peak?: number | null;
@@ -193,6 +193,28 @@ export interface EngineInputs {
 // ---------------------------------------------------------------------------------------------
 // This year's decision
 // ---------------------------------------------------------------------------------------------
+
+/** What the limit on cuts did this year (spec section 6). Display only. */
+export interface CutLimitInfo {
+  /** The limit on cuts is switched on (collar enabled with a maxCut). */
+  on: boolean;
+  /** The limit (decimal), or null when off. */
+  maxCut: number | null;
+  /** Last year's planned spending, real $; null when there is none (the limit cannot apply). */
+  spendPrev: number | null;
+  /** spendPrev x (1 - maxCut), before the money-available stop; null when it cannot apply. */
+  lowest: number | null;
+  /** A = max(P + income + oneOff, 0): the most the limit may hold spending at, real $. */
+  available: number;
+  /** True when the limit raised the total above the target (T > target). */
+  bound: boolean;
+  /** True when the limit was stopped at the money available (A below spendPrev x (1 - maxCut)). */
+  stoppedAtMoney: boolean;
+  /** Planned spending with the collar switched off, same year and inputs, real $. */
+  spendWithoutLimit: number;
+  /** spend - spendWithoutLimit: what the limit adds to this year's planned spending, real $ (>= 0). */
+  held: number;
+}
 
 /** How the assumed return r was built (spec section 3). */
 export interface ReturnParts {
@@ -246,6 +268,8 @@ export interface ThisYearResult {
   target: number;
   /** T: target after the collar and guardrails (equals target when both are off), real $/year. */
   total: number;
+  /** The limit on cuts this year (spec section 6). */
+  cutLimit: CutLimitInfo;
   /** Base, real $/year. */
   base: number;
   /** Bonus = max(T - base, 0), real $/year. */

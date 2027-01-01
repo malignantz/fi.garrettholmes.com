@@ -655,7 +655,9 @@ def summarize(paths: dict[int, list[dict]], plan: dict) -> dict:
             prev = rows[k - 1]["spendActual"]
             if prev > 0:
                 fall = 1.0 - rows[k]["spendActual"] / prev
-                if worst is None or fall > worst["fall"]:
+                # ties within 1e-9 go to the earliest start year and year (section 12): with the
+                # limit on cuts many years fall by exactly 25%
+                if worst is None or fall > worst["fall"] + 1e-9:
                     worst = {"fall": fall, "startYear": y, "age": rows[k]["age"], "year": rows[k]["year"],
                              "from": prev, "to": rows[k]["spendActual"]}
         for r in rows:

@@ -122,10 +122,33 @@ export function targetSpending(W: number, factor: number, tilt: number): number 
   return W * factor * tilt;
 }
 
-/** Collar (spec section 6). Returns target unchanged when off or in the first year. */
-export function applyCollar(target: number, spendPrev: number | null | undefined, p: CollarParams): number {
+/** A = max(P + income[k] + oneOff[k], 0): the money available this year (spec section 6). */
+export function moneyAvailable(P: number, income: number, oneOff: number): number {
+  return Math.max(P + income + oneOff, 0);
+}
+
+/**
+ * The lowest total the limit on cuts allows, min(spendPrev (1 - maxCut), available), or null when the
+ * collar is off, has no limit on cuts, or there is no last year (spec section 6).
+ */
+export function collarFloor(spendPrev: number | null | undefined, p: CollarParams, available?: number): number | null {
+  if (!p.enabled || spendPrev === null || spendPrev === undefined || p.maxCut === null || p.maxCut === undefined) return null;
+  const lo = spendPrev * (1 - p.maxCut);
+  return available === undefined ? lo : Math.min(lo, available);
+}
+
+/**
+ * Collar (spec section 6): min(max(target, min(spendPrev (1 - maxCut), A)), spendPrev (1 + maxRaise)),
+ * with either side absent when its parameter is null. Returns target unchanged when off or in the
+ * first year. `available` is A; omitted, the limit is not stopped at the money available.
+ */
+export function applyCollar(target: number, spendPrev: number | null | undefined, p: CollarParams, available?: number): number {
   if (!p.enabled || spendPrev === null || spendPrev === undefined) return target;
-  return Math.min(Math.max(target, spendPrev * (1 - p.maxCut)), spendPrev * (1 + p.maxRaise));
+  let c = target;
+  const lo = collarFloor(spendPrev, p, available);
+  if (lo !== null) c = Math.max(c, lo);
+  if (p.maxRaise !== null && p.maxRaise !== undefined) c = Math.min(c, spendPrev * (1 + p.maxRaise));
+  return c;
 }
 
 /**

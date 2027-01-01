@@ -6,7 +6,7 @@ import { rollJanuaryToYear } from './rollover';
 describe('rollJanuaryToYear', () => {
   const made = (): Record<string, unknown> => {
     const p = defaultPlan(2026) as unknown as Record<string, unknown>;
-    p.january = { ...(p.january as object), lastYearBase: 29_000, lastYearInflation: 0.027, lastYearReturn: 0.12, lastYearSpend: 45_000 };
+    p.january = { ...(p.january as object), lastYearBase: 29_000, lastYearInflation: 0.027, lastYearReturn: 0.12, lastYearSpend: 45_000, lastYearPlanned: 47_000 };
     return p;
   };
 
@@ -21,6 +21,7 @@ describe('rollJanuaryToYear', () => {
     expect(plan.january.lastYearInflation).toBeNull();
     expect(plan.january.lastYearReturn).toBeNull();
     expect(plan.january.lastYearSpend).toBeNull();
+    expect(plan.january.lastYearPlanned).toBeNull();
     expect(plan.january.returnYearBefore).toBe(0.12);
     expect(plan.january.inflationYearBefore).toBe(0.027);
     expect(plan.person1.age).toBe(41);

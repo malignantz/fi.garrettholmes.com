@@ -242,11 +242,16 @@ describe('plan -> engine conversion', () => {
       returnYearBefore: 0.2,
       inflationYearBefore: 0.05,
       peakBalance: 1_200_000,
-      lastYearSpend: 45000,
+      lastYearSpend: 40000,
+      lastYearPlanned: 45000,
     };
     const n = planToEngine(p).inputs;
     expect(n.basePrev).toBe(30000 * 1.03);
+    // The limit on cuts reads last year's planned spending, never what was actually spent.
     expect(n.spendPrev).toBe(45000 * 1.03);
+    expect(planToEngine({ ...p, january: { ...p.january, lastYearPlanned: null } }).inputs.spendPrev).toBeUndefined();
+    expect(n.collar).toEqual({ enabled: true, maxCut: 0.25, maxRaise: null });
+    expect(planToEngine({ ...p, cutLimit: { on: false, maxCut: 0.3 } }).inputs.collar).toEqual({ enabled: false, maxCut: 0.3, maxRaise: null });
     expect(n.retPrev).toBe(-0.1);
     expect(n.retPrev2).toBe(0.2);
     expect(n.peak).toBe(1_200_000);

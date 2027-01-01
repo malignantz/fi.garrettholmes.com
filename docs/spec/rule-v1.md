@@ -276,7 +276,7 @@ accordingly (question 17).
 **Why off by default (research B1).** On the shipped data a portfolio year of -20% or worse
 (nominal) happened in five calendar years, 1920, 1930, 1931, 1937 and 2008, and those five carry the
 whole effect. For the default plan (age 40, Social Security on, no haircut, fee 0.10%; rule 1.0.0,
-so without the limit on cuts, which brings the "off" column's largest cut to 25.0% and leaves the
+so without the limit on cuts, which brings both cut rows of the "off" column to 25.0% and leaves the
 other figures in the first two rows unchanged):
 
 | | off | `cliff` | `graduated` |
@@ -423,7 +423,9 @@ Definitions (question 10):
 - "Touched the floor" uses actual spending: `spendActual <= F + 0.005`.
 - The largest one-year fall is `1 - spendActual[k] / spendActual[k-1]` over `k >= 1` where
   `spendActual[k-1] > 0`. It includes outside income, so Social Security starting raises spending and
-  never creates a fall.
+  never creates a fall. Falls within 1e-9 of each other are ties, and a tie goes to the earliest
+  start year, then the earliest year (version 1.1.0: with the limit on cuts many years fall by
+  exactly 25%, and rounding in the last digit would otherwise pick the year).
 - Decade bands are by age (`floor(age / 10) * 10`, "40s", "50s", ...) and average the 10th-percentile
   and median series over the ages in the band that the plan covers.
 

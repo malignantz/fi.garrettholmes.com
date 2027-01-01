@@ -94,8 +94,21 @@ export interface JanuaryFields {
    * 'cliff-drawdown' variant and by bufferCheck; the page does not ask for it (spec section 15).
    */
   peakBalance: number | null;
-  /** Last year's total spending, in last year's dollars (collar and guardrails only). */
+  /** What was actually spent last year, in last year's dollars. For the log only; the rule does not read it. */
   lastYearSpend: number | null;
+  /**
+   * Last year's planned spending (the page's figure), in last year's dollars. Carried into today's
+   * dollars with last year's inflation, it is what the limit on cuts compares with (spec section 10).
+   * Null: no last year, so the limit on cuts cannot apply this year. Added in rule 1.1.0.
+   */
+  lastYearPlanned: number | null;
+}
+
+export interface CutLimitPlan {
+  /** Limit on cuts switch (default on, rule 1.1.0). */
+  on: boolean;
+  /** Largest cut below last year's planned spending (decimal, default 0.25; the page allows 0.05..0.50). */
+  maxCut: number;
 }
 
 export interface ShockPlan {
@@ -155,6 +168,8 @@ export interface Plan {
   baseGrowth: number;
   /** Shock rule settings. */
   shock: ShockPlan;
+  /** Limit on year-to-year cuts in spending (rule 1.1.0). No cap on rises is offered. */
+  cutLimit: CutLimitPlan;
   /** Return haircut for the simulations (decimal, 0..0.02). */
   haircut: number;
   /** Effective tax rate (decimal): afterTax = amount x (1 - rate). The rule itself is pre-tax. */
@@ -184,6 +199,7 @@ export const PLAN_LIMITS = Object.freeze({
   tilt: [0.8, 1.25],
   baseGrowth: [0, 0.1],
   bunker: [0.01, 0.99],
+  maxCut: [0.05, 0.5],
   deep: [0.01, 0.99],
   haircut: [0, 0.02],
   taxRate: [0, 0.9],
@@ -238,6 +254,7 @@ export function defaultPlan(currentYear: number, market: MarketDefaults = MARKET
       deep: DEFAULT_SHOCK.deep,
       recoveryShare: DEFAULT_SHOCK.recoveryShare,
     },
+    cutLimit: { on: DEFAULT_COLLAR.enabled, maxCut: DEFAULT_COLLAR.maxCut ?? 0.25 },
     haircut: 0,
     taxRate: 0,
     socialSecurity: {
@@ -254,6 +271,7 @@ export function defaultPlan(currentYear: number, market: MarketDefaults = MARKET
       inflationYearBefore: null,
       peakBalance: null,
       lastYearSpend: null,
+      lastYearPlanned: null,
     },
   };
 }
@@ -514,6 +532,16 @@ export function sanitizePlan(raw: unknown, currentYear?: number): { plan: Plan; 
     inflationYearBefore: f.numOrNull(jRaw.inflationYearBefore, 'january.inflationYearBefore', PLAN_LIMITS.inflation),
     peakBalance: f.numOrNull(jRaw.peakBalance, 'january.peakBalance', PLAN_LIMITS.portfolio),
     lastYearSpend: f.numOrNull(jRaw.lastYearSpend, 'january.lastYearSpend', PLAN_LIMITS.floor),
+    lastYearPlanned: f.numOrNull(jRaw.lastYearPlanned, 'january.lastYearPlanned', PLAN_LIMITS.floor),
+  };
+
+  // Limit on cuts (rule 1.1.0). Absent (a plan made under 1.0.0, or a link that leaves it at the
+  // default) means the default: on at 25%.
+  const clRaw = isObj(input.cutLimit) ? input.cutLimit : {};
+  if (input.cutLimit !== undefined && !isObj(input.cutLimit)) f.warn('cutLimit', 'not an object; defaults used');
+  const cutLimit: CutLimitPlan = {
+    on: f.bool(clRaw.on, 'cutLimit.on', d.cutLimit.on),
+    maxCut: f.num(clRaw.maxCut, 'cutLimit.maxCut', d.cutLimit.maxCut, PLAN_LIMITS.maxCut),
   };
 
   const plan: Plan = {
@@ -536,6 +564,7 @@ export function sanitizePlan(raw: unknown, currentYear?: number): { plan: Plan; 
     tilt: f.num(input.tilt, 'tilt', d.tilt, PLAN_LIMITS.tilt),
     baseGrowth: f.num(input.baseGrowth, 'baseGrowth', d.baseGrowth, PLAN_LIMITS.baseGrowth),
     shock,
+    cutLimit,
     haircut: f.num(input.haircut, 'haircut', d.haircut, PLAN_LIMITS.haircut),
     taxRate: f.num(input.taxRate, 'taxRate', d.taxRate, PLAN_LIMITS.taxRate),
     socialSecurity,
@@ -708,7 +737,8 @@ export function planToEngine(plan: Plan, opts: PlanInputsOptions = {}): PlanEngi
       deep: plan.shock.deep,
       recoveryShare: plan.shock.recoveryShare,
     },
-    collar: { ...DEFAULT_COLLAR },
+    // Rule 1.1.0: the limit on cuts from the plan; never a cap on rises on the page.
+    collar: { ...DEFAULT_COLLAR, enabled: plan.cutLimit.on, maxCut: plan.cutLimit.maxCut, maxRaise: null },
     guardrails: { ...DEFAULT_GUARDRAILS },
     valuation: 'us',
     currentYear: plan.currentYear,
@@ -716,12 +746,13 @@ export function planToEngine(plan: Plan, opts: PlanInputsOptions = {}): PlanEngi
   if (opts.january !== false) {
     const j = plan.january;
     const infl = j.lastYearInflation;
-    const needsInflation = j.lastYearBase !== null || j.lastYearSpend !== null || (j.lastYearReturn !== null && plan.shock.basis === 'real');
+    const needsInflation = j.lastYearBase !== null || j.lastYearPlanned !== null || (j.lastYearReturn !== null && plan.shock.basis === 'real');
     if (needsInflation && infl === null) {
       warnings.push({ field: 'january.lastYearInflation', message: 'missing; last year\'s figures are taken as already in today\'s dollars', level: 'note' });
     }
     if (j.lastYearBase !== null) inputs.basePrev = j.lastYearBase * (1 + (infl ?? 0));
-    if (j.lastYearSpend !== null) inputs.spendPrev = j.lastYearSpend * (1 + (infl ?? 0));
+    // Last year's planned spending (not what was actually spent) feeds the limit on cuts (spec section 10).
+    if (j.lastYearPlanned !== null) inputs.spendPrev = j.lastYearPlanned * (1 + (infl ?? 0));
     if (j.lastYearReturn !== null) inputs.retPrev = toBasis(j.lastYearReturn, infl, plan.shock.basis);
     if (j.returnYearBefore !== null) {
       let infl2 = j.inflationYearBefore;

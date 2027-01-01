@@ -5,6 +5,8 @@
 // State is JSON-serialisable; step never mutates its argument.
 import {
   applyCollar,
+  at,
+  moneyAvailable,
   applyGuardrails,
   guardrailInput,
   bonusOf,
@@ -159,7 +161,8 @@ export function combinedDecide(
   const wealth = totalWealth(P, pv);
   const factor = paymentFactor(r, H);
   const target = targetSpending(wealth, factor, inputs.tilt);
-  const c = applyCollar(target, st.spendPrev, inputs.collar);
+  const available = moneyAvailable(P, at(inputs.income, k), at(inputs.oneOff, k));
+  const c = applyCollar(target, st.spendPrev, inputs.collar, available);
   // Guardrails test the collar's value, or last year's spending when the collar is off (rule 1.0.0).
   const total = inputs.guardrails.enabled
     ? applyGuardrails(target, guardrailInput(c, st.spendPrev, inputs.collar), st.spendPrev, inputs.guardrails)

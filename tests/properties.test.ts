@@ -4,6 +4,9 @@
 // The pinned figures below were reproduced by a separate script written from docs/spec/rule-v1.md
 // alone (it read only returns.json and defaults.json, not the engine or research/rule.py). They match
 // docs/research/claims-check.md ("After the rule was frozen"), the spec's section 8 table and D36.
+// Rule 1.1.0 (limit on cuts of 25%, on by default) changed the floor-touch counts without Social
+// Security and the largest cut; those figures come from research/claims_check.py ("Rule 1.1.0") and
+// research B5, and the rule 1.0.0 figures are kept below with the limit switched off.
 // Market values are pinned (39.8 / 21.5, bond 0.02) as in every engine test: never defaults.json.
 import { describe, expect, it } from 'vitest';
 import {
@@ -48,16 +51,30 @@ const fixedFloor = (F: number) => (p: Plan) => {
 const failing = (p: Plan): number[] => planSimulate(p, data).risk.failed.map((f) => f.startYear as number);
 const isSubset = (a: number[], b: number[]) => a.every((x) => b.includes(x));
 const cents = (x: number) => Math.round(x * 100) / 100;
+const limitOff = (p: Plan) => {
+  p.cutLimit = { ...p.cutLimit, on: false };
+};
 
-describe('published default-plan figures, through the plan layer (shock rule off, fee 0.10%)', () => {
+describe('published default-plan figures, through the plan layer (shock rule off, fee 0.10%, limit on cuts 25%)', () => {
   it('first-year totals $46,425.69 with Social Security and $41,489.02 without', () => {
     expect(cents(planThisYear(plan()).result.total)).toBe(46425.69);
     expect(cents(planThisYear(plan(noSS)).result.total)).toBe(41489.02);
   });
 
-  it('with Social Security: no failures, 23 start years touch the floor (84 years), largest cut 39.0% (1951 start, 2009)', () => {
+  it('with Social Security: no failures, 23 start years touch the floor (84 years), largest cut 25.0% (first in the 1881 start, 1932)', () => {
     const sim = planSimulate(plan(), data);
     expect(sim.historical.windows).toBe(81);
+    expect(sim.risk.failed).toEqual([]);
+    expect(sim.risk.floorTouches.length).toBe(23);
+    expect(sim.risk.floorYears).toBe(84);
+    const cut = sim.risk.largestCut!;
+    expect(Math.round(cut.share * 1000) / 10).toBe(25.0);
+    expect(cut.startYear).toBe(1881);
+    expect(cut.startYear! + cut.k).toBe(1932);
+  });
+
+  it('rule 1.0.0 (limit off), with Social Security: largest cut 39.0% (1951 start, 2009), the same failures and floor-years', () => {
+    const sim = planSimulate(plan(limitOff), data);
     expect(sim.risk.failed).toEqual([]);
     expect(sim.risk.floorTouches.length).toBe(23);
     expect(sim.risk.floorYears).toBe(84);
@@ -67,15 +84,29 @@ describe('published default-plan figures, through the plan layer (shock rule off
     expect(cut.startYear! + cut.k).toBe(2009);
   });
 
-  it('without Social Security: fails in 1906 and 1907, 42 start years touch the floor (462 years)', () => {
+  it('without Social Security: fails in 1906 and 1907, 41 start years touch the floor (458 years); 42 (462) with the limit off', () => {
     const sim = planSimulate(plan(noSS), data);
     expect(sim.risk.failed.map((f) => f.startYear)).toEqual([1906, 1907]);
-    expect(sim.risk.floorTouches.length).toBe(42);
-    expect(sim.risk.floorYears).toBe(462);
+    expect(sim.risk.floorTouches.length).toBe(41);
+    expect(sim.risk.floorYears).toBe(458);
+    const off = planSimulate(plan((p) => { noSS(p); limitOff(p); }), data);
+    expect(off.risk.failed.map((f) => f.startYear)).toEqual([1906, 1907]);
+    expect(off.risk.floorTouches.length).toBe(42);
+    expect(off.risk.floorYears).toBe(462);
+  });
+
+  it('limit on cuts at 5%: 12 start years fail and the highest floor falls to $17,200; at 10%, none fail (research B5)', () => {
+    const at = (d: number) => (p: Plan) => (p.cutLimit = { on: true, maxCut: d });
+    expect(failing(plan(at(0.05))).length).toBe(12);
+    expect(planSafeFloor(plan(at(0.05)), data).value).toBe(17200);
+    expect(failing(plan(at(0.1)))).toEqual([]);
+    expect(planSafeFloor(plan(at(0.1)), data).value).toBe(31200);
   });
 
   it('highest floor that never failed: $31,500 (SS), $28,300 (no SS), $31,600 graduated, $26,100 at haircut 1 point', () => {
     expect(planSafeFloor(plan(), data).value).toBe(31500);
+    expect(planSafeFloor(plan(limitOff), data).value).toBe(31500);
+    expect(planSafeFloor(plan((p) => { noSS(p); limitOff(p); }), data).value).toBe(28300);
     expect(planSafeFloor(plan(noSS), data).value).toBe(28300);
     expect(planSafeFloor(plan((p) => (p.shock = { ...p.shock, on: true })), data).value).toBe(31600);
     expect(planSafeFloor(plan((p) => (p.haircut = 0.01)), data).value).toBe(26100);
@@ -93,9 +124,18 @@ describe('published default-plan figures, through the plan layer (shock rule off
     }
   });
 
-  it('tilt 105% fails in 1 start year and 110% in 5 (D36)', () => {
-    expect(failing(plan((p) => (p.tilt = 1.05)))).toEqual([1906]);
-    expect(failing(plan((p) => (p.tilt = 1.1)))).toEqual([1899, 1901, 1902, 1906, 1907]);
+  it('tilt 105% fails in 1 start year and 110% in 5 (D36), with the limit on or off', () => {
+    for (const lim of [(_p: Plan) => {}, limitOff]) {
+      expect(failing(plan((p) => { lim(p); p.tilt = 1.05; }))).toEqual([1906]);
+      expect(failing(plan((p) => { lim(p); p.tilt = 1.1; }))).toEqual([1899, 1901, 1902, 1906, 1907]);
+    }
+  });
+
+  it('with the shock rule on (graduated) the limit does not stop the shock rule\'s cut: 48.9% with or without it', () => {
+    for (const lim of [(_p: Plan) => {}, limitOff]) {
+      const cut = planSimulate(plan((p) => { lim(p); p.shock = { ...p.shock, on: true }; }), data).risk.largestCut!;
+      expect(Math.round(cut.share * 1000) / 10).toBe(48.9);
+    }
   });
 });
 
@@ -185,15 +225,39 @@ describe('properties on the shipped data', () => {
     }
   });
 
-  it('with the shock rule off, planned spending is max(total, floor) in every year (the base only labels it)', () => {
-    for (const p of [plan(), plan(noSS), plan((q) => (q.tilt = 1.1))]) {
+  it('with the shock rule off, planned spending is max(target, floor, the limit on cuts stopped at the money) in every year', () => {
+    // Rule 1.1.0: spend = max(target, F, min((1 - d) x last year's planned spending, A)) with
+    // A = max(P + income + one-off, 0); the first year pays max(target, F). The base only labels it.
+    const setups: [Plan, number | null][] = [
+      [plan(), 0.25],
+      [plan(noSS), 0.25],
+      [plan((q) => (q.tilt = 1.1)), 0.25],
+      [plan((q) => { noSS(q); q.cutLimit = { on: true, maxCut: 0.05 }; }), 0.05],
+      [plan(limitOff), null],
+    ];
+    for (const [p, d] of setups) {
       const sim = planSimulate(p, data);
+      const F = sim.inputs.floor;
       for (const path of sim.historical.paths) {
-        for (const r of path.rows) {
-          expect(Math.abs(r.spend - Math.max(r.total, sim.inputs.floor))).toBeLessThan(1e-6);
-          expect(r.base).toBeGreaterThanOrEqual(sim.inputs.floor);
+        path.rows.forEach((r, k) => {
+          let want = Math.max(r.target, F);
+          if (k > 0 && d !== null) {
+            const A = Math.max(r.balance + r.income + r.oneOff, 0);
+            want = Math.max(want, Math.min((1 - d) * path.rows[k - 1].spend, A));
+          }
+          expect(Math.abs(r.spend - want)).toBeLessThan(1e-6);
+          expect(Math.abs(r.spend - Math.max(r.total, F))).toBeLessThan(1e-6);
+          expect(r.base).toBeGreaterThanOrEqual(F);
           expect(r.base).toBeLessThanOrEqual(r.spend + 1e-9);
-        }
+          // Actual spending falls by more than the limit only when the money stops it: a year paid in
+          // full after a year paid in full never falls by more than d.
+          const prev = k > 0 ? path.rows[k - 1] : null;
+          if (prev && d !== null && prev.spendActual > 0 && Math.abs(prev.spendActual - prev.spend) < 0.005 && !r.ranOut) {
+            const stopped = r.spend < (1 - d) * prev.spend - 1e-6;
+            if (!stopped) expect(1 - r.spendActual / prev.spendActual).toBeLessThanOrEqual(d + 1e-9);
+            else expect(r.spend).toBeCloseTo(Math.max(r.balance + r.income + r.oneOff, 0), 6);
+          }
+        });
       }
     }
   });
@@ -239,7 +303,7 @@ describe('edge inputs give finite, consistent results', () => {
     ['one-off cost now, floor off', (p) => { p.floorOn = false; p.oneOffs = [{ label: 'x', amount: -5e6, year: 2027 }]; }],
     ['a recurring cost', (p) => (p.otherIncome = [{ label: 'rent', amount: -20000, person: 1, startAge: 40, endAge: null, countedShare: 1 }])],
     ['January mode after two deep falls, real basis, shock on', (p) => {
-      p.january = { lastYearBase: 31000, lastYearInflation: 0.03, lastYearReturn: -0.35, returnYearBefore: -0.4, inflationYearBefore: null, peakBalance: 2e6, lastYearSpend: 50000 };
+      p.january = { lastYearBase: 31000, lastYearInflation: 0.03, lastYearReturn: -0.35, returnYearBefore: -0.4, inflationYearBefore: null, peakBalance: 2e6, lastYearSpend: 50000, lastYearPlanned: 52000 };
       p.shock = { ...p.shock, on: true, basis: 'real' };
     }],
   ];
@@ -307,7 +371,8 @@ describe('the worker handler passes every plan field through', () => {
     };
     p.otherIncome = [{ label: 'Pension', amount: 9000, person: 2, startAge: 60, endAge: 85, countedShare: 0.95 }];
     p.oneOffs = [{ label: 'Roof', amount: -25000, year: 2029 }];
-    p.january = { lastYearBase: 50000, lastYearInflation: 0.031, lastYearReturn: -0.12, returnYearBefore: 0.18, inflationYearBefore: 0.04, peakBalance: 1_900_000, lastYearSpend: 70000 };
+    p.cutLimit = { on: true, maxCut: 0.2 };
+    p.january = { lastYearBase: 50000, lastYearInflation: 0.031, lastYearReturn: -0.12, returnYearBefore: 0.18, inflationYearBefore: 0.04, peakBalance: 1_900_000, lastYearSpend: 70000, lastYearPlanned: 95000 };
   });
 
   it('sanitizePlan leaves a valid plan unchanged (no field dropped, renamed or clamped)', () => {

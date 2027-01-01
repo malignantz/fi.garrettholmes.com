@@ -106,6 +106,9 @@ export function decadeAverages(p: AgePercentiles): DecadeAverage[] {
   return out;
 }
 
+/** Falls closer than this count as equal when picking the largest one-year cut (spec section 12). */
+const CUT_TIE = 1e-9;
+
 /** Largest one-year fall in actual spending, as a share of the prior year, over the paths. */
 export function largestCut(paths: readonly PathResult[]): LargestCut | null {
   let best: LargestCut | null = null;
@@ -114,8 +117,11 @@ export function largestCut(paths: readonly PathResult[]): LargestCut | null {
       const from = p.rows[k - 1].spendActual;
       const to = p.rows[k].spendActual;
       if (!(from > 0) || !(to < from)) continue;
-      const share = (from - to) / from;
-      if (best === null || share > best.share) {
+      // 1 - to / from, as the spec and the Python reference write it. With the limit on cuts many
+      // years fall by exactly 25%; a fall counts as larger only by more than 1e-9, so ties go to the
+      // earliest start year and year (spec section 12).
+      const share = 1 - to / from;
+      if (best === null || share > best.share + CUT_TIE) {
         best = { share, from, to, startYear: p.startYear, age: p.rows[k].age, k };
       }
     }
@@ -295,7 +301,7 @@ export function perStartYear(run: HistoricalRun | readonly PathResult[], floor: 
       if (row.spendActual < minSpend) minSpend = row.spendActual;
       if (k > 0) {
         const from = p.rows[k - 1].spendActual;
-        if (from > 0 && row.spendActual < from) maxCut = Math.max(maxCut, (from - row.spendActual) / from);
+        if (from > 0 && row.spendActual < from) maxCut = Math.max(maxCut, 1 - row.spendActual / from);
       }
       if (row.failed) failedYears++;
       if (floor > 0 && row.spendActual <= floor + CENT_TOLERANCE) floorYears++;

@@ -27,10 +27,14 @@ export const DEFAULT_SHOCK: Readonly<ShockParams> = Object.freeze({
   drawdown: 0.2,
 });
 
+/**
+ * Collar (spec section 6, rule 1.1.0): a limit on cuts of 25% a year below last year's planned
+ * spending, on by default, and no cap on rises. Research B5: tighter limits made plans fail.
+ */
 export const DEFAULT_COLLAR: Readonly<CollarParams> = Object.freeze({
-  enabled: false,
-  maxRaise: 0.05,
-  maxCut: 0.03,
+  enabled: true,
+  maxRaise: null,
+  maxCut: 0.25,
 });
 
 export const DEFAULT_GUARDRAILS: Readonly<GuardrailParams> = Object.freeze({
