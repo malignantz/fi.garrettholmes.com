@@ -166,6 +166,10 @@ changes are in `CHANGELOG.md`.
   and plan length only, so "worst" means the same year for every strategy. Ranking by one rule's own
   result would have favoured or punished that rule. Percentile stops follow the plan when it
   changes; a year picked directly stays. No change to any rule, so `RULE_VERSION` stays 1.1.0.
+- **D41. Spending charts name what moves a level line.** Garrett asked how a fixed 4% could go up and
+  down. The withdrawal is level; the line is withdrawal plus outside income. The charts now mark the
+  year income starts and the year the drawn strategy runs out, and a sentence under the chart says
+  what the steps are. The total stays the thing plotted, because it is what a reader would live on.
 - **D40. Results in five groups, one on screen at a time; explanation folded, caveats not.** The page
   was one scroll of ten sections (about 13,700px and 4,500 words on a laptop) and the owner found it
   busy. The sections are now grouped by what a reader asks: years ahead, past record, compare rules,

@@ -26,6 +26,8 @@
   import { leaders, outcome, outcomesFor, pickRank, rankOrder, rankWords } from './parts/compareYears';
   import type { Outcome } from './parts/compareYears';
   import { ruleText } from './parts/rules';
+  import { fixedLineNote, incomeMarks, incomeStarts } from './parts/spendingSteps';
+  import { planStreams } from '../../engine/plan';
   import { money, percent } from '../format';
   import { pastRecordWords } from '../caveat';
   import { listWords, plural, yearRuns } from '../charts/scale';
@@ -161,6 +163,18 @@
       ...pickLines((e) => e.rule === 'combined', 'median'),
     ];
   });
+  // The steps in the lines: income starting, and the drawn strategy running out.
+  const streams = $derived(planStreams(app.plan));
+  const starts = $derived(incomeStarts(streams.recurring, ages.length));
+  const rivalShort = $derived(entries.find((e) => e.rule === view.rival)?.shortAt?.[at] ?? -1);
+  const marks = $derived([
+    ...(view.measure === 'spend' ? incomeMarks(starts) : []),
+    ...(rivalShort >= 0 ? [{ at: rivalShort, label: `${short(view.rival)} runs out` }] : []),
+  ]);
+  const fixedNote = $derived.by(() => {
+    const spend = view.rival === 'fixed' && view.measure === 'spend' ? entries.find((e) => e.rule === 'fixed')?.spend?.[at] : undefined;
+    return spend ? fixedLineNote({ name: short('fixed').toLowerCase(), spend, income: streams.income, starts, ages }) : null;
+  });
   const readOrder = $derived([...lines].reverse());
   let ageIndex = $state<number | null>(null);
   const ageSel = $derived(ageIndex !== null && ageIndex < ages.length ? ageIndex : null);
@@ -281,12 +295,13 @@
             { kind: 'context', label: 'The other three' },
           ]}
         />
-        <AgeChart xs={ages} {lines} floor={showFloor} label={yearLabel} bind:index={ageIndex} describedby="compare-year-readout" />
+        <AgeChart xs={ages} {lines} {marks} floor={showFloor} label={yearLabel} bind:index={ageIndex} describedby="compare-year-readout" />
         <Readout id="compare-year-readout" active={ageSel !== null}>
           {#if ageSel !== null}
             <strong>Age {ages[ageSel]} ({year + ageSel})</strong>: {readOrder.map((l) => `${l.label} ${money(l.values[ageSel!], view.measure === 'spend' ? 100 : 1000)}`).join('; ')}.
           {/if}
         </Readout>
+        {#if fixedNote}<p class="small">{fixedNote}</p>{/if}
         <YearOutcomes {outcomes} {rate} rival={view.rival} onrival={(r) => {
             view.rival = r;
           }} />

@@ -17,11 +17,13 @@
   import type { LegendItem } from './parts/Legend.svelte';
   import Readout from './parts/Readout.svelte';
   import SlotNote from './parts/SlotNote.svelte';
+  import { fixedLineNote, incomeMarks, incomeStarts } from './parts/spendingSteps';
   import { rateWord, results } from './parts/shared.svelte';
   import { money, percent } from '../format';
   import { pastRecordWords } from '../caveat';
   import { fin, plural } from '../charts/scale';
   import { percentile } from '../../engine/aggregates';
+  import { planStreams } from '../../engine/plan';
 
   const slot = $derived(app.sim);
   const d = $derived(slot.data);
@@ -38,6 +40,14 @@
   const cmp = $derived(app.compare.data);
   const fixedRuleMedian = $derived(cmp?.fixedPercentiles?.spend.p50 ?? null);
   const ruleRate = $derived(cmp?.rate ?? results.compareRate);
+
+  const streams = $derived(planStreams(app.plan));
+  const starts = $derived(incomeStarts(streams.recurring, ages.length));
+  const ruleNote = $derived(
+    showCompare && fixedRuleMedian
+      ? fixedLineNote({ name: `fixed ${rateWord(ruleRate)}`, spend: fixedRuleMedian, income: streams.income, starts, ages, median: true })
+      : null,
+  );
 
   const fixedPath = $derived(d ? d.fixed.rows.map((row) => row.spendActual) : []);
 
@@ -178,7 +188,7 @@
       {/if}
       <div class={['chart-wrap', { stale: slot.status === 'running' }]}>
         <Legend items={legend} />
-        <AgeChart xs={ages} band={{ lo: pc.spend.p10, hi: pc.spend.p90 }} {lines} {floor} {label} bind:index describedby="projection-readout" />
+        <AgeChart xs={ages} band={{ lo: pc.spend.p10, hi: pc.spend.p90 }} {lines} marks={incomeMarks(starts)} {floor} {label} bind:index describedby="projection-readout" />
         <Readout id="projection-readout" active={sel !== null}>
           {#if sel !== null}
             <strong>Age {ages[sel]}</strong> ({year0 + sel}): median {money(pc.spend.p50[sel], 100)}; 10th percentile {money(pc.spend.p10[sel], 100)}; 90th percentile
@@ -191,9 +201,11 @@
         <Switch
           label={`Show the fixed ${rateWord(ruleRate)} rule’s median`}
           bind:checked={showCompare}
-          hint={`The “4% rule”: take ${rateWord(ruleRate)} of the starting portfolio in the first year, then the same amount after inflation every year, whatever markets do. Its line includes the same outside income, such as Social Security. Its starting rate is the one set under Compare strategies.`}
+          hint={`The “4% rule”: take ${rateWord(ruleRate)} of the starting portfolio in the first year, then the same amount after inflation every year, whatever markets do. Its starting rate is the one set under Compare strategies.`}
         />
       </div>
+
+      {#if ruleNote}<p class="small">{ruleNote}</p>{/if}
 
       <p class="small muted">From {pastRecordWords(d)}: only a handful of independent eras.</p>
       <Fold summary="How to read this chart">

@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { fixedLineNote, incomeMarks, incomeStarts, withdrawalDrop } from './spendingSteps';
+
+const ss = { label: 'Social Security (person 1)', values: [0, 0, 17_000, 17_000, 17_000] };
+const income = ss.values;
+const ages = [65, 66, 67, 68, 69];
+
+describe('steps in the fixed rule’s line', () => {
+  it('finds income that begins later, within the plan only', () => {
+    expect(incomeStarts([ss], 5)).toEqual([{ at: 2, label: 'Social Security', amount: 17_000 }]);
+    expect(incomeStarts([ss], 2)).toEqual([]);
+    expect(incomeStarts([{ label: 'Pension', values: [5, 5, 5] }], 3)).toEqual([]);
+  });
+  it('puts one mark on a year, however many incomes start in it', () => {
+    const two = incomeStarts([ss, { label: 'Pension', values: [0, 0, 5_000, 5_000, 5_000] }], 5);
+    expect(incomeMarks(two)).toEqual([{ at: 2, label: 'Outside income starts' }]);
+    expect(incomeMarks(incomeStarts([ss, ss], 5))).toEqual([{ at: 2, label: 'Social Security starts' }]);
+  });
+  it('tells a smaller withdrawal from a change in income', () => {
+    expect(withdrawalDrop([40_000, 40_000, 57_000, 57_000, 57_001], income)).toBeNull();
+    expect(withdrawalDrop([40_000, 40_000, 57_000, 30_000, 17_000], income)).toBe(3);
+  });
+  it('explains the steps, and says nothing about a level line', () => {
+    const o = { name: 'fixed 4%', income, starts: incomeStarts([ss], 5), ages };
+    const ranOut = fixedLineNote({ ...o, spend: [40_000, 40_000, 57_000, 30_000, 17_000] });
+    expect(ranOut).toContain('$40,000 a year after inflation while the money lasts');
+    expect(ranOut).toContain('Social Security starts at age 67 ($17,000 a year)');
+    expect(ranOut).toContain('from age 68 because the portfolio has run out, which leaves only the outside income');
+    expect(fixedLineNote({ ...o, spend: [40_000, 40_000, 57_000, 57_000, 57_000] })).not.toContain('falls');
+    expect(fixedLineNote({ ...o, income: [], starts: [], spend: [40_000, 40_000] })).toBeNull();
+  });
+});

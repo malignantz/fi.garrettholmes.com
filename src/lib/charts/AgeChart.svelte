@@ -14,6 +14,12 @@
     kind: 'median' | 'fixed' | 'compare' | 'context';
     label: string;
   }
+  /** A named moment, drawn as a faint upright line with its label at the top. */
+  export interface ChartMark {
+    /** Position in `xs`. */
+    at: number;
+    label: string;
+  }
   export interface ChartBand {
     lo: readonly number[];
     hi: readonly number[];
@@ -23,6 +29,7 @@
     xs: readonly number[];
     band?: ChartBand | null;
     lines?: ChartLine[];
+    marks?: ChartMark[];
     floor?: number;
     floorLabel?: string;
     /** States the main result in words. */
@@ -37,6 +44,7 @@
     xs,
     band = null,
     lines = [],
+    marks = [],
     floor = 0,
     floorLabel = 'Floor',
     label,
@@ -47,7 +55,8 @@
   }: Props = $props();
 
   let w = $state(0);
-  const m = { t: 14, r: 12, b: 28, l: 50 };
+  // Each mark's label has a row of its own above the plot, so neighbours never collide.
+  const m = $derived({ t: 14 + marks.length * 16, r: 12, b: 28, l: 50 });
   const n = $derived(xs.length);
   const ticksY = $derived(zeroTicks(maxOf(band?.hi ?? [], ...lines.map((l) => l.values), floor) * 1.04, height < 200 ? 3 : 4));
   const yTop = $derived(ticksY[ticksY.length - 1] || 1);
@@ -82,6 +91,12 @@
           <text x={x(t)} y={height - 8} text-anchor="middle">{t}</text>
         {/each}
       </g>
+      {#each marks as k, i (i)}
+        <g class="mark" aria-hidden="true">
+          <line x1={px[k.at]} x2={px[k.at]} y1={4 + i * 16} y2={height - m.b} />
+          <text x={px[k.at] + (px[k.at] > w / 2 ? -5 : 5)} y={13 + i * 16} text-anchor={px[k.at] > w / 2 ? 'end' : 'start'}>{k.label}</text>
+        </g>
+      {/each}
       {#if band}
         <path class="band" d={bandPath(px, band.lo.map((v) => y(v)), band.hi.map((v) => y(v)))} />
       {/if}
@@ -138,6 +153,19 @@
   .grid text {
     font-size: 12px;
     fill: var(--muted);
+  }
+  .mark line {
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+  .mark text {
+    font-size: 12px;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
   }
   .band {
     fill: color-mix(in srgb, var(--ink) 11%, transparent);
