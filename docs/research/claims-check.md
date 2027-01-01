@@ -177,3 +177,27 @@ default form, `graduated` on the nominal basis, for comparison. Computed by the 
   the page shows it whatever the shock setting.
 - The verdict table above is unchanged: it describes the build plan's set-up (shock rule `cliff`),
   which `research/claims_check.py` still runs through `harness.make_brief_plan`.
+
+## Rule 1.1.0: the limit on cuts
+
+Added 2026-12-31, when rule version 1.1.0 switched on a limit on year-to-year cuts of 25% with no cap
+on rises (`docs/spec/rule-v1.md` section 6, decision D38, research B5). Same set-up as the table
+above; computed by `frozen_block(data, "1.1.0")` in `research/claims_check.py` (key `v110` in the
+JSON). The table above stays as the rule 1.0.0 record (`harness.make_plan_100`).
+
+| | Shock off, SS on | Shock off, SS off | Graduated, SS on | Graduated, SS off |
+| --- | --- | --- | --- | --- |
+| First-year target today | $46,426 | $41,489 | $46,426 | $41,489 |
+| $30,000 floor: failing start years | none | 1906, 1907 | none | 1906, 1907 |
+| Touching the floor (floor-years) | 23 (84) | 41 (458) | 24 (84) | 40 (436) |
+| Highest floor never failing | $31,500 | $28,300 | $31,600 | $28,400 |
+| Largest one-year cut | 25.0% (first in the 1881 start, 1932) | 100% (1906 start runs out in 1953, at 87) | 48.9% (1921 start, 1938) | 100% (1906 start runs out in 1954, at 88) |
+| Largest cut in a year the portfolio still paid | 25.0% (1881 start, 1932) | 25.0% (1881 start, 1932) | 48.9% (1921 start, 1938) | 48.8% (1921 start, 1938) |
+| Lifetime spending, 10th percentile / median | $42,265 / $65,986 | $37,103 / $61,030 | $42,796 / $66,316 | $37,229 / $61,219 |
+
+- The failing start years and the highest floor are unchanged in every column, as B5 found. The
+  largest one-year cut with the shock rule off falls from 39.0% to 25.0%; many years tie at exactly
+  25%, and the earliest (the 1881 start, in 1932) is reported (spec section 12).
+- With the shock rule on, the largest cut stays 48.9%: the shock rule acts after the limit (spec
+  section 8, question 24).
+- The first-year target does not change, because the limit needs last year's spending.

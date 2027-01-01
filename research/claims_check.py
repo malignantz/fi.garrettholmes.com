@@ -183,7 +183,7 @@ def worst_paid_cut(paths):
             prev, cur = rows[k - 1]["spendActual"], rows[k]["spendActual"]
             if prev > 0 and not rows[k]["ranOut"]:
                 f = 1 - cur / prev
-                if best is None or f > best["fall"]:
+                if best is None or f > best["fall"] + 1e-9:  # ties go to the earliest (spec section 12)
                     best = {"fall": f, "startYear": y, "year": rows[k]["year"], "age": rows[k]["age"]}
     return best
 
