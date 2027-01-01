@@ -911,3 +911,8 @@ tbody tr:last-child > * {
     scroll-behavior: auto !important;
   }
 }
+
+/* A heading takes focus when a link jumps to it, so screen readers start there. It is not a control. */
+h2[tabindex='-1']:focus-visible {
+  outline: none;
+}

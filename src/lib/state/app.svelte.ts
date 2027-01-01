@@ -171,7 +171,8 @@ class AppState {
   loadWarnings = $state<PlanWarning[]>([]);
 
   sim = $state<Slot<SimBundle>>(idle());
-  compare = $state<Slot<CompareBundle>>(idle());
+  /** Raw: replaced whole, and large (every rule, start year and year). */
+  compare = $state.raw<Slot<CompareBundle>>(idle());
   replay = $state<Slot<PathResult | null>>(idle());
   solver = $state<Slot<SolverBundle>>(idle());
 

@@ -10,7 +10,7 @@ import { tick } from 'svelte';
 export const VIEWS = [
   { id: 'ahead', first: 'projection', label: 'Years ahead', next: 'what the years ahead could look like' },
   { id: 'record', first: 'risk', label: 'Past record', next: 'how this would have gone in the past' },
-  { id: 'rules', first: 'compare', label: 'Compare rules', next: 'the same money under other rules' },
+  { id: 'rules', first: 'compare', label: 'Compare strategies', next: 'the same money under other strategies' },
   { id: 'levers', first: 'sensitivity', label: 'What moves it', next: 'which inputs move the figure most' },
   { id: 'working', first: 'working', label: 'Working and limits', next: 'the working, and what this page does not see' },
 ] as const;

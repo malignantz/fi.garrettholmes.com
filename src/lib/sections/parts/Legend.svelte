@@ -1,7 +1,7 @@
 <!-- A chart legend: each entry has a drawn sample (line style or swatch), never colour alone. -->
 <script lang="ts">
   export interface LegendItem {
-    kind: 'band' | 'median' | 'fixed' | 'compare' | 'floor' | 'base' | 'bonus' | 'bad';
+    kind: 'band' | 'median' | 'fixed' | 'compare' | 'context' | 'floor' | 'base' | 'bonus' | 'bad';
     label: string;
   }
   let { items }: { items: LegendItem[] } = $props();
@@ -59,6 +59,11 @@
   .s-compare {
     stroke: var(--compare);
     stroke-width: 2;
+  }
+  .s-context {
+    stroke: var(--compare);
+    stroke-width: 1;
+    opacity: 0.5;
   }
   .s-floor {
     stroke: var(--ink);

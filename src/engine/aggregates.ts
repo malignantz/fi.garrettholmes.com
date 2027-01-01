@@ -264,6 +264,23 @@ export function representativeBadYear(run: HistoricalRun | readonly PathResult[]
   return { startYear: best.startYear, lifetimeAverage: best.value, p10 };
 }
 
+/**
+ * The level withdrawal, as a share of the starting balance, that uses the balance up exactly at the
+ * end of the last year: taken at the start of each year, with the year's real return after it. It
+ * depends only on the returns and their order, so it ranks start years without favouring any rule.
+ * 0 for an empty list.
+ */
+export function levelWithdrawalRate(realReturns: readonly number[]): number {
+  let growth = 1;
+  let annuity = 0;
+  for (const r of realReturns) {
+    if (!(growth > 0)) break;
+    annuity += 1 / growth;
+    growth *= 1 + r;
+  }
+  return annuity > 0 ? 1 / annuity : 0;
+}
+
 export interface StartYearStats {
   /** Start year. */
   startYear: number | null;

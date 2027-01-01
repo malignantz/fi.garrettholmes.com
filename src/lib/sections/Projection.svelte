@@ -191,7 +191,7 @@
         <Switch
           label={`Show the fixed ${rateWord(ruleRate)} rule’s median`}
           bind:checked={showCompare}
-          hint={`The “4% rule”: take ${rateWord(ruleRate)} of the starting portfolio in the first year, then the same amount after inflation every year, whatever markets do. Its line includes the same outside income, such as Social Security. Its starting rate is the one set under Compare rules.`}
+          hint={`The “4% rule”: take ${rateWord(ruleRate)} of the starting portfolio in the first year, then the same amount after inflation every year, whatever markets do. Its line includes the same outside income, such as Social Security. Its starting rate is the one set under Compare strategies.`}
         />
       </div>
 

@@ -88,7 +88,7 @@ One page, with one group of results on screen at a time (D40). From the top:
    | --- | --- | --- |
    | Years ahead (shown first) | What might spending look like over the years? What happens to the portfolio? | `projection`, `balance` |
    | Past record | How bad did it get in the past? Replay one start year | `risk`, `replay` |
-   | Compare rules | How do the standard rules compare? | `compare` |
+   | Compare strategies | How do the strategies compare? (one start year, one strategy, or a summary) | `compare` |
    | What moves it | What moves the answer? What floor can this plan carry? | `sensitivity`, `floor-solver` |
    | Working and limits | How was this worked out? What this page does not see. Take it with you | `working`, `limits`, `take-away` |
 

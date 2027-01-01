@@ -157,6 +157,15 @@ changes are in `CHANGELOG.md`.
   about $100 of floor. With the shock rule on the order is unchanged: the limit acts first and does not
   stop the shock rule's cut (48.9% with `graduated`). Plans and links made under 1.0.0 open with the
   limit on and a one-time notice.
+- **D39. The strategy comparison shows one start year, one strategy, or a summary**. "How do the
+  standard rules compare?" pooled every year of every start year, which hid what a single retiree
+  would have lived through. It is now "How do the strategies compare?" with three views, one at a
+  time: every strategy from one start year, one strategy from every start year, and the old pooled
+  chart and table. Start years are ranked hardest to kindest by the level withdrawal their market
+  could have carried with hindsight (`levelWithdrawalRate`): it depends on returns, fees, haircut
+  and plan length only, so "worst" means the same year for every strategy. Ranking by one rule's own
+  result would have favoured or punished that rule. Percentile stops follow the plan when it
+  changes; a year picked directly stays. No change to any rule, so `RULE_VERSION` stays 1.1.0.
 - **D40. Results in five groups, one on screen at a time; explanation folded, caveats not.** The page
   was one scroll of ten sections (about 13,700px and 4,500 words on a laptop) and the owner found it
   busy. The sections are now grouped by what a reader asks: years ahead, past record, compare rules,
