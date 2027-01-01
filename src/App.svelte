@@ -47,11 +47,14 @@
     if (!shut) return;
     for (let d: HTMLDetailsElement | null = shut; d; d = d.parentElement?.closest('details') ?? null) d.open = true;
     cameFrom = a;
+    // back() does the scrolling, so the browser must not also do it.
+    history.scrollRestoration = 'manual';
   }
   function back(): void {
     if (!cameFrom || location.hash === cameFrom.getAttribute('href')) return;
     const a = cameFrom;
     cameFrom = null;
+    history.scrollRestoration = 'auto';
     setTimeout(() => a.scrollIntoView({ block: 'center' }), 50);
   }
 </script>

@@ -8,6 +8,7 @@
   import { pastCaveat } from '../caveat';
   import { plural } from '../charts/scale';
   import { results, showReplay } from '../sections/parts/shared.svelte';
+  import IncomeNote from '../sections/parts/IncomeNote.svelte';
   import Legend from '../sections/parts/Legend.svelte';
   import SlotNote from '../sections/parts/SlotNote.svelte';
   import PathChart from './PathChart.svelte';
@@ -91,6 +92,7 @@
   <SlotNote status={app.paths.status} error={app.paths.error} hasData={!!bundle} what="past start years" />
 
   {#if line && bundle}
+    <IncomeNote />
     <PathChart {line} horizon={bundle.horizon} {startAge} {floor} {top} {label} bind:index describedby="stage-readout" />
     <p class="readout" id="stage-readout" aria-live={playing ? 'off' : 'polite'}>
       {#if sel !== null}

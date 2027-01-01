@@ -181,7 +181,7 @@ changes are in `CHANGELOG.md`.
   down. The withdrawal is level; the line is withdrawal plus outside income. The charts now mark the
   year income starts and the year the drawn strategy runs out, and a sentence under the chart says
   what the steps are. The total stays the thing plotted, because it is what a reader would live on.
-  Above the charts in Ranges, Compare strategies and the replay, a line says how much Social Security (or other
+  Above the top picture and the charts in Ranges, Compare strategies and the replay, a line says how much Social Security (or other
   income) is inside the spending figures, and links to the input.
 - **D42. Inside a section, explanation is folded and caveats are not.** "How to read this", secondary
   charts and field hints are behind disclosures; the caveat on a past-record claim stays in view beside
