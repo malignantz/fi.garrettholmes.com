@@ -50,7 +50,7 @@
     </nav>
   </div>
   {#if page === 'calculator' && onmode}
-    <p class="page mode-explain no-print" id="mode-explain">{explain[mode]}</p>
+    <p class="sr-only" id="mode-explain">{explain[mode]}</p>
   {/if}
 </header>
 
@@ -144,12 +144,6 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-  .mode-explain {
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin: 0 auto;
-    padding-bottom: 10px;
   }
   @media (min-width: 720px) {
     .mode {

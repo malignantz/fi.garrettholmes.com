@@ -75,7 +75,7 @@ function statusBase(r: ThisYearResult, plan: Plan, mode: Mode, floor: number): S
   if (!plan.shock.on) {
     return {
       title: 'A normal year.',
-      body: `Base and full bonus. The whole figure is worked out again each January from the balance, so after a fall it is smaller${lim}.`,
+      body: `Worked out again each January from the balance, so after a fall it is smaller${lim}.`,
     };
   }
   if (mode === 'january' && ret !== null) {

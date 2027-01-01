@@ -21,7 +21,7 @@
     <h2 id="assumptions-title">Assumptions</h2>
     <button type="button" class="link-button no-print" onclick={reset}>Reset to defaults</button>
   </div>
-  <p class="assumptions-lead">Everything is filled in with a sensible default. Open a line to change it.</p>
+  <p class="assumptions-lead">Filled in with defaults. Open a line to change it.</p>
   <People />
   <PortfolioReturn />
   <FloorSpending />
@@ -30,4 +30,16 @@
   <OneOffs />
   <Taxes />
   <Stress />
+  <p class="assumptions-out small no-print"><a href="#take-away">Print, link or export this plan</a></p>
 </aside>
+
+<style>
+  .assumptions-out {
+    margin: 0;
+  }
+  .assumptions-out a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>

@@ -1,10 +1,12 @@
 <!--
   The answer: a sentence with the two inputs inside it, then this year's figure (to the nearest
-  $100), base + bonus, the split bar, the status line, the after-tax line and one caution.
+  $100), base + bonus, the split bar, the status line, the after-tax line and one caution. Everything
+  else about the figure is in the disclosure under them.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app } from '../state/app.svelte';
+  import Fold from '../ui/Fold.svelte';
   import NumericInput from '../ui/NumericInput.svelte';
   import { money, moneyHero, parseMoney, parseNumber, percent, percentShort } from '../format';
   import { PLAN_LIMITS } from '../../engine/plan';
@@ -23,6 +25,9 @@
   const shockOnHero = $derived(app.plan.shock.on && app.plan.floorOn && app.floor > 0);
   const pastPlanTo = $derived(!app.plan.person2 && app.plan.person1.age >= app.plan.person1.planToAge);
   const basePct = $derived(spend > 0 ? Math.min(100, Math.max(0, (base / spend) * 100)) : 0);
+
+  const TYPING =
+    'Type the portfolio as 1,000,000, 1.2m or 850k: everything you have invested for spending, all accounts together. Age is your age this year.';
 
   let portfolioMsg = $state<string | null>(null);
   let ageMsg = $state<string | null>(null);
@@ -108,10 +113,8 @@
     <span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus" style:width={`${100 - basePct}%`}></span>
   </div>
   <p class="split-legend small muted">
-    The <strong class="ink">base</strong> is the steadier part of the figure and the <strong class="ink">bonus</strong> the part most likely
-    to shrink after a bad year. {#if shockOnHero}With the shock rule on, the bonus is what gets held back.{:else}With the shock rule off,
-    as here, the whole figure moves with markets{#if app.plan.cutLimit.on}, though the limit on cuts keeps a fall from one year to the next to {percentShort(app.plan.cutLimit.maxCut, 0)} or less while the money lasts{/if}: the split is a way of reading it, for example to cover fixed costs from the base.{/if}
-    {#if app.floor > 0}What holds is the floor{#if app.plan.cutLimit.on}{' '}and the limit on cuts{/if}, and only as long as the money lasts.{:else if app.plan.cutLimit.on}What holds is the limit on cuts, and only as long as the money lasts.{/if}
+    The <strong class="ink">base</strong> is the steadier part, the <strong class="ink">bonus</strong> the part most likely to shrink after a
+    bad year.
   </p>
 
   </div>
@@ -130,11 +133,19 @@
     This comes from a rule and past data, not a forecast: markets could do worse than anything in the record.
     <a href="#limits">What this page does not see</a>.
   </p>
+  <p class="hero-units small muted">All amounts are in today’s dollars, after inflation{#if tax <= 0}{' '}and before tax{/if}.</p>
 
-  <p class="hero-help small muted" id="hero-help">
-    All amounts are in today’s dollars, that is, after inflation. Type the portfolio as 1,000,000, 1.2m or 850k: everything you
-    have invested for spending, all accounts together. Age is your age this year.
-  </p>
+  <div class="no-print">
+  <Fold summary="What could change this figure, and how to type yours">
+    <p>
+      {#if shockOnHero}With the shock rule on, the bonus is what gets held back after a bad year.{:else}With the shock rule off, as here, the
+      whole figure moves with markets{#if app.plan.cutLimit.on}, though the limit on cuts keeps a fall from one year to the next to {percentShort(app.plan.cutLimit.maxCut, 0)} or less while the money lasts{/if}: the split is a way of reading it, for example to cover fixed costs from the base.{/if}
+      {#if app.floor > 0}What holds is the floor{#if app.plan.cutLimit.on}{' '}and the limit on cuts{/if}, and only as long as the money lasts.{:else if app.plan.cutLimit.on}What holds is the limit on cuts, and only as long as the money lasts.{/if}
+    </p>
+    <p>{TYPING}</p>
+  </Fold>
+  </div>
+  <p class="sr-only" id="hero-help">{TYPING}</p>
   <div aria-live="polite">
     {#if portfolioMsg || ageMsg}
       <p class="hero-msg">
@@ -298,7 +309,7 @@
     margin: 12px 0 8px;
     font-size: 0.95rem;
   }
-  .hero-help {
+  .hero-units {
     margin: 0;
   }
   .hero-note {
