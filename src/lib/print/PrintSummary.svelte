@@ -126,7 +126,7 @@
     {#if p.taxRate > 0} · about {moneyHero(t.afterTax.spend)} after a rough {percentShort(p.taxRate, 1)} tax{/if}
   </p>
   <p class="ps-status"><strong>{status.title}</strong> {status.body} All amounts are in today’s dollars.
-    {#if p.floorOn && t.floor > 0}The base and bonus name the parts of the figure; only the floor holds, and only as long as the money lasts.{/if}</p>
+    {#if p.floorOn && t.floor > 0}The base and bonus name the parts of the figure; what holds is the floor{p.cutLimit.on ? ' and the limit on cuts' : ''}, and only as long as the money lasts.{/if}</p>
   {#if fm.warn}
     <p class="ps-status"><strong>Spent before it arrives.</strong> Outside money still to come is worth {money(fm.future, 1000)} today,
       {percent(fm.share, 0)} of total wealth, and the rule spends it from this year.</p>

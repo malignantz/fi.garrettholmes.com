@@ -16,6 +16,19 @@ describe('plain-language summary', () => {
     expect(s).not.toMatch(/\b(will|safe|guaranteed)\b/i);
     expect(s).toMatch(/could be worse/);
   });
+  it('says when the limit on cuts holds this year’s spending up, and when it cannot apply', () => {
+    const plan = defaultPlan(2027);
+    plan.portfolio = 600_000;
+    plan.floorFollowsPortfolio = false;
+    plan.january = { ...plan.january, lastYearBase: 31000, lastYearInflation: 0.03, lastYearPlanned: 52000 };
+    const t = planThisYear(plan, { january: true });
+    expect(t.result.cutLimit.bound).toBe(true);
+    const s = plainSummary(plan, t, null);
+    expect(s).toContain(`holds spending at 75% of last year’s ${moneyHero(t.result.cutLimit.spendPrev!)}`);
+    expect(s).toContain('comes out of later years');
+    const none = { ...plan, january: { ...plan.january, lastYearPlanned: null } };
+    expect(plainSummary(none, planThisYear(none, { january: true }), null)).toMatch(/limit on cuts does not apply this year/);
+  });
   it('says so in a shock year', () => {
     const plan = defaultPlan(2026);
     plan.shock.on = true;

@@ -36,7 +36,7 @@ Colour carries meaning and is used for nothing else:
 | Ink | `#1c2320` | `#ebe7df` |
 | Muted ink | `#5a635e` | `#a3aba5` |
 | Rule lines | `#e2dcd0` | `#2c3430` |
-| **Base** (the steadier part; only the floor holds) | pine `#1f5d4c` | `#5dbb9d` |
+| **Base** (the steadier part; only the floor and the limit on cuts hold) | pine `#1f5d4c` | `#5dbb9d` |
 | **Bonus** (the part that flexes) | amber `#bc8017` (was `#c2841a`, 2.9:1 on paper; darkened to reach 3:1 for graphics) | `#e4b351` |
 | Floor line | ink, dashed | ink, dashed |
 | Bad case, warnings, failures | brick `#a5412d` | `#e58a73` |

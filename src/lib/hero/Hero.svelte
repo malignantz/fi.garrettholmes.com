@@ -111,7 +111,7 @@
     The <strong class="ink">base</strong> is the steadier part of the figure and the <strong class="ink">bonus</strong> the part most likely
     to shrink after a bad year. {#if shockOnHero}With the shock rule on, the bonus is what gets held back.{:else}With the shock rule off,
     as here, the whole figure moves with markets{#if app.plan.cutLimit.on}, though the limit on cuts keeps a fall from one year to the next to {percentShort(app.plan.cutLimit.maxCut, 0)} or less while the money lasts{/if}: the split is a way of reading it, for example to cover fixed costs from the base.{/if}
-    {#if app.floor > 0}Only the floor holds, and only as long as the money lasts.{/if}
+    {#if app.floor > 0}What holds is the floor{#if app.plan.cutLimit.on} and the limit on cuts{/if}, and only as long as the money lasts.{:else if app.plan.cutLimit.on}What holds is the limit on cuts, and only as long as the money lasts.{/if}
   </p>
 
   </div>

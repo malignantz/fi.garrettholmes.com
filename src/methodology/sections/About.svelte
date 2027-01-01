@@ -15,7 +15,9 @@
     <strong>floor</strong>, the lowest yearly spending you would accept, for as long as the money lasts. The
     figure is shown in two parts: a <strong>base</strong>, the steadier part, and a <strong>bonus</strong>, the
     part most likely to shrink after a bad year. With the shock rule off (the default) the split does not change
-    the amount: it is a way of reading it. Only the floor holds.
+    the amount: it is a way of reading it. What holds is the floor and, since rule 1.1.0, a
+    <strong>limit on cuts</strong>, on by default: planned spending may not fall more than 25% below last year’s,
+    as far as the money goes. Rises are not capped.
   </p>
   <p>It is not a full financial plan. It does not model:</p>
   <ul>
