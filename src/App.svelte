@@ -18,9 +18,13 @@
   import Sensitivity from './lib/sections/Sensitivity.svelte';
   import TakeAway from './lib/sections/TakeAway.svelte';
   import Limits from './lib/sections/Limits.svelte';
+  import View from './lib/views/View.svelte';
+  import ViewNav from './lib/views/ViewNav.svelte';
+  import { watchLinks } from './lib/views/views.svelte';
   import PrintSummary from './lib/print/PrintSummary.svelte';
 
   app.start();
+  onMount(watchLinks);
 
   let printing = $state(false);
   onMount(() => {
@@ -60,16 +64,27 @@
   <div class="layout">
     <Assumptions />
     <div class="results">
-      <Working />
-      <Projection />
-      <Balance />
-      <Risk />
-      <Replay />
-      <Compare />
-      <FloorSolver />
-      <Sensitivity />
-      <TakeAway />
-      <Limits />
+      <ViewNav />
+      <View id="ahead">
+        <Projection />
+        <Balance />
+      </View>
+      <View id="record">
+        <Risk />
+        <Replay />
+      </View>
+      <View id="rules">
+        <Compare />
+      </View>
+      <View id="levers">
+        <Sensitivity />
+        <FloorSolver />
+      </View>
+      <View id="working">
+        <Working />
+        <Limits />
+        <TakeAway />
+      </View>
     </div>
   </div>
 </main>

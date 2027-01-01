@@ -7,6 +7,7 @@
   import { app } from '../state/app.svelte';
   import Section from '../ui/Section.svelte';
   import DataTable from '../ui/DataTable.svelte';
+  import Fold from '../ui/Fold.svelte';
   import Notice from '../ui/Notice.svelte';
   import Switch from '../ui/Switch.svelte';
   import type { Column } from '../ui/table';
@@ -30,7 +31,7 @@
   const year0 = $derived(app.plan.currentYear);
   const r = $derived(app.thisYear.result);
 
-  let showCompare = $state(true);
+  let showCompare = $state(false);
   $effect(() => {
     app.ensureCompare({ rate: results.compareRate });
   });
@@ -177,12 +178,6 @@
       {/if}
       <div class={['chart-wrap', { stale: slot.status === 'running' }]}>
         <Legend items={legend} />
-        {#if Math.abs(pc.spend.p50[0] - r.spend) >= 100}
-          <p class="small muted year0">
-            At age {ages[0]} the median start year spends {money(pc.spend.p50[0], 100)}, not this year’s {money(r.spend, 100)}: each past start year
-            worked out its first year from the stock valuation (CAPE) of its own January, not today’s.
-          </p>
-        {/if}
         <AgeChart xs={ages} band={{ lo: pc.spend.p10, hi: pc.spend.p90 }} {lines} {floor} {label} bind:index describedby="projection-readout" />
         <Readout id="projection-readout" active={sel !== null}>
           {#if sel !== null}
@@ -196,15 +191,15 @@
         <Switch
           label={`Show the fixed ${rateWord(ruleRate)} rule’s median`}
           bind:checked={showCompare}
-          hint={`The “4% rule”: take ${rateWord(ruleRate)} of the starting portfolio in the first year, then the same amount after inflation every year, whatever markets do. Its line includes the same outside income, such as Social Security. Its starting rate is set in the comparison below.`}
+          hint={`The “4% rule”: take ${rateWord(ruleRate)} of the starting portfolio in the first year, then the same amount after inflation every year, whatever markets do. Its line includes the same outside income, such as Social Security. Its starting rate is the one set under Compare rules.`}
         />
       </div>
 
-      <div class="notes small">
+      <p class="small muted">From {pastRecordWords(d)}: only a handful of independent eras.</p>
+      <Fold summary="How to read this chart">
         <p>
           Shaded: the 10th to 90th percentile. At the lower edge, 9 in 10 start years did better; at the upper edge, 1 in 10 did. A start year is one
-          past year in which this plan could have begun; each is run for {d.horizon} years on what markets actually did next. These are
-          {pastRecordWords(d)}: only a handful of independent eras.
+          past year in which this plan could have begun; each is run for {d.horizon} years on what markets actually did next.
         </p>
         <p>
           The thin pine line is this plan if every year returned exactly the assumed {percent(r.r, 1)} after inflation and fees. It starts at this year’s
@@ -213,9 +208,14 @@
             line; that is the past, not a forecast.{:else if avgMedian < mean(fixedPath) * 0.98}With these inputs the median start year spent less than the
             pine line: past returns, after any haircut and fees, ran below the assumed rate.{/if}
         </p>
-      </div>
-
-      <h3 class="table-head">Average yearly spending by decade of age</h3>
+        {#if Math.abs(pc.spend.p50[0] - r.spend) >= 100}
+          <p>
+            At age {ages[0]} the median start year spends {money(pc.spend.p50[0], 100)}, not this year’s {money(r.spend, 100)}: each past start year
+            worked out its first year from the stock valuation (CAPE) of its own January, not today’s.
+          </p>
+        {/if}
+      </Fold>
+      <Fold summary="Average spending by decade of age">
       <div class="decades" role="list">
         {#each decadeRows as row (row.band)}
           <div class="decade" role="listitem">
@@ -227,6 +227,7 @@
       </div>
       <p class="small muted">Median, with the 10th to 90th percentile under it, averaged over each band of ages.</p>
       <DataTable caption="Average yearly spending by decade of age, today’s dollars" columns={decadeCols} rows={decadeRows} summary="Decade averages as a table" />
+      </Fold>
       <DataTable caption="Spending by age, today’s dollars" columns={yearCols} rows={yearRows} summary="Every year as a table" />
     {/if}
   {/if}
@@ -239,23 +240,9 @@
   .chart-wrap.stale {
     opacity: 0.6;
   }
-  .year0 {
-    margin: 0.25rem 0 0;
-    max-width: var(--measure);
-  }
   .switch-narrow {
     max-width: 34rem;
     margin-top: 0.75rem;
-  }
-  .notes {
-    margin-top: 0.5rem;
-    color: var(--muted);
-  }
-  .table-head {
-    font-family: var(--sans);
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 1.5rem 0 0.5rem;
   }
   .decades {
     display: grid;

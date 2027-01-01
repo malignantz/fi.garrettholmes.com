@@ -1,6 +1,5 @@
 <!--
-  The one-line explanation beside a term. Always visible from 720px wide; on phones it sits behind
-  a "?" button. Use part="toggle" and part="text" separately when the button and the text go in
+  The explanation beside a term, behind a "?" button at every width. Use part="toggle" and part="text" separately when the button and the text go in
   different places (as fields do), or part="both" (default) for a self-contained hint.
 -->
 <script lang="ts">

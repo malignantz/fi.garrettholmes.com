@@ -81,8 +81,8 @@
             <p class={['small', 'used', { shown: !!usedMsg }]} role="status" tabindex="-1" bind:this={usedEl}>{usedMsg}</p>
           {/if}
           <p class="small caveat">
-            This is the edge of what the past allowed, found to the nearest $100. {pastCaveat(app.sim.data, app.plan)} One more bad era, or returns a point
-            lower (try the haircut), would lower it. A floor set right at this figure has no margin.
+            {pastCaveat(app.sim.data, app.plan)} One more bad era, or returns a point lower, would lower it: a floor set at this figure has no
+            margin.
           </p>
         {:else}
           <p class="waiting" role="status">Working…</p>

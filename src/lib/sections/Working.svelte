@@ -69,14 +69,17 @@
     if (r.status === 'recovery') return `A recovery year: the year before last fell ${percentShort(p.shock.deep, 0)} or more, so ${percentShort(r.bonusShare, 0)} of the bonus is paid.`;
     return 'A normal year, so all of the bonus is paid.';
   });
+
+  /** Every step, or only the ones that carry the figure from start to end. */
+  let all = $state(false);
 </script>
 
 <Section
   id="working"
   title="How was this worked out?"
-  lead="Each step, from the market readings to this year’s withdrawal, in exact dollars. Rates are after inflation."
+  lead="From the market readings to this year’s withdrawal, in exact dollars. Rates are after inflation."
 >
-  <ol class="working">
+  <ol class={['working', { brief: !all }]} id="working-steps">
     <li>
       <span class="w-what">Earnings yield</span>
       <span class="w-how">
@@ -106,9 +109,9 @@
       </span>
       <span class="w-val">{pct(ret.rGross)}</span>
     </li>
-    <li class="w-key">
+    <li class="w-key w-main">
       <span class="w-what">Assumed return, r</span>
-      <span class="w-how">minus fees of {pct(ret.fee)}</span>
+      <span class="w-how">{pct(ret.rGross)} before fees, minus fees of {pct(ret.fee)}</span>
       <span class="w-val">{pct(r.r)}</span>
     </li>
     <li>
@@ -130,7 +133,7 @@
         <span class="w-val">{money(0)}</span>
       </li>
     {/if}
-    <li class="w-key">
+    <li class="w-key w-main">
       <span class="w-what">Total wealth</span>
       <span class="w-how">portfolio {money(p.portfolio)} + present value of outside money {money(r.pv)}</span>
       <span class="w-val">{money(r.wealth)}</span>
@@ -140,13 +143,13 @@
       <span class="w-how">r ÷ ((1 − (1 + r)<sup>−{r.H}</sup>) × (1 + r)): the share of wealth that, taken at the start of each year, lasts {years(r.H)}</span>
       <span class="w-val">{percent(r.factor, 3)}</span>
     </li>
-    <li>
+    <li class="w-main">
       <span class="w-what">Target</span>
       <span class="w-how">total wealth × payment factor × tilt {percentShort(p.tilt, 0)}</span>
       <span class="w-val">{money(r.target)}</span>
     </li>
     {#if cl.on && cl.maxCut !== null}
-      <li class={{ 'w-key': cl.bound }}>
+      <li class={{ 'w-key': cl.bound, 'w-main': cl.bound }}>
         <span class="w-what">Limit on cuts</span>
         <span class="w-how">
           {#if cl.spendPrev === null}
@@ -175,12 +178,12 @@
         <span class="w-val">{money(r.total)}</span>
       </li>
     {/if}
-    <li>
+    <li class="w-main">
       <span class="w-what"><span class="swatch swatch-base" aria-hidden="true"></span> Base</span>
       <span class="w-how">{baseWhy}</span>
       <span class="w-val">{money(r.base)}</span>
     </li>
-    <li>
+    <li class="w-main">
       <span class="w-what"><span class="swatch swatch-bonus" aria-hidden="true"></span> Bonus</span>
       <span class="w-how">total {money(r.total)} − base {money(r.base)}</span>
       <span class="w-val">{money(r.bonus)}</span>
@@ -190,7 +193,7 @@
       <span class="w-how">{shareWhy}</span>
       <span class="w-val">{percentShort(r.bonusShare, 0)}</span>
     </li>
-    <li class="w-key">
+    <li class="w-key w-main">
       <span class="w-what">Planned spending</span>
       <span class="w-how">base + {percentShort(r.bonusShare, 0)} of the bonus</span>
       <span class="w-val">{money(r.spend)}</span>
@@ -207,7 +210,7 @@
       <span class="w-how">counted outside income arriving this year{r.oneOff !== 0 ? `, and a one-off amount of ${money(r.oneOff)}` : ''}</span>
       <span class="w-val">{money(r.income + r.oneOff)}</span>
     </li>
-    <li class="w-key">
+    <li class="w-key w-main">
       <span class="w-what">Withdrawal</span>
       <span class="w-how">
         planned spending − income{r.withdrawal < 0 ? '; negative means the surplus goes into the portfolio' : ''}{r.shortfall > 0.5
@@ -222,7 +225,8 @@
       <span class="w-val">{r.withdrawalShare === null ? '—' : percent(r.withdrawalShare, 2)}</span>
     </li>
   </ol>
-  <p class="small muted">
+  <button type="button" class="button" aria-expanded={all} aria-controls="working-steps" onclick={() => (all = !all)}>{all ? 'Show the main steps only' : 'Show every step'}</button>
+  <p class="small muted after">
     The figure at the top is the planned spending rounded to the nearest $100. Monthly amounts are the yearly ones divided by 12.
   </p>
 </Section>
@@ -245,6 +249,13 @@
     padding: 10px 0;
     border-bottom: 1px solid var(--rule);
     counter-increment: step;
+  }
+  .brief li:not(.w-main),
+  .brief .w-what::before {
+    display: none;
+  }
+  .after {
+    margin-top: 1rem;
   }
   .w-what {
     grid-area: what;

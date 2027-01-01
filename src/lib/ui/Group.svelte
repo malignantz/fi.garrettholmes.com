@@ -1,4 +1,4 @@
-<!-- A disclosure whose closed line reads "Label — current value". -->
+<!-- A disclosure whose closed line shows the label and, under it, the current value. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
@@ -15,9 +15,8 @@
 
 <details class="group" bind:open {id}>
   <summary>
-    <span class="group-label">{label}</span><span class="group-sep" aria-hidden="true"> — </span><span class="sr-only">: </span><span
-      class="group-value">{summary}</span
-    >
+    <span class="group-label">{label}<span class="sr-only">: </span></span>
+    <span class="group-value">{summary}</span>
   </summary>
   <div class="group-body">
     {@render children()}

@@ -6,6 +6,7 @@
   import { app } from '../state/app.svelte';
   import Section from '../ui/Section.svelte';
   import DataTable from '../ui/DataTable.svelte';
+  import Fold from '../ui/Fold.svelte';
   import Figure from '../ui/Figure.svelte';
   import type { Column } from '../ui/table';
   import AgeChart from '../charts/AgeChart.svelte';
@@ -104,15 +105,17 @@
       <Figure label="90th percentile" value={money(d.endBalances.p90, 1000)} note="1 in 10 start years ended with more" />
       {#if fixedEnd !== null}<Figure label="At the assumed rate" value={money(fixedEnd, 1000)} />{/if}
     </div>
-    <p class="small explain">
+    <p class="small muted">
+      From {pastRecordWords(d)}: only a handful of independent eras.
+    </p>
+    <Fold summary={`Why there is money left at age ${endAge}`}>
+    <p>
       The rule does not aim to empty the account. It always plans at least {MIN_YEARS_LEFT} years ahead, so at age {endAge} it is still pacing the balance, together with
       any income still to come, to last another {MIN_YEARS_LEFT} years. What is left is that cushion, kept for a longer life than planned, not a sum set aside to leave
       behind.{#if extended}
         The plan-to age is {planTo}, but the plan runs to {endAge} because it always looks at least {MIN_YEARS_LEFT} years ahead.{/if}
     </p>
-    <p class="small muted">
-      From {pastRecordWords(d)}: only a handful of independent eras.
-    </p>
+    </Fold>
     <DataTable caption="Portfolio balance at the start of each year, today’s dollars" columns={cols} {rows} />
   {/if}
 </Section>
@@ -137,8 +140,5 @@
     border-top: 1px solid var(--ink);
     padding-top: 10px;
     margin-bottom: 0.75rem;
-  }
-  .explain {
-    color: var(--ink);
   }
 </style>

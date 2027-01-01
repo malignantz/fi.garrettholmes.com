@@ -73,8 +73,8 @@
 
 <Section id="sensitivity" title="What moves the answer?" {lead}>
   <p class="small">
-    Each row changes one input and keeps the rest. Bars run left for less and right for more than this year’s {money(strip.spend, 100)}. These move this year’s
-    figure only; they say nothing about how the plan would have fared.
+    Each row changes one input and keeps the rest: left is less, right is more. This is this year’s figure only, not how the plan would have
+    fared.
   </p>
   <div class="sens" bind:clientWidth={w} style:min-height={`${height}px`}>
     {#if w > 0}

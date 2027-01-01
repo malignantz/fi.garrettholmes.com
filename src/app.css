@@ -373,7 +373,7 @@ fieldset.field > .field-head legend {
   margin-bottom: 0.75rem;
 }
 
-/* The one-line explanation: always shown from 720px, behind "?" on phones. */
+/* The explanation of a field, behind its "?" button. */
 .hint {
   display: none;
   margin: 2px 0 0;
@@ -414,15 +414,6 @@ fieldset.field > .field-head legend {
   color: var(--paper);
   border-color: var(--ink);
 }
-@media (min-width: 720px) {
-  .hint {
-    display: block;
-  }
-  .hint-toggle {
-    display: none;
-  }
-}
-
 /* Switch */
 .switch-row {
   display: flex;
@@ -630,7 +621,7 @@ fieldset.field > .field-head legend {
   list-style: none;
   cursor: pointer;
   position: relative;
-  padding: 12px 32px 12px 0;
+  padding: 10px 32px 10px 0;
   min-height: 48px;
   line-height: 1.4;
 }
@@ -659,10 +650,13 @@ fieldset.field > .field-head legend {
   text-underline-offset: 0.18em;
 }
 .group-label {
+  display: block;
   font-weight: 700;
+  line-height: 1.3;
 }
-.group-sep,
 .group-value {
+  display: block;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .group-body {
@@ -796,10 +790,19 @@ fieldset.field > .field-head legend {
   font-size: 0.9rem;
 }
 
-.data-table {
-  margin: 1rem 0 0;
+.data-table,
+.fold {
+  margin: 0;
 }
-.data-table > summary {
+.fold-body {
+  padding: 2px 0 10px;
+  font-size: 0.95rem;
+}
+.fold-body > :last-child {
+  margin-bottom: 0;
+}
+.data-table > summary,
+.fold > summary {
   cursor: pointer;
   min-height: 44px;
   display: inline-flex;

@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import { app } from '../state/app.svelte';
+  import Fold from '../ui/Fold.svelte';
   import Section from '../ui/Section.svelte';
   import { encodePlan } from '../persist/link';
   import type { LinkablePlan } from '../persist/link';
@@ -83,10 +84,11 @@
   let summaryField: HTMLTextAreaElement | undefined = $state();
 </script>
 
-<Section id="take-away" title="Take it with you" lead="A printable summary, the year-by-year numbers as spreadsheet files, a link that reopens these inputs, and a reminder for next January.">
+<Section id="take-away" title="Take it with you" lead="To print, to share, to work on, or to come back to in January.">
+  <div class="blocks">
   <div class="block">
     <h3>A one-page summary</h3>
-    <p>This year’s figure, the inputs that matter, the working in brief and the past record, on one page. Choose “Save as PDF” in the print window to keep a file.</p>
+    <p>The figure, the inputs, the working in brief and the past record. Choose “Save as PDF” in the print window to keep a file.</p>
     <button type="button" class="button" onclick={() => window.print()}>Print or save as PDF</button>
   </div>
 
@@ -126,21 +128,30 @@
     </p>
     <button type="button" class="button" onclick={ics}>Download the reminder (.ics)</button>
   </div>
+  </div>
   {#if fileNote}<p class="small" role="status">{fileNote}</p>{/if}
 
-  <div class="block">
-    <h3>The plan in a paragraph</h3>
+  <Fold summary="The plan in a paragraph, to copy">
     <label class="sr-only" for={`${uid}-summary`}>Plain-language summary of this plan</label>
     <textarea id={`${uid}-summary`} class="text-input summary" readonly rows="7" bind:this={summaryField} value={summary}></textarea>
     <button type="button" class="button" onclick={() => copy(summary, 'summary', summaryField)}>{copiedWhat === 'summary' ? 'Copied' : 'Copy the paragraph'}</button>
-  </div>
+  </Fold>
 
   <p class="sr-only" aria-live="polite">{announce}</p>
 </Section>
 
 <style>
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem 2.5rem;
+    margin-bottom: 1rem;
+  }
   .block {
-    margin: 0 0 1.75rem;
+    min-width: 0;
+  }
+  .block p {
+    font-size: 0.925rem;
   }
   h3 {
     margin: 0 0 0.4rem;

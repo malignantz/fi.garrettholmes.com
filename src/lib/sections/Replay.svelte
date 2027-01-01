@@ -6,6 +6,7 @@
   import { app } from '../state/app.svelte';
   import Section from '../ui/Section.svelte';
   import DataTable from '../ui/DataTable.svelte';
+  import Fold from '../ui/Fold.svelte';
   import Notice from '../ui/Notice.svelte';
   import type { Column } from '../ui/table';
   import type { YearRow } from '../../engine/types';
@@ -148,9 +149,6 @@
       </label>
     {/if}
   </div>
-  {#if badYear !== null}
-    <p class="small muted">{badYear} is the start year whose average spending over the plan was nearest the 10th percentile of all start years: a typical bad case, not the worst.</p>
-  {/if}
 
   <SlotNote status={slot.status} error={slot.error} hasData={!!shown} what="that start year" />
   {#if slot.status === 'ready' && path === null}
@@ -161,7 +159,7 @@
       {#if shown.partial}
         <Notice level="caution" title="Partial">
           The data end after {plural(rows.length, 'year')}, in {lastRow?.year}, so this replay stops at age {lastRow?.age} instead of running all {horizon} years. It
-          is not one of the start years behind the bands and counts above.
+          is not one of the start years behind the counts above or the bands under Years ahead.
         </Notice>
       {/if}
 
@@ -183,23 +181,17 @@
         {/if}
       </Readout>
 
-      <p class="small status-list">
-        {#if shockYears.length || recoveryYears.length}
-          Shock and recovery years: {shockLines.join('; ')}.
-        {:else if app.plan.shock.on && floor > 0}
-          No shock years in this start year.
-        {:else}
-          The shock rule is off, so every year pays the full bonus the rule works out.
-        {/if}
-        {#if limitYears.length}
-          The limit on cuts held spending up in {limitYears.map((r) => r.year ?? `age ${r.age}`).join(', ')}: those years spent more than the rule’s
-          own figure, and the years after paid for it.
-        {:else if app.plan.cutLimit.on}
-          The limit on cuts ({percentShort(app.plan.cutLimit.maxCut, 0)}) never raised spending in this start year.
-        {/if}
-      </p>
+      {#if shockYears.length || recoveryYears.length || limitYears.length}
+        <p class="small status-list">
+          {#if shockYears.length || recoveryYears.length}Shock and recovery years: {shockLines.join('; ')}.{/if}
+          {#if limitYears.length}
+            The limit on cuts held spending up in {limitYears.map((r) => r.year ?? `age ${r.age}`).join(', ')}: those years spent more than the rule’s
+            own figure, and the years after paid for it.
+          {/if}
+        </p>
+      {/if}
 
-      <h3 class="sub">Balance</h3>
+      <Fold summary="The balance over the same years">
       <AgeChart
         xs={rows.map((r) => r.age)}
         lines={[{ values: rows.map((r) => r.balance), kind: 'median', label: 'Balance' }]}
@@ -214,6 +206,23 @@
           return {percent(rows[balSel].realReturn, 1)} after inflation.
         {/if}
       </Readout>
+
+      </Fold>
+      <Fold summary="About this replay">
+        {#if badYear !== null}
+          <p>{badYear} is the start year whose average spending over the plan was nearest the 10th percentile of all start years: a typical bad case, not the worst.</p>
+        {/if}
+        <p>
+          {#if !(app.plan.shock.on && floor > 0)}
+            The shock rule is off, so every year pays the full bonus the rule works out.
+          {:else if !(shockYears.length || recoveryYears.length)}
+            No shock years in this start year.
+          {/if}
+          {#if app.plan.cutLimit.on && !limitYears.length}
+            The limit on cuts ({percentShort(app.plan.cutLimit.maxCut, 0)}) never raised spending in this start year.
+          {/if}
+        </p>
+      </Fold>
 
       <DataTable caption={`The ${shown.startYear} start year, today’s dollars`} columns={cols} rows={tableRows} />
     </div>
@@ -262,11 +271,5 @@
   }
   .status-list {
     margin-top: 0.5rem;
-  }
-  .sub {
-    font-family: var(--sans);
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 1.25rem 0 0;
   }
 </style>

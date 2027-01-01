@@ -6,13 +6,14 @@
   import { app } from '../state/app.svelte';
   import Section from '../ui/Section.svelte';
   import DataTable from '../ui/DataTable.svelte';
+  import Fold from '../ui/Fold.svelte';
   import type { Column } from '../ui/table';
   import SlotNote from './parts/SlotNote.svelte';
   import StartYearStrip from './parts/StartYearStrip.svelte';
   import { results, showReplay } from './parts/shared.svelte';
   import { stripClass, STRIP_BINS } from './parts/strip';
   import { money, percent, percentShort } from '../format';
-  import { pastCaveat } from '../caveat';
+  import { pastCaveat, ssCondition } from '../caveat';
   import { median, plural, yearRuns } from '../charts/scale';
   import type { StartYearSummary } from '../worker/protocol';
 
@@ -117,8 +118,7 @@
             {:else}
               <dd class="v">None of {n}</dd>
               <dd class="note caveat">
-                {pastCaveat(d, app.plan)} The returns outside the US are one construction of the record (others give different counts). The future can
-                be worse than any of them; the return haircut under the assumptions tests that.
+                In the past only, {ssCondition(app.plan)}.
               </dd>
             {/if}
           </div>
@@ -135,7 +135,7 @@
             <dd class="note">{years(ranOut)}: the portfolio could not pay the planned spending, first at age {Math.min(...ranOut.map((r) => r.firstAge))}.</dd>
           {:else}
             <dd class="v">None of {n}</dd>
-            <dd class="note caveat">In the past start years only; the same caveat applies.</dd>
+            <dd class="note caveat">In the past start years only.</dd>
           {/if}
         </div>
         <div class="fact fact-key">
@@ -143,7 +143,7 @@
           {#if cut}
             <dd class="v">{percent(cut.share, 0)}</dd>
             <dd class="note">
-              {money(cut.from, 100)} to {money(cut.to, 100)}{cutYear ? ` in ${cutYear}` : ''}, at age {cut.age}, in the {cut.startYear} start year.{#if limitAtCut}{' '}That is the limit on cuts at work: spending was held at {percentShort(1 - app.plan.cutLimit.maxCut, 0)} of the year before, and where several years tie, the earliest start year is shown. Without the limit the cut would have been larger.{:else if !shockOn}{' '}The shock rule is off: the cut comes from the balance falling and the spending being worked out again from it.{/if}{#if app.plan.cutLimit.on && shockOn}{' '}The limit on cuts does not stop the shock rule’s own cut.{/if}
+              {money(cut.from, 100)} to {money(cut.to, 100)}{cutYear ? ` in ${cutYear}` : ''}, at age {cut.age}, in the {cut.startYear} start year.{#if limitAtCut}{' '}Without the limit on cuts it would have been larger.{/if}
             </dd>
           {:else}
             <dd class="v">None</dd>
@@ -169,6 +169,19 @@
           </div>
         {/if}
       </dl>
+      <p class="small">{pastCaveat(d, app.plan)} The future can be worse than any of them.</p>
+      <Fold summary="More about these figures">
+        {#if cut}
+          <p>
+            {#if limitAtCut}The largest cut is the limit on cuts at work: spending was held at {percentShort(1 - app.plan.cutLimit.maxCut, 0)} of the year before. Where several years tie, the earliest start year is shown.{:else if !shockOn}The shock rule is off: the largest cut comes from the balance falling and the spending being worked out again from it.{/if}
+            {#if app.plan.cutLimit.on && shockOn}The limit on cuts does not stop the shock rule’s own cut.{/if}
+          </p>
+        {/if}
+        <p>
+          The returns outside the US are one construction of the record; others give different counts. To see what a worse future would do, set the
+          return haircut under “What if the future is worse”.
+        </p>
+      </Fold>
 
       <h3 class="sub">Every start year</h3>
       <p class="small">
@@ -192,7 +205,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
     gap: 0 28px;
-    margin: 0 0 1.5rem;
+    margin: 0 0 1rem;
     border-top: 1px solid var(--ink);
   }
   .fact {
@@ -230,6 +243,6 @@
     font-family: var(--sans);
     font-size: 1rem;
     font-weight: 700;
-    margin: 0 0 0.25rem;
+    margin: 1.5rem 0 0.25rem;
   }
 </style>
