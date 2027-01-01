@@ -11,8 +11,8 @@ Rates are decimals and money is in today's dollars. Each field is documented in 
 | --- | --- |
 | `types.ts` | Every public type. Code the UI against this file. |
 | `VERSION.ts` | `ENGINE_VERSION`, `RULE_VERSION` |
-| `defaults.ts` | Default parameters (shock: off, `graduated` when on; collar, guardrails, comparison rules), `withDefaults()` |
-| `components.ts` | The combined rule's parts as separate functions: `estimateReturn`, `horizonAt`, `presentValue`, `paymentFactor`, `applyCollar`, `guardrailInput`, `applyGuardrails`, `updateBase`, `shockStatus`, `shockSpend`, `settleSpending`, `settleWithdrawal`, `portfolioReturn`, `nextBalance` |
+| `defaults.ts` | Default parameters (shock: off, `graduated` when on; collar: limit on cuts 25%, no cap on rises (rule 1.1.0); guardrails, comparison rules), `withDefaults()` |
+| `components.ts` | The combined rule's parts as separate functions: `estimateReturn`, `horizonAt`, `presentValue`, `paymentFactor`, `moneyAvailable`, `collarFloor`, `applyCollar`, `guardrailInput`, `applyGuardrails`, `updateBase`, `shockStatus`, `shockSpend`, `settleSpending`, `settleWithdrawal`, `portfolioReturn`, `nextBalance` |
 | `rules.ts` | The rule interface (`init` / `step`), `combinedRule`, `fixedRule`, `vanguardRule`, `gkRule`, `vpwRule`, `ruleFor(name, params)` |
 | `simulate.ts` | The harness: `runPath`, `simulateHistorical`, `replayStartYear`, `simulateFixed`, `simulateSupplied`, path builders |
 | `thisYear.ts` | `thisYear(inputs, streams?)`: this year's decision |

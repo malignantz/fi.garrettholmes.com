@@ -174,7 +174,8 @@ embed and the spreadsheet export.
 The backtests ran on the rebuilt data (1871-2020, GDP-weighted ex-US) with the Python reference,
 fee 0.10% unless stated, for a $1,000,000 plan with a $30,000 floor. The result is rule version
 1.0.0 (`docs/spec/rule-v1.md`, decisions D28 to D36, `CHANGELOG.md`): the plan's rule with the shock
-rule off by default, and otherwise as specified.
+rule off by default, and otherwise as specified. B5 then led to rule 1.1.0 (D38), which adds a 25%
+limit on year-to-year cuts; the B1-B4 figures below are without it.
 
 **B1, the shock rule** (`docs/research/b1-shock-rule.md`). It acts after only five calendar years
 (1920, 1930, 1931, 1937, 2008) and protects little: no failing start year added or removed at
@@ -208,3 +209,10 @@ real, not 6.7%; the highest floor is $31,900 (fee 0), not 3%; fixed 4% fails in 
 not 6; tilt 110% fails; the median 60-year return is 6.38%. Under the frozen defaults (fee 0.10%):
 no failures with Social Security and 1906 and 1907 without; highest floor $31,500 with and $28,300
 without; largest cut 39.0% (1951 start, 2009).
+
+**B5, a collar on year-to-year changes** (`docs/research/b5-collar.md`). The spec's collar (3% down,
+5% up) and Vanguard's settings failed 34 to 64 start years with this rule, which already spends
+what the balance can pay; nothing tighter than 7.5% down was free of failures. A 25% limit on cuts
+with no cap on rises changed no failing start year and no highest floor in 16 situations and cut the
+largest one-year cut from 39.0% to 25.0%. A cap on rises withheld spending in most years for about
+$100 of floor. Adopted as rule 1.1.0 (D38): limit on cuts on at 25%, adjustable, no cap on rises.

@@ -409,6 +409,15 @@ withheld spending compounded for 57 years and is released at the end.
 
 ## Not changed by this note
 
+**Adopted 2026-12-31 as rule 1.1.0** (decision D38, spec section 6): the 25% limit on cuts, on by
+default, no cap on rises. One addition the tables above did not have: the limit never holds spending
+above the money available that year (portfolio plus this year's income and one-offs). On the default
+plan, ages 40 and 65, with and without Social Security and limits of 3% to 25%, it changed no actual
+spending, failure or balance in any year; it changed only planned amounts and "ran out" flags in years
+the money ran out, which happened only with limits of 5% or less. `b5_collar.py --check` compares with
+the engine's collar with that stop switched off (`collar.limitToAvailable = False`) and still passes.
+The note below is as written before adoption.
+
 The spec, the defaults, the TypeScript engine, the page and `tests/reference/` are unchanged. If the
 recommendation is taken:
 

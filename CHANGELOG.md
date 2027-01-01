@@ -4,6 +4,37 @@ Versions of the withdrawal rule (`RULE_VERSION` in `src/engine/VERSION.ts`). The
 `docs/spec/rule-v1.md`. Saved plans and links carry the version they were made with. A change that
 can move a number on the page gets a new version and an entry here.
 
+## 1.1.0 — 2026-12-31
+
+**A limit on cuts, on by default.** From the second year, planned spending may not fall more than 25%
+below last year's planned spending, after inflation. Rises are not capped. The floor still wins
+upward, the limit never holds spending above the money the portfolio and the year's income hold, and
+the first year (and this year's figure in Explore) pays the plain target. With the shock rule on, the
+shock rule still acts after the limit, so its own cut is not stopped. The page offers the limit on or
+off, from 5% to 50%, and warns below 10%: research B5 found tight limits made this rule fail.
+January mode asks for last year's planned spending (pre-filled from the yearly log); without it the
+limit cannot apply that year.
+
+Default plan ($1,000,000, age 40 to 100, $30,000 floor, fee 0.10%, shock rule off; 81 start years
+1881-1961), before (1.0.0) and after (1.1.0):
+
+| | 1.0.0 | 1.1.0 |
+| --- | --- | --- |
+| This year's figure | $46,426 | $46,426 (unchanged: the limit needs a last year) |
+| Failing start years, with / without Social Security | none / 1906, 1907 | none / 1906, 1907 |
+| Highest floor that never failed, with / without Social Security | $31,500 / $28,300 | $31,500 / $28,300 |
+| Largest one-year cut | 39.0% (1951 start, 2009) | 25.0% (first in the 1881 start, 1932) |
+| 90th percentile of each start year's worst cut | 36.2% | 25.0% |
+| Largest cut in a year still paid, no Social Security | 43.4% | 25.0% |
+| Median balance left at 100 | $281,762 | $276,545 |
+| Lifetime spending, 10th percentile / median | $42,265 / $65,986 | $42,265 / $65,986 |
+| Portfolio needed for a $30,000 floor | $945,000 | $945,000 |
+
+"Never failed" means in these overlapping past start years only, with Social Security counted at 80%.
+With the limit switched off the page reproduces 1.0.0's figures. Plans and links made under 1.0.0
+open with the limit on and a one-time notice saying what changed. Also: the largest one-year cut now
+breaks ties (falls within 1e-9) in favour of the earliest start year, in both implementations.
+
 ## 1.0.0 — 2026-12-31
 
 First public version.

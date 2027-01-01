@@ -135,9 +135,25 @@ changes are in `CHANGELOG.md`.
   three independent histories, and the ex-US data keep only markets that survived. The page may not
   say "safe", "guaranteed" or "3% never fails", may not say tilts of 105% or 110% passed (with the
   frozen defaults they fail in 1 and 5 start years), and must show the largest one-year cut (39% in
-  the default plan, 65% with the all-or-nothing shock rule).
+  the default plan, 65% with the all-or-nothing shock rule). *Updated by D38: 25% in the default plan
+  under rule 1.1.0; 39% only when describing the rule without the limit on cuts. The tilt figures
+  are unchanged.*
 - **D37. The base is never below the floor in a later year either** (refines D7). Found in January
   mode: a base carried from last year below this year's floor (for example after raising the floor,
   or a $2,500,000 portfolio with a $75,000 floor and last year's base of $30,000) stayed below it,
   and the year failed. The later-year base is now at least `F`, as in the first year. Simulated
   paths do not change, because their base starts at `F`. Spec section 7; version stays 1.0.0.
+
+## 2026-12-31: rule version 1.1.0
+
+- **D38. A limit on cuts of 25% a year, on by default, with no cap on rises** (research B5, spec
+  section 6). Planned spending may not fall more than 25% below last year's planned spending after
+  inflation; the floor still wins upward, the limit never holds spending above the money available
+  that year, and the first year pays the plain target. The page lets the reader switch it off or set
+  5% to 50%, with a warning below 10%; it never offers a cap on rises. Evidence: in 16 situations a
+  25% limit left every failing start year and highest floor unchanged and cut the default plan's
+  largest one-year cut from 39.0% to 25.0%; with this rule tighter limits fail (5%: 12 of 81 start
+  years; the spec's old 3%/5% collar: 34), and a 5% cap on rises withheld spending in 57% of years for
+  about $100 of floor. With the shock rule on the order is unchanged: the limit acts first and does not
+  stop the shock rule's cut (48.9% with `graduated`). Plans and links made under 1.0.0 open with the
+  limit on and a one-time notice.

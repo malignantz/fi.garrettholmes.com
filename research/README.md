@@ -41,7 +41,7 @@ After changing the rule: change the spec first, then `rule.py` and the TypeScrip
 | `build_series.py` | Builds `src/data/returns.json`, `out/series.csv` (all series and variants, unrounded), `out/exus_countries.csv` (per-country dollar returns and weights), `out/build_report.txt` (cross-checks, statistics) |
 | `rule.py` | The reference implementation: pure functions on floats and lists, no pandas. Reads only `src/data/returns.json` |
 | `harness.py` | Plans for the brief's set-ups, the Part B measures, and a command line for variants |
-| `test_rule.py` | Unit tests (factor, the plan's numeric check, base/bonus, shock variants, collar, guardrails, a year by hand, fixed path, comparison rules, percentile, solver) |
+| `test_rule.py` | Unit tests (factor, the plan's numeric check, base/bonus, shock variants, collar and the 1.1.0 limit on cuts, guardrails, a year by hand, fixed path, comparison rules, percentile, solver) |
 | `claims_check.py` | The plan's backtest claims (writes `docs/research/claims-check.md`'s numbers) |
 | `export_reference.py` | Writes `tests/reference/paths.json`, `this-year.json`, `summary-default.json`; their shapes are described at the top of the file and in `tests/reference/README.md` |
 
@@ -62,8 +62,9 @@ research/.venv/bin/python -I research/harness.py --rule gk
 
 Options: `--age`, `--plan-to`, `--portfolio`, `--floor` (default 3% of the portfolio; 0 = off),
 `--no-ss`, `--fee` (default 0.001), `--haircut`, `--tilt`, `--override`, `--shock`
-(`off|graduated|cliff|half|cliff-drawdown`, default `off` as in rule 1.0.0), `--basis` (`nominal|real`), `--stock-share`, `--glide`,
-`--signal` (`us|blended|none`), `--collar`, `--guardrails`, `--rule`
+(`off|graduated|cliff|half|cliff-drawdown`, default `off`), `--basis` (`nominal|real`), `--stock-share`, `--glide`,
+`--signal` (`us|blended|none`), `--collar` (`on|off`, default `on`: the rule 1.1.0 limit on cuts),
+`--max-cut` (default 0.25), `--guardrails`, `--rule`
 (`combined|fixed|vanguard|gk|vpw`), `--json`.
 
 From Python (run with `research/` on `sys.path`, as `harness.py` does):
@@ -81,12 +82,16 @@ rows = R.simulate(plan, R.historical_market(data, 1966, plan["horizon"]))   # on
 ```
 
 - `make_plan(age, plan_to=100, portfolio, ss=True, ss_monthly, ss_age, ss_share, floor=None, **overrides)`:
-  the brief's set-up with the rule 1.0.0 defaults (shock rule off). Overrides use the keys of
-  `docs/spec/data-format.md`; nested dicts (`shock`, `collar`, `guardrails`) merge.
-- `make_brief_plan(...)`: the same with the shock rule the research brief assumed (`cliff`,
+  the brief's set-up with the rule 1.1.0 defaults (shock rule off, limit on cuts of 25%, no cap on
+  rises). Overrides use the keys of `docs/spec/data-format.md`; nested dicts (`shock`, `collar`,
+  `guardrails`) merge. `collar.maxCut` / `collar.maxRaise` may be `None` (no limit on that side);
+  `collar.limitToAvailable=False` gives the collar as B5 tested it, without the stop at the money
+  available (research only).
+- `make_plan_100(...)`: the same with rule 1.0.0's defaults (no limit on cuts). B1 and B5 use it.
+- `make_brief_plan(...)`: `make_plan_100` with the shock rule the research brief assumed (`cliff`,
   nominal, on). `claims_check.py` and the B2-B4 scripts use it, so their published figures still
-  reproduce; `claims_check.py` ends with the frozen-default figures ("After the rule was frozen" in
-  `docs/research/claims-check.md`).
+  reproduce; `claims_check.py` ends with the frozen 1.0.0 figures and the 1.1.0 figures ("After the
+  rule was frozen" and "Rule 1.1.0" in `docs/research/claims-check.md`).
 - Shock variants live in `rule.shock_status` (one function); parameters `shock.gradStart` (0.10),
   `shock.halfShare` (0.5), `shock.drawdown` (0.20). Switched on with no variant, the shock rule is
   `graduated` (spec section 8).

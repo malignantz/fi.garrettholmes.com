@@ -9,9 +9,11 @@ could I spend this year? It has no login, no ads and no tracking, and nothing ty
 the browser.
 
 The rule works out the year's spending again each January and never sets it below an optional
-**floor** while the money lasts. The figure is shown as a steadier **base** and a **bonus**, the part
-most likely to shrink; with the shock rule off (the default) the split names the parts and does not
-change the amount, and only the floor holds. It recalculates every January from the portfolio's value,
+**floor** while the money lasts. A **limit on cuts**, on by default since rule 1.1.0, keeps a year's
+planned spending from falling more than 25% below last year's, as far as the money goes; rises are
+not capped. The figure is shown as a steadier **base** and a **bonus**, the part most likely to
+shrink; with the shock rule off (the default) the split names the parts and does not change the
+amount: what holds is the floor and the limit on cuts. It recalculates every January from the portfolio's value,
 the years left, a return assumption built from stock valuations, and the present value of outside
 income such as Social Security. The page shows what that rule would have done in every past start
 year since 1881 and compares it with the fixed 4% rule, Vanguard's dynamic rule, Guyton-Klinger
@@ -27,7 +29,7 @@ data, what was tested and what did not hold up.
 | `docs/spec/rule-v1.md` | The rule, exactly. Code follows this page. |
 | `docs/01-decisions.md` | Numbered decisions and their reasons. |
 | `docs/plans/` | The original build plan and the assessment of it. |
-| `docs/research/` | Data construction, the check of the plan's claims, and the four research backtests. |
+| `docs/research/` | Data construction, the check of the plan's claims, and the five research backtests (B1 to B5). |
 | `docs/design/ui-brief.md` | Interface rules. |
 | `src/engine/` | The calculation engine in TypeScript (pure functions; `README.md` inside). |
 | `src/engine/ss/` | Social Security benefit calculation. |

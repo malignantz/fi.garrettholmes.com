@@ -110,7 +110,7 @@ Written by `research/export_reference.py`; read by the Vitest suite. Each file:
         "baseGrowth": 0.04,
         "baseCapShare": 0.6666666666666666,
         "shock": { "enabled": false, "bunker": 0.2, "deep": 0.3, "recoveryShare": 0.5, "basis": "nominal", "variant": "graduated" },
-        "collar": { "enabled": false, "maxRaise": 0.05, "maxCut": 0.03 },
+        "collar": { "enabled": true, "maxCut": 0.25, "maxRaise": null },
         "guardrails": { "enabled": false, "upper": 1.25, "lower": 0.8, "cut": 0.1, "raise": 0.15 }
       },
       "rows": [
