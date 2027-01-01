@@ -5,7 +5,6 @@
   import { PLAN_LIMITS } from '../../engine/plan';
   import Dial from './Dial.svelte';
   import StrategyPicker from './StrategyPicker.svelte';
-  import Segmented from '../ui/Segmented.svelte';
   import { RATE_LIMITS } from '../persist/strategy';
   import { AGE_STOPS, floorStops, PORTFOLIO_STOPS, RATE_STOPS } from './steps';
 
@@ -35,7 +34,14 @@
         <button type="button" class="link-button" onclick={() => (asking = false)}>Keep mine</button>
       </span>
     {:else}
-      <button type="button" class="link-button" onclick={reset}>Reset</button>
+      <span class="head-actions no-print">
+        {#if app.combined}
+          <button type="button" class="link-button" onclick={() => app.setMode(app.mode === 'january' ? 'explore' : 'january')}>
+            {app.mode === 'january' ? 'End January check-in' : 'January check-in'}
+          </button>
+        {/if}
+        <button type="button" class="link-button" onclick={reset}>Reset</button>
+      </span>
     {/if}
   </div>
   {#if asking}<p class="ask-note" role="status">This puts every assumption back to its default. Saved plans are not touched.</p>{/if}
@@ -99,22 +105,6 @@
       </p>
     {/if}
   </div>
-
-  {#if app.combined}
-    <div class="mode no-print">
-      <Segmented
-        label="Use it for"
-        hideLegend
-        size="small"
-        options={[
-          { value: 'explore', label: 'Trying things out' },
-          { value: 'january', label: 'January check-in' },
-        ]}
-        value={app.mode}
-        onchange={(m) => app.setMode(m)}
-      />
-    </div>
-  {/if}
 </section>
 
 <style>
@@ -144,11 +134,9 @@
     gap: 0 40px;
     margin-top: 10px;
   }
-  .mode {
-    width: fit-content;
-  }
-  .mode :global(.field) {
-    margin: 4px 0;
+  .head-actions {
+    display: inline-flex;
+    gap: 20px;
   }
   @media (min-width: 720px) {
     .amounts {

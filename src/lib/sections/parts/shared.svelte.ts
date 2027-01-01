@@ -26,7 +26,8 @@ export const comparison = $state({
 
 /** The panels under the picture, in tab order, and the sections each one holds (by element id). */
 export const PANELS = [
-  { id: 'ranges', label: 'Ranges', sections: ['projection', 'balance'] },
+  { id: 'ranges', label: 'Spending', sections: ['projection'] },
+  { id: 'portfolio', label: 'Portfolio', sections: ['balance'] },
   { id: 'bad-years', label: 'Bad years', sections: ['risk', 'replay'] },
   { id: 'rules', label: 'Compare strategies', sections: ['compare'] },
   { id: 'the-working', label: 'The working', sections: ['working', 'floor-solver', 'sensitivity'] },

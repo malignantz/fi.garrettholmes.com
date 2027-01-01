@@ -21,7 +21,6 @@
   import { fixedLineNote, incomeMarks, incomeStarts } from './parts/spendingSteps';
   import { rateWord } from './parts/shared.svelte';
   import { money, percent } from '../format';
-  import { pastRecordWords } from '../caveat';
   import { fin, plural } from '../charts/scale';
   import { percentile } from '../../engine/aggregates';
   import { planStreams } from '../../engine/plan';
@@ -85,25 +84,10 @@
   const lifetimes = $derived((d?.starts ?? []).map((s) => s.lifetimeAverage));
   const lifeMedian = $derived(lifetimes.length ? percentile(lifetimes, 50) : 0);
   const lifeP10 = $derived(lifetimes.length ? percentile(lifetimes, 10) : 0);
-  const lowP10 = $derived.by(() => {
-    if (!pc || pc.spend.p10.length === 0) return null;
-    let i = 0;
-    pc.spend.p10.forEach((v, j) => {
-      if (v < pc.spend.p10[i]) i = j;
-    });
-    return { value: pc.spend.p10[i], age: ages[i] };
-  });
 
   const lead = $derived.by(() => {
     if (!d || !pc || d.windows === 0) return 'Spending by age in today’s dollars across the past start years, with the floor.';
-    const parts = [
-      `Across ${plural(d.windows, 'past start year')}, the median one would have spent ${money(lifeMedian, 100)} a year on average over the whole plan; 9 in 10 start years averaged more than ${money(lifeP10, 100)}.`,
-    ];
-    if (lowP10) {
-      if (floor > 0 && lowP10.value <= floor + 1) parts.push(`In the worst tenth of start years, spending fell to the floor of ${money(floor)}, lowest around age ${lowP10.age}.`);
-      else parts.push(`The 10th-percentile line was lowest at age ${lowP10.age}, ${money(lowP10.value, 100)} a year.`);
-    }
-    return parts.join(' ');
+    return `The median start year would have averaged ${money(lifeMedian, 100)} a year; 9 in 10 averaged more than ${money(lifeP10, 100)}.`;
   });
 
   let index = $state<number | null>(null);
@@ -214,7 +198,7 @@
 
       {#if ruleNote}<p class="small">{ruleNote}</p>{/if}
 
-      <p class="small muted">From {pastRecordWords(d)}: only a handful of independent eras.</p>
+      <p class="small muted">Past start years only, and they hold just a handful of independent eras.</p>
       <Fold summary="How to read this chart">
         <p>
           Shaded: the 10th to 90th percentile. At the lower edge, 9 in 10 start years did better; at the upper edge, 1 in 10 did. A start year is one

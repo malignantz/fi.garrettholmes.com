@@ -14,7 +14,6 @@
   import Readout from './parts/Readout.svelte';
   import SlotNote from './parts/SlotNote.svelte';
   import { money, percent } from '../format';
-  import { pastRecordWords } from '../caveat';
   import { MIN_YEARS_LEFT } from '../../engine/defaults';
 
   const slot = $derived(app.sim);
@@ -37,8 +36,7 @@
 
   const lead = $derived.by(() => {
     if (!d || !pc || d.windows === 0 || endAge === null) return 'The balance by age across the past start years, and what is left at the end of the plan.';
-    const e = d.endBalances;
-    return `At age ${endAge}, the median start year would have ended with ${money(e.p50, 1000)} in today’s dollars; 9 in 10 start years ended with more than ${money(e.p10, 1000)}.`;
+    return `The median start year would have reached age ${endAge} with ${money(d.endBalances.p50, 1000)} left.`;
   });
   const label = $derived(
     pc && d && endAge !== null
@@ -106,7 +104,7 @@
       {#if fixedEnd !== null}<Figure label="At the assumed rate" value={money(fixedEnd, 1000)} />{/if}
     </div>
     <p class="small muted">
-      From {pastRecordWords(d)}: only a handful of independent eras.
+      Past start years only, and they hold just a handful of independent eras.
     </p>
     {#if d.rule === 'combined'}
     <Fold summary={`Why there is money left at age ${endAge}`}>

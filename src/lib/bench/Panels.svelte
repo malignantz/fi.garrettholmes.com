@@ -40,7 +40,8 @@
 </script>
 
 {#snippet content(id: PanelId)}
-  {#if id === 'ranges'}<Projection /><Balance />
+  {#if id === 'ranges'}<Projection />
+  {:else if id === 'portfolio'}<Balance />
   {:else if id === 'bad-years'}<Risk /><Replay />
   {:else if id === 'rules'}<Compare />
   {:else if id === 'the-working'}<Working /><FloorSolver /><Sensitivity />

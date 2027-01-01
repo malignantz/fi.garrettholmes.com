@@ -188,3 +188,24 @@ changes are in `CHANGELOG.md`.
   it. This came from a second answer to "the page is busy" that grouped the sections into five linked
   views; the workbench (D39) was chosen for the page itself, so only the changes inside the sections
   were kept.
+
+## 2027-01-01: strategy first
+
+- **D43. One column, one scroll** (replaces the layout in D39). The sticky left column held 1,120px of
+  controls in an 868px box, so the page had two scrolls, and the lower controls could be reached only
+  after the main column ran out. Garrett found that and the amount of text overwhelming. The setup now
+  sits above the answer, the other assumptions are closed on every screen, and each caveat is said
+  once in full beside the past record, with one short line in each panel. Cost: on a laptop the
+  picture starts at the bottom of the first screen, so it is not in view beside the sliders.
+- **D44. The reader picks a strategy, and every result follows it.** The page used to show Base &
+  Bonus only, with the others in a comparison panel. All five now drive the answer, picture and
+  panels. Base & Bonus stays first and is the default. The strategy and its rate travel in shared
+  links (`#strategy=vpw` also works) but are not part of a saved plan, whose format is unchanged. No
+  rule or figure changes, so `RULE_VERSION` stays 1.1.0.
+- **D45. Base & Bonus has its own page**, `/base-and-bonus/`, with the idea, a worked example, one
+  hard start year, the comparison and its weak points. The engine works out its figures on the
+  default plan when it loads, and tests hold the claims made in words. It says plainly that three of
+  the other strategies spent more in a typical start year.
+- **D46. The site is called "Withdrawal Calculator"** (replaces the working name in D5). "Base & Bonus"
+  names the strategy only. Storage keys and reminder identifiers keep the old prefix so that saved
+  plans still open.

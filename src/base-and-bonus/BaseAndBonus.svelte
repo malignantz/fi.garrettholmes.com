@@ -10,7 +10,7 @@
   import ReplayBars from '../lib/sections/parts/ReplayBars.svelte';
   import { ruleText } from '../lib/sections/parts/rules';
   import { pastCaveat } from '../lib/caveat';
-  import { money, moneyHero, percent, percentShort } from '../lib/format';
+  import { money, moneyHero, percentShort } from '../lib/format';
   import { REPLAY_YEAR, showcase } from './showcase';
 
   const s = showcase(new Date().getFullYear());
@@ -59,8 +59,8 @@
     <section aria-labelledby="hard-year">
       <h2 id="hard-year">The same plan, starting in {REPLAY_YEAR}</h2>
       <p>
-        Spending would have fallen to {money(lowest.spendActual, 100)} by {lowest.year} (age {lowest.age}), and grown again as the balance did. Social Security is
-        part of every bar from age {ss.claimAge}.
+        Spending would have been cut to {money(lowest.spendActual, 100)} by {lowest.year} (age {lowest.age}). It recovered, sank again, and was highest late in the
+        plan. Every bar from age {ss.claimAge} includes Social Security.
       </p>
       <Legend items={[{ kind: 'base', label: 'Base' }, { kind: 'bonus', label: 'Bonus' }, { kind: 'floor', label: 'Floor' }]} />
       <ReplayBars
@@ -88,7 +88,7 @@
               <th scope="row">{ruleText(r.rule, s.rate).short}</th>
               <td class="num">{money(r.lowest, 100)}</td>
               <td class="num">{money(r.average, 100)}{#if r.average === highest}<span class="sr-only"> (highest)</span>{/if}</td>
-              <td class="num">{r.cut ? percent(r.cut.share, 0) : 'none'}</td>
+              <td class="num">{r.cut ? percentShort(r.cut.share, 1) : 'none'}</td>
               <td class="num">{r.short} of {s.record.windows}</td>
             </tr>
           {/each}

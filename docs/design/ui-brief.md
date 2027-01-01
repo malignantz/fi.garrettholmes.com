@@ -61,33 +61,32 @@ Light and dark follow the system setting, with a manual switch remembered in loc
 
 ## Layout
 
-A workbench (D39): what the reader changes, the answer and a picture of it share one screen, and the
-detail sits in panels underneath. From the top:
+One column in the normal flow of the page (D43). Nothing scrolls on its own beside or inside it. From
+the top:
 
-1. **Header strip.** Site name, a two-way switch (Explore / January check-in), the saved-plans menu,
-   a link to the methodology page.
-2. **The controls** (left column from 960px wide, sticky). Portfolio, age and floor, each a slider
-   with a number field. Under them "More assumptions": the closed groups, each a label with its
-   current value under it. Open on wide screens, closed on phones.
-3. **The answer.** The number, base, bonus, a month and the withdrawal as short facts, and one
-   bar split pine/amber in proportion. A status line appears only when something is unusual (a shock
-   year, a limited cut, a floor that past start years could not pay). One sentence of caution with a
-   link to the limits. What base and bonus mean is one tap away. Rounded to the nearest $100.
-4. **The picture.** Yearly spending had the plan started in a past year: base under bonus, the floor
-   dashed, failures in brick with a cross. Under it, history as a slider: one small bar per start
-   year, as tall as that start year's leanest year. Dragging either a control or the history bar
-   moves the bars at once. The count over all full start years, with its caveat, sits below.
-5. **Panels**, one open at a time: Ranges, Bad years, Compare strategies, What if, The working, Limits,
-   Save and share. Each holds the former page sections, still with a question as heading and their
-   own address (`#limits` opens its panel). In a section: the answer, the picture, one line of caveat,
-   then closed disclosures for how to read it, detail and the table. Nothing needed to avoid
-   misreading a result is only behind a disclosure (D42).
-6. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
+1. **Header strip.** Site name, the three pages, the saved-plans menu, colours.
+2. **The setup.** The strategy, as a row of choices with one line about the chosen one, then the two
+   or three amounts that matter most to it: portfolio, age, and the floor (Base & Bonus) or the
+   starting rate (fixed, Vanguard, Guyton-Klinger). "January check-in" is a link here, for Base &
+   Bonus only.
+3. **Assumptions**, closed on every screen, with its main settings on one line.
+4. **The answer.** The first year's number and its short facts, then the record in the past: start
+   years paid in full, leanest single year, balance left. One caveat right under it. A status line
+   appears only when something is unusual. Rounded to the nearest $100.
+5. **The picture.** Yearly spending had the plan started in a past year, and under it history as a
+   slider: one small bar per start year, as tall as that start year's leanest year.
+6. **Panels**, one open at a time: Spending, Portfolio, Bad years, Compare strategies, The working
+   (Base & Bonus only), Limits, Save and share. Each has a question as heading and its own address
+   (`#limits` opens its panel). In a section: one sentence, the picture, one line of caveat, then
+   closed disclosures. Nothing needed to avoid misreading a result is only behind a disclosure (D42).
+7. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
-On a phone: the answer, the controls, the picture, the panels. Once the answer scrolls away, a bar
-pinned to the top keeps the year's number and a small copy of the picture, so a dragged slider always
-has something visible to move.
+Base and bonus, and the pine/amber split, appear only when that strategy is chosen; the others are
+drawn in slate. What the strategy is and how it compares is on its own page, `/base-and-bonus/`.
+
+On a phone the order is the same. While the answer is out of sight, a bar pinned to the bottom keeps
+the year's number and a small copy of the picture, so a dragged slider always moves something visible.
 
 ## Inputs
 

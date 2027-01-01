@@ -23,5 +23,11 @@ describe('the base and bonus page', () => {
   });
   it('has the replay it draws', () => {
     expect(s.replay?.partial).toBe(false);
+    // "cut by 1932. It recovered, sank again, and was highest late in the plan"
+    const spend = s.replay!.rows.map((r) => r.spendActual);
+    expect(Math.min(...spend.slice(0, 5))).toBe(Math.min(...spend));
+    expect(Math.max(...spend.slice(5, 15))).toBeGreaterThan(45_000);
+    expect(Math.min(...spend.slice(15, 25))).toBeLessThan(32_000);
+    expect(spend.indexOf(Math.max(...spend))).toBeGreaterThan(spend.length / 2);
   });
 });

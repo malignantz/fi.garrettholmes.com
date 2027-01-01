@@ -8,9 +8,9 @@
 
 <p class="income-note small">
   {#if words}
-    Spending here <strong>includes {words}</strong>, as well as what comes out of the portfolio.
+    Includes <strong>{words}</strong>.
   {:else}
-    Spending here comes from the portfolio alone: <strong>no Social Security is counted</strong>.
+    From the portfolio alone: <strong>no Social Security is counted</strong>.
   {/if}
   <!-- One link for both, so Back can find it after the answer has changed. -->
   <a class="no-print" href="#social-security">{words ? 'Change it' : 'Add it'}</a>

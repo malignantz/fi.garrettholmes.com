@@ -99,7 +99,7 @@
       {#if lean}
         <div>
           <dt>Leanest single year</dt>
-          <dd>{moneyHero(lean.spend)} <span class="unit">{lean.years.length === 1 ? `starting in ${lean.years[0]}` : `from ${lean.years.length} start years`}</span></dd>
+          <dd>{moneyHero(lean.spend)} <span class="unit">{lean.years.length === 1 ? `starting in ${lean.years[0]}` : `in ${lean.years.length} start years`}</span></dd>
         </div>
       {/if}
       {#if left !== null}
@@ -232,8 +232,8 @@
   }
   @media (min-width: 720px) {
     .record {
-      grid-template-columns: repeat(3, auto);
-      justify-content: space-between;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 40px;
     }
   }
 
