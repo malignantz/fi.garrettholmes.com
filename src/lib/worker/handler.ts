@@ -2,7 +2,7 @@
 // call it without a Worker.
 import { CENT_TOLERANCE } from '../../engine/defaults';
 import { planCompare, planPortfolioForFloor, planReplay, planSafeFloor, planSimulate, planToEngine, sanitizePlan } from '../../engine/plan';
-import { percentileSorted } from '../../engine/aggregates';
+import { levelWithdrawalRate, percentileSorted } from '../../engine/aggregates';
 import { ruleFor } from '../../engine/rules';
 import type { Plan } from '../../engine/plan';
 import { firstUsableYear, simulateFixed } from '../../engine/simulate';
@@ -45,6 +45,16 @@ function spread(run: HistoricalRun): CompareBundleEntry['spread'] {
     median: percentileSorted(all, 50),
     p90: percentileSorted(all, 90),
     highest: all[all.length - 1],
+  };
+}
+
+/** Each start year's spending and balances, for the comparison's year-by-year charts. */
+function perPath(run: HistoricalRun): Pick<CompareBundleEntry, 'spend' | 'balance' | 'end' | 'shortAt'> {
+  return {
+    spend: run.paths.map((p) => p.rows.map((r) => Math.round(r.spendActual))),
+    balance: run.paths.map((p) => p.rows.map((r) => Math.round(r.balance))),
+    end: run.paths.map((p) => Math.round(p.rows[p.rows.length - 1]?.endBalance ?? 0)),
+    shortAt: run.paths.map((p) => p.rows.findIndex((r) => r.failed)),
   };
 }
 
@@ -93,6 +103,8 @@ export function createHandler(data: ReturnsData): Handler {
       const entries = planCompare(p, data, { january, rate, rules: options?.rules, keepRuns: true });
       const inputs = planToEngine(p, { january }).inputs;
       const fixed = entries.find((e) => e.rule === 'fixed');
+      // Every rule meets the same start years and returns, so any run can supply them.
+      const paths = entries[0]?.run?.paths ?? [];
       return {
         rate,
         entries: entries.map((e): CompareBundleEntry => {
@@ -104,9 +116,13 @@ export function createHandler(data: ReturnsData): Handler {
             firstYear: first ? first.spendActual : 0,
             spread: e.run ? spread(e.run) : undefined,
             ranOutStartYears: e.run ? e.run.paths.filter((x) => x.ranOut).map((x) => x.startYear) : [],
+            ...(e.run ? perPath(e.run) : {}),
           };
         }),
         fixedPercentiles: fixed ? fixed.percentiles : null,
+        startYears: paths.map((x) => x.startYear ?? 0),
+        ages: paths[0]?.rows.map((r) => r.age) ?? [],
+        levelRates: paths.map((x) => levelWithdrawalRate(x.rows.map((r) => r.realReturn))),
       };
     },
     safeFloor({ plan, january }) {

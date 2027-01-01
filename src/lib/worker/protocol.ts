@@ -86,6 +86,14 @@ export interface CompareBundleEntry {
   spread?: SpendSpread;
   /** Start years that paid less than planned at some point ("ran out of money"). */
   ranOutStartYears?: (number | null)[];
+  /** Total yearly spending paid, real $ to the nearest dollar: one list per start year, in the order of `CompareBundle.startYears`. */
+  spend?: number[][];
+  /** Balance at the start of each year, before the withdrawal, in the same layout. */
+  balance?: number[][];
+  /** Balance left at the plan-to age, one per start year. */
+  end?: number[];
+  /** First year index in which the rule could not pay what it set out to, or -1; one per start year. */
+  shortAt?: number[];
 }
 
 export interface CompareBundle {
@@ -95,6 +103,15 @@ export interface CompareBundle {
   entries: CompareBundleEntry[];
   /** Spending (and balance) percentiles by age for the fixed-rate ("4% rule") comparison. */
   fixedPercentiles: AgePercentiles | null;
+  /** The full start years behind `spend` and `balance`, in order. */
+  startYears: number[];
+  /** Person 1's age in each year of the plan. */
+  ages: number[];
+  /**
+   * How kind the market was to each start year, whatever the rule: the level yearly withdrawal, as
+   * a share of the starting portfolio, that would have used the portfolio up exactly at the end.
+   */
+  levelRates: number[];
 }
 
 export interface CompareRequestOptions {

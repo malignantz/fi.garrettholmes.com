@@ -83,7 +83,8 @@ One long page. From the top:
    - What happens to the portfolio?
    - How bad did it get in the past?
    - Replay one start year
-   - How do the standard rules compare?
+   - How do the strategies compare? (one view at a time: one start year through every strategy, one
+     strategy through every start year, or a summary)
    - What floor can this plan carry?
    - What moves the answer?
    - Take it with you

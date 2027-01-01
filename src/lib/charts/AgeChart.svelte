@@ -1,8 +1,8 @@
 <!--
   Money by age: an optional 10th–90th percentile band, lines (median ink, "returns equal the
-  assumed rate" thin pine, comparison rule slate), and the floor as a dashed ink line labelled on
-  the chart. The y-axis starts at zero. Pointer, touch and the arrow keys move `index`; the parent
-  shows the readout as plain text outside the SVG.
+  assumed rate" thin pine, comparison rule slate, rules in the background thin and faint), and the floor as a
+  dashed ink line labelled on the chart. The y-axis starts at zero. Pointer, touch and the arrow
+  keys move `index`; the parent shows the readout as plain text outside the SVG.
 -->
 <script lang="ts">
   import { moneyCompact } from '../format';
@@ -11,7 +11,7 @@
 
   export interface ChartLine {
     values: readonly (number | null | undefined)[];
-    kind: 'median' | 'fixed' | 'compare';
+    kind: 'median' | 'fixed' | 'compare' | 'context';
     label: string;
   }
   export interface ChartBand {
@@ -57,7 +57,7 @@
   const ticksX = $derived(wholeTicks(fin(xs[0]), fin(xs[n - 1]), Math.min(8, ticksFor(w - m.l - m.r, 44))));
   const sel = $derived(index !== null && index >= 0 && index < n ? index : null);
   const floorY = $derived(y(floor));
-  const lineStyle = { median: 'l-median', fixed: 'l-fixed', compare: 'l-compare' } as const;
+  const lineStyle = { median: 'l-median', fixed: 'l-fixed', compare: 'l-compare', context: 'l-context' } as const;
 </script>
 
 <div class="age-chart" bind:clientWidth={w} style:min-height={`${height}px`}>
@@ -100,7 +100,7 @@
             <circle class="dot-band" cx={px[sel]} cy={y(fin(band.hi[sel]))} r="3" />
           {/if}
           {#each lines as l, i (i)}
-            {#if typeof l.values[sel] === 'number' && Number.isFinite(l.values[sel])}
+            {#if l.kind !== 'context' && typeof l.values[sel] === 'number' && Number.isFinite(l.values[sel])}
               <circle class={['dot', lineStyle[l.kind]]} cx={px[sel]} cy={y(l.values[sel] as number)} r="4" />
             {/if}
           {/each}
@@ -158,6 +158,11 @@
   .l-compare {
     stroke: var(--compare);
     stroke-width: 2;
+  }
+  .l-context {
+    stroke: var(--compare);
+    stroke-width: 1;
+    opacity: 0.5;
   }
   .floor {
     stroke: var(--ink);
