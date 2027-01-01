@@ -19,7 +19,7 @@
   import Readout from './parts/Readout.svelte';
   import SlotNote from './parts/SlotNote.svelte';
   import { fixedLineNote, incomeMarks, incomeStarts } from './parts/spendingSteps';
-  import { rateWord, results } from './parts/shared.svelte';
+  import { rateWord } from './parts/shared.svelte';
   import { money, percent } from '../format';
   import { pastRecordWords } from '../caveat';
   import { fin, plural } from '../charts/scale';
@@ -34,13 +34,16 @@
   const year0 = $derived(app.plan.currentYear);
   const r = $derived(app.thisYear.result);
 
-  let showCompare = $state(false);
+  let compareOn = $state(false);
+  /** The fixed rule is not drawn against itself. */
+  const isFixed = $derived(app.strategy === 'fixed');
+  const showCompare = $derived(compareOn && !isFixed);
   $effect(() => {
-    app.ensureCompare({ rate: results.compareRate });
+    if (!isFixed) app.ensureCompare({ rate: app.rate });
   });
   const cmp = $derived(app.compare.data);
   const fixedRuleMedian = $derived(cmp?.fixedPercentiles?.spend.p50 ?? null);
-  const ruleRate = $derived(cmp?.rate ?? results.compareRate);
+  const ruleRate = $derived(cmp?.rate ?? app.rate);
 
   const streams = $derived(planStreams(app.plan));
   const starts = $derived(incomeStarts(streams.recurring, ages.length));
@@ -199,13 +202,15 @@
         </Readout>
       </div>
 
+      {#if !isFixed}
       <div class="switch-narrow">
         <Switch
           label={`Show the fixed ${rateWord(ruleRate)} rule’s median`}
-          bind:checked={showCompare}
-          hint={`The “4% rule”: take ${rateWord(ruleRate)} of the starting portfolio in the first year, then the same amount after inflation every year, whatever markets do. Its starting rate is the one set under Compare strategies.`}
+          bind:checked={compareOn}
+          hint={`The “4% rule”: take ${rateWord(ruleRate)} of the starting portfolio in the first year, then the same amount after inflation every year, whatever markets do. `}
         />
       </div>
+      {/if}
 
       {#if ruleNote}<p class="small">{ruleNote}</p>{/if}
 

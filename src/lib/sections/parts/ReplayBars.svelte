@@ -12,12 +12,14 @@
   interface Props {
     rows: YearRow[];
     floor: number;
+    /** Base and bonus bars; any other strategy gets one plain bar a year. */
+    split?: boolean;
     label: string;
     index?: number | null;
     describedby?: string;
     height?: number;
   }
-  let { rows, floor, label, index = $bindable(null), describedby, height = 260 }: Props = $props();
+  let { rows, floor, split = true, label, index = $bindable(null), describedby, height = 260 }: Props = $props();
 
   let w = $state(0);
   const m = { t: 18, r: 10, b: 28, l: 50 };
@@ -67,8 +69,8 @@
       <g class={{ dimmed: sel !== null }}>
         {#each parts as p, i (i)}
           <g class={{ on: sel === i }}>
-            <rect class={p.failed ? 'b-bad' : 'b-base'} x={cx[i] - bw / 2} y={y(p.base)} width={bw} height={Math.max(0, y(0) - y(p.base))} />
-            {#if p.bonus > 0.5}
+            <rect class={p.failed ? 'b-bad' : split ? 'b-base' : 'b-plain'} x={cx[i] - bw / 2} y={y(split ? p.base : p.paid)} width={bw} height={Math.max(0, y(0) - y(split ? p.base : p.paid))} />
+            {#if split && p.bonus > 0.5}
               <rect class="b-bonus" x={cx[i] - bw / 2} y={y(p.paid)} width={bw} height={Math.max(0, y(p.base) - y(p.paid) - (bw > 4 ? 1 : 0))} />
             {/if}
             {#if p.failed}
@@ -118,6 +120,9 @@
   .grid text {
     font-size: 12px;
     fill: var(--muted);
+  }
+  .b-plain {
+    fill: var(--compare);
   }
   .b-base {
     fill: var(--base);

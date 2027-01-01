@@ -11,12 +11,14 @@
   interface Props {
     lines: readonly PathLine[];
     floor: number;
+    /** Base and bonus: green bars. Any other strategy: the plain colour of the chart above. */
+    split: boolean;
     /** This year's figure: a bar of full height never went below it. */
     reference: number;
     year: number;
     onpick: (year: number) => void;
   }
-  let { lines, floor, reference, year, onpick }: Props = $props();
+  let { lines, floor, split, reference, year, onpick }: Props = $props();
 
   const H = 78;
   const TOP = 24;
@@ -37,7 +39,7 @@
   const valueText = $derived.by(() => {
     if (!now) return '';
     const o = outcome(now, floor);
-    const how = o === 'fail' ? `, could not pay the floor in ${plural(now.failed.length, 'year')}` : o === 'floor' ? `, at the floor in ${plural(now.floorYears, 'year')}` : '';
+    const how = o === 'fail' ? `, could not pay ${floor > 0 ? 'the floor' : 'in full'} in ${plural(now.failed.length, 'year')}` : o === 'floor' ? `, at the floor in ${plural(now.floorYears, 'year')}` : '';
     return `${now.startYear}: lowest year ${money(now.lowestSpend, 100)}${how}${now.partial ? ', data end early' : ''}`;
   });
 
@@ -83,7 +85,7 @@
       {#each lines as l, i (l.startYear)}
         {const o = $derived(outcome(l, floor))}
         {#if o === 'fail'}<rect class="fail-wash" x={slot * i} y={TOP} width={slot} height={BASE - TOP} />{/if}
-        <rect class={['h', o, { faint: l.partial }]} x={slot * i} y={BASE - tall(l)} width={Math.max(1, slot - (slot > 3 ? 1 : 0.5))} height={tall(l)} />
+        <rect class={['h', o, { plain: !split,  faint: l.partial }]} x={slot * i} y={BASE - tall(l)} width={Math.max(1, slot - (slot > 3 ? 1 : 0.5))} height={tall(l)} />
       {/each}
       <line class="axis" x1="0" x2={w} y1={BASE + 0.5} y2={BASE + 0.5} />
       {#each decades as d (d.year)}
@@ -116,6 +118,9 @@
   }
   .above {
     fill: var(--base);
+  }
+  .above.plain {
+    fill: var(--compare);
   }
   .floor {
     fill: var(--line);

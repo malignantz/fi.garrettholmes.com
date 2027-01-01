@@ -1,38 +1,44 @@
 <!--
-  The answer: this year's figure (to the nearest $100), the split bar, four facts and one caution.
-  The inputs are beside it (bench/Dials.svelte), and the explanation is one tap away.
+  The answer: the first year's figure under the chosen strategy, what it is made of, and how the plan
+  would have fared in the past. The one caveat on the past figures sits right under them.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app } from '../state/app.svelte';
-  import { money, moneyHero, percent, percentShort } from '../format';
+  import { money, moneyCompact, moneyHero, percent, percentShort } from '../format';
+  import { pastCaveat } from '../caveat';
   import { statusSentence } from './status';
   import MiniPath from '../bench/MiniPath.svelte';
+  import { leanest } from '../bench/stage';
   import { results } from '../sections/parts/shared.svelte';
   import FutureMoneyNote from './FutureMoneyNote.svelte';
 
   const r = $derived(app.thisYear.result);
-  const spend = $derived(r.spend);
+  const spend = $derived(app.firstYear.spend);
+  const withdrawal = $derived(app.firstYear.withdrawal);
   const base = $derived(r.base);
   /** The part of the bonus actually paid this year (all of it in a normal year). */
   const bonusPaid = $derived(Math.max(r.spend - r.base, 0));
-  const share = $derived(r.withdrawalShare);
   const status = $derived(statusSentence(r, app.plan, app.mode, app.floor));
   const tax = $derived(app.plan.taxRate);
-  const shockOnHero = $derived(app.plan.shock.on && app.plan.floorOn && app.floor > 0);
-  const alert = $derived(r.status !== 'normal' || (r.cutLimit.bound && r.cutLimit.held >= 0.005));
+  const alert = $derived(app.combined && (r.status !== 'normal' || (r.cutLimit.bound && r.cutLimit.held >= 0.005)));
   const basePct = $derived(spend > 0 ? Math.min(100, Math.max(0, (base / spend) * 100)) : 0);
 
-  // A floor that past markets could not have paid belongs beside the figure, not only under the picture.
-  const counted = $derived((app.paths.data?.lines ?? []).filter((l) => !l.partial));
+  // The plan against the past. The figures follow the last finished run, and say which floor it had.
+  const paths = $derived(app.paths.data);
+  const counted = $derived((paths?.lines ?? []).filter((l) => !l.partial));
   const unpaid = $derived(counted.filter((l) => l.failed.length > 0).length);
+  const lean = $derived(leanest(counted));
+  const left = $derived(app.sim.data?.endBalances.p50 ?? null);
+  const record = $derived({ windows: counted.length, firstStartYear: counted[0]?.startYear ?? null, lastStartYear: counted[counted.length - 1]?.startYear ?? null });
 
   // What screen readers hear: the new figure, once the reader pauses typing.
   let announced = $state('');
   let announceTimer: ReturnType<typeof setTimeout> | null = null;
   let firstAnnounce = true;
   $effect(() => {
-    const text = `You could spend ${moneyHero(spend)} this year: ${moneyHero(base)} base and ${moneyHero(bonusPaid)} bonus.`;
+    const split = app.combined ? `: ${moneyHero(base)} base and ${moneyHero(bonusPaid)} bonus` : '';
+    const text = `You could spend ${moneyHero(spend)} this year${split}.`;
     if (firstAnnounce) {
       firstAnnounce = false;
       return;
@@ -41,12 +47,12 @@
     announceTimer = setTimeout(() => (announced = text), 900);
   });
 
-  // The compact bar pinned to the top on phones once the answer has scrolled away.
+  // The compact bar along the bottom on phones while the answer is out of sight, above or below.
   let heroEl: HTMLElement | undefined = $state();
   let pinned = $state(false);
   onMount(() => {
     if (!heroEl || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => (pinned = !e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    const io = new IntersectionObserver(([e]) => (pinned = !e.isIntersecting), { threshold: 0 });
     const target = heroEl.querySelector('.hero-figure');
     if (target) io.observe(target);
     return () => io.disconnect();
@@ -58,42 +64,53 @@
   <div class="row">
     <p class="hero-figure big tabular">{moneyHero(spend)}</p>
     <dl class="facts tabular">
-      <div><dt><span class="swatch swatch-base" aria-hidden="true"></span> Base</dt><dd>{moneyHero(base)}</dd></div>
-      <div><dt><span class="swatch swatch-bonus" aria-hidden="true"></span> Bonus</dt><dd>{moneyHero(bonusPaid)}</dd></div>
+      {#if app.combined}
+        <div><dt><span class="swatch swatch-base" aria-hidden="true"></span> Base</dt><dd>{moneyHero(base)}</dd></div>
+        <div><dt><span class="swatch swatch-bonus" aria-hidden="true"></span> Bonus</dt><dd>{moneyHero(bonusPaid)}</dd></div>
+      {/if}
       <div><dt>A month</dt><dd>{money(spend / 12, 10)}</dd></div>
-      {#if r.withdrawal > 0.5}
-        <div><dt>Withdraw</dt><dd>{moneyHero(r.withdrawal)} <span class="share">{percent(share, 1)}</span></dd></div>
+      {#if withdrawal > 0.5}
+        <div><dt>From the portfolio</dt><dd>{moneyHero(withdrawal)} <span class="share">{percent(withdrawal / Math.max(app.plan.portfolio, 1), 1)}</span></dd></div>
       {:else}
-        <div><dt>Withdraw</dt><dd>nothing</dd></div>
+        <div><dt>From the portfolio</dt><dd>nothing</dd></div>
       {/if}
       {#if tax > 0}
-        <div><dt>After {percentShort(tax, 1)} tax</dt><dd>about {moneyHero(app.thisYear.afterTax.spend)}</dd></div>
+        <div><dt>After {percentShort(tax, 1)} tax</dt><dd>about {moneyHero(spend * (1 - tax))}</dd></div>
       {/if}
     </dl>
   </div>
-  <div class="split-bar" aria-hidden="true">
-    <span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus" style:width={`${100 - basePct}%`}></span>
-  </div>
+  {#if app.combined}
+    <div class="split-bar" aria-hidden="true">
+      <span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus" style:width={`${100 - basePct}%`}></span>
+    </div>
+  {/if}
 
-  {#if r.withdrawal < -0.5}<p class="hero-status">Income covers the year, with {moneyHero(-r.withdrawal)} left to add to the portfolio.</p>{/if}
+  {#if withdrawal < -0.5}<p class="hero-status">Income covers the year, with {moneyHero(-withdrawal)} left to add to the portfolio.</p>{/if}
   {#if alert}<p class="hero-status hero-status-alert"><strong>{status.title}</strong> {status.body}</p>{/if}
-  {#if unpaid > 0}<p class="hero-status hero-status-alert"><strong>In the past, this floor would have gone unpaid in {unpaid} of {counted.length} start years.</strong> Lower the floor and watch the red below shrink.</p>{/if}
-  <FutureMoneyNote />
+  {#if app.combined}<FutureMoneyNote />{/if}
 
+  {#if paths && counted.length > 0}
+    <h2>In the past</h2>
+    <dl class="record tabular">
+      <div class={{ short: unpaid > 0 }}>
+        <dt>{paths.floor > 0 ? 'Floor would have been paid in full' : 'Money would have lasted the whole plan'}</dt>
+        <dd>{counted.length - unpaid} of {counted.length} <span class="unit">start years</span></dd>
+      </div>
+      {#if lean}
+        <div>
+          <dt>Leanest single year</dt>
+          <dd>{moneyHero(lean.spend)} <span class="unit">{lean.years.length === 1 ? `starting in ${lean.years[0]}` : `from ${lean.years.length} start years`}</span></dd>
+        </div>
+      {/if}
+      {#if left !== null}
+        <div><dt>Left at the end</dt><dd>{moneyCompact(left)} <span class="unit">in the middle case</span></dd></div>
+      {/if}
+    </dl>
+  {/if}
   <p class="hero-caution">
-    In today’s dollars. This comes from a rule and past data, not a forecast: markets could do worse than anything in the record.
-    <a href="#limits">What this page does not see</a>.
+    {#if counted.length > 0}{pastCaveat(record, app.plan)}{/if} In today’s dollars. The future could be worse.
+    <a href="#limits">What this page does not see</a>
   </p>
-  <details class="explain">
-    <summary>What do base and bonus mean?</summary>
-    <p>
-      The <strong>base</strong> is the steadier part of the figure and the <strong>bonus</strong> the part most likely
-      to shrink after a bad year. {#if shockOnHero}With the shock rule on, the bonus is what gets held back.{:else}With the shock rule off,
-      as here, the whole figure moves with markets{#if app.plan.cutLimit.on}, though the limit on cuts keeps a fall from one year to the next to {percentShort(app.plan.cutLimit.maxCut, 0)} or less while the money lasts{/if}: the split is a way of reading it, for example to cover fixed costs from the base.{/if}
-      {#if app.floor > 0}What holds is the floor{#if app.plan.cutLimit.on}{' '}and the limit on cuts{/if}, and only as long as the money lasts.{:else if app.plan.cutLimit.on}What holds is the limit on cuts, and only as long as the money lasts.{/if}
-    </p>
-    {#if !alert}<p><strong>{status.title}</strong> {status.body}</p>{/if}
-  </details>
   <p class="sr-only" aria-live="polite" aria-atomic="true">{announced}</p>
 </section>
 
@@ -107,6 +124,9 @@
 </div>
 
 <style>
+  .answer {
+    padding-top: 24px;
+  }
   h1 {
     font-family: var(--sans);
     font-size: 1rem;
@@ -181,25 +201,51 @@
     color: var(--muted);
     max-width: none;
   }
-  .explain {
-    font-size: 0.92rem;
+  h2 {
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 18px 0 4px;
   }
-  .explain summary {
-    cursor: pointer;
-    min-height: 32px;
-    padding: 4px 0;
-    width: fit-content;
+  .record {
+    display: grid;
+    gap: 10px 32px;
+    margin: 0 0 10px;
+  }
+  .record dt {
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .record dd {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+  .unit {
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .short dd {
+    color: var(--bad);
+  }
+  @media (min-width: 720px) {
+    .record {
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+    }
   }
 
   .pinned {
     position: fixed;
-    top: 0;
+    bottom: 0;
     left: 0;
     right: 0;
     z-index: 50;
     background: var(--paper);
-    border-bottom: 1px solid var(--line);
-    transform: translateY(-110%);
+    border-top: 1px solid var(--line);
+    transform: translateY(110%);
     transition: transform 0.18s ease;
     visibility: hidden;
   }

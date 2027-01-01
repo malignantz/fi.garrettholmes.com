@@ -12,10 +12,10 @@
 
   const p = $derived(app.plan);
   const r = $derived(app.thisYear.result);
-  const fm = $derived(futureMoney(r));
+  const fm = $derived(app.combined ? futureMoney(r) : null);
   const sim = $derived(app.sim.data);
   const cut = $derived(sim?.risk.largestCut ?? null);
-  const shockOn = $derived(p.shock.on && p.floorOn && app.floor > 0);
+  const shockOn = $derived(app.combined && p.shock.on && p.floorOn && app.floor > 0);
   const age = $derived(p.person1.age);
   const youngest = $derived(Math.min(p.person1.age, p.person2?.age ?? Infinity));
   const m = app.market;
@@ -37,16 +37,16 @@
   const feeShareOfR = $derived(r.r + p.fee > 0 ? p.fee / (r.r + p.fee) : null);
 </script>
 
-<Section id="limits" title="What this page does not see" lead="What the rule leaves out, and how far the past can be trusted. Any of these could matter more than the inputs. Open a line to read it.">
+<Section id="limits" title="What this page does not see" lead="Any of these could matter more than the inputs. Open a line to read it.">
   <h3>How far the past can be trusted</h3>
   <ul class="limits">
     <li>
       <details>
         <summary>{p.stockShare >= 0.999 ? 'This plan holds 100% stocks, which is aggressive.' : `This plan holds ${percentShort(1 - p.stockShare, 0)} in bonds.`}</summary>
         <p>
-      With this rule, holding 20–40% US bonds would have made the largest one-year cuts in spending smaller in the past, but it lowered
+      {#if app.combined}With base and bonus, holding 20–40% US bonds would have made the largest one-year cuts in spending smaller in the past, but it lowered
       typical lifetime spending by 10–25% and did not make the floor more secure. Spending a little less while staying in stocks
-      protected the floor better. Bonds suit you if big swings in yearly spending would lead you to sell or give up the plan. The bond
+      protected the floor better.{/if} Bonds suit you if big swings in yearly spending would lead you to sell or give up the plan. The bond
       history here is US only, and US bonds lost more than half their value after inflation from 1941 to 1981.
         </p>
       </details>
@@ -67,17 +67,17 @@
         <p>
       {#if cut}
         For this plan, the largest one-year cut in the past would have been {percent(cut.share, 0)}, from {money(cut.from, 100)} to
-        {money(cut.to, 100)}{cut.startYear !== null ? `, for a ${cut.startYear} start at age ${cut.age}` : ''}, with the shock rule {shockOn ? 'on' : 'off'}
-        and {p.cutLimit.on ? `the limit on cuts at ${percentShort(p.cutLimit.maxCut, 0)}` : 'no limit on cuts'}.
+        {money(cut.to, 100)}{cut.startYear !== null ? `, for a ${cut.startYear} start at age ${cut.age}` : ''}{#if app.combined}, with the shock rule {shockOn ? 'on' : 'off'}
+        and {p.cutLimit.on ? `the limit on cuts at ${percentShort(p.cutLimit.maxCut, 0)}` : 'no limit on cuts'}{/if}.
       {:else if sim}
         For this plan, spending never fell from one year to the next in the past record.
       {:else}
         The figure for this plan appears here once the past record has been worked out.
       {/if}
-      {#if p.cutLimit.on}
+      {#if app.combined && p.cutLimit.on}
         The limit on cuts keeps a year’s planned spending from falling more than {percentShort(p.cutLimit.maxCut, 0)} below last year’s, but
         not when the money runs out{shockOn ? ', and not the shock rule’s own cut: the shock rule acts after the limit and can hold back the whole bonus' : ''}.
-      {:else}
+      {:else if app.combined}
         {shockOn
           ? 'The shock rule makes such cuts larger: after a bad year it holds back some or all of the bonus.'
           : 'That happens even with the shock rule off, because the total is worked out again from a balance that has just fallen; with the shock rule on, cuts can be larger still.'}
@@ -87,7 +87,7 @@
         </p>
       </details>
     </li>
-    {#if p.cutLimit.on}
+    {#if app.combined && p.cutLimit.on}
       <li>
         <details>
           <summary>A limit on cuts does not create money.</summary>
@@ -114,7 +114,7 @@
       <details open>
         <summary>The future can be worse than any past start year.</summary>
         <p>
-      “Never failed” here means only that no past start year would have run below the floor, {ssCondition(p)}. The return haircut under “What if the future is worse” shows
+      “Never failed” here means only that no past start year {(sim?.floor ?? 0) > 0 ? 'would have run below the floor' : 'would have run out of money'}, {ssCondition(p)}. The return haircut under “What if the future is worse” shows
       what a worse future would do.
         </p>
       </details>
@@ -207,7 +207,7 @@
         <summary>Money that has not arrived yet is spent from today.</summary>
         <p>
       The rule counts Social Security, pensions and one-off amounts at their value today, so it starts spending them years before they are
-      paid. {#if fm.future > 0.5}In this plan, outside money still to come is worth {money(fm.future, 1000)} today, {percent(fm.share, 0)} of the
+      paid. {#if fm && fm.future > 0.5}In this plan, outside money still to come is worth {money(fm.future, 1000)} today, {percent(fm.share, 0)} of the
       total wealth behind this year’s figure.{/if} If it arrives late, smaller or not at all, the portfolio has already paid for it. A large
       inheritance expected in twenty years, counted in full, can raise this year’s spending far beyond what the portfolio can carry. Count only
       money you are confident of, and lower the share counted where it is uncertain.

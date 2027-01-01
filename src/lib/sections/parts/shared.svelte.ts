@@ -1,16 +1,14 @@
 // State shared between the results sections (not part of the plan, never saved):
-// the start year shown in the replay (the risk strip picks it), and the comparison rules'
-// shared starting rate (the projection's 4% line and the comparison both use it).
+// the start year shown in the replay (the risk strip picks it), and the panel that is open.
 
 import { tick } from 'svelte';
+import { app } from '../../state/app.svelte';
 import type { RuleName } from '../../../engine/types';
 import type { YearPick } from './compareYears';
 
 export const results = $state({
   /** Start year shown in the picture at the top and in the replay. */
   replayYear: 1929,
-  /** Shared starting rate of the fixed, Vanguard and Guyton-Klinger rules (decimal). */
-  compareRate: 0.04,
 });
 
 /** What the strategy comparison is showing. Kept here so it survives the section being unmounted. */
@@ -31,8 +29,7 @@ export const PANELS = [
   { id: 'ranges', label: 'Ranges', sections: ['projection', 'balance'] },
   { id: 'bad-years', label: 'Bad years', sections: ['risk', 'replay'] },
   { id: 'rules', label: 'Compare strategies', sections: ['compare'] },
-  { id: 'what-if', label: 'What if', sections: ['floor-solver', 'sensitivity'] },
-  { id: 'the-working', label: 'The working', sections: ['working'] },
+  { id: 'the-working', label: 'The working', sections: ['working', 'floor-solver', 'sensitivity'] },
   { id: 'blind-spots', label: 'Limits', sections: ['limits'] },
   { id: 'save', label: 'Save and share', sections: ['take-away'] },
 ] as const;
@@ -40,9 +37,15 @@ export type PanelId = (typeof PANELS)[number]['id'];
 
 export const view = $state<{ panel: PanelId }>({ panel: 'ranges' });
 
+/** The working, the floor solver and the sensitivity table describe base and bonus only. */
+export const shownPanels = () => PANELS.filter((p) => app.combined || p.id !== 'the-working');
+
+/** The open panel, falling back to the first when the strategy shown does not have the chosen one. */
+export const openPanel = (): PanelId => (shownPanels().some((p) => p.id === view.panel) ? view.panel : PANELS[0].id);
+
 /** Opens the panel that holds a section, scrolls to it and moves focus to its heading. */
 export async function openSection(section: string): Promise<boolean> {
-  const panel = PANELS.find((p) => (p.sections as readonly string[]).includes(section));
+  const panel = shownPanels().find((p) => (p.sections as readonly string[]).includes(section));
   if (!panel || typeof document === 'undefined') return false;
   view.panel = panel.id;
   await tick();

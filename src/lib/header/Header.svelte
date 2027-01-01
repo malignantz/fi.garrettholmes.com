@@ -1,57 +1,36 @@
-<!--
-  The header strip. On the calculator it carries the Explore / January switch and the plans menu;
-  on other pages (page="methodology") only the name, the links and the colour switch.
--->
+<!-- The header strip: the site's name, its three pages, the plans menu (calculator only) and the colour switch. -->
 <script lang="ts">
   import { SITE_NAME } from '../site';
   import ThemeSwitch from './ThemeSwitch.svelte';
   import type { Snippet } from 'svelte';
-  import type { Mode } from '../persist/storage';
 
+  type Page = 'calculator' | 'base-and-bonus' | 'methodology';
   interface Props {
-    page?: 'calculator' | 'methodology';
-    mode?: Mode;
-    onmode?: (m: Mode) => void;
+    page?: Page;
     /** The saved-plans menu (calculator only). */
     plans?: Snippet;
   }
-  let { page = 'calculator', mode = 'explore', onmode, plans }: Props = $props();
+  let { page = 'calculator', plans }: Props = $props();
 
   const home = $derived(page === 'calculator' ? './' : '../');
-  const methodology = $derived(page === 'calculator' ? 'methodology/' : './');
-  const explain: Record<Mode, string> = {
-    explore: 'Explore: try the rule with any numbers, as if starting this year.',
-    january: 'January check-in: enter this year’s balance and last year’s figures to get this year’s numbers.',
-  };
+  const LINKS: { page: Page; path: string; label: string }[] = [
+    { page: 'calculator', path: '', label: 'Calculator' },
+    { page: 'base-and-bonus', path: 'base-and-bonus/', label: 'Base & Bonus' },
+    { page: 'methodology', path: 'methodology/', label: 'Methodology' },
+  ];
 </script>
 
 <header class="site-header">
   <div class="page header-inner">
     <a class="brand" href={home}>{SITE_NAME}</a>
-    {#if page === 'calculator' && onmode}
-      <fieldset class="mode no-print" aria-describedby="mode-explain">
-        <legend class="sr-only">Mode</legend>
-        {#each ['explore', 'january'] as const as m (m)}
-          <label class={['mode-option', { checked: mode === m }]}>
-            <input type="radio" name="mode" value={m} checked={mode === m} onchange={() => onmode?.(m)} />
-            <span>{m === 'explore' ? 'Explore' : 'January check-in'}</span>
-          </label>
-        {/each}
-      </fieldset>
-    {/if}
     <nav class="header-links no-print" aria-label="Site">
+      {#each LINKS as l (l.page)}
+        <a class="header-button" href={`${home}${l.path}`} aria-current={page === l.page ? 'page' : undefined}>{l.label}</a>
+      {/each}
       {#if plans}<div class="plans-slot">{@render plans()}</div>{/if}
-      {#if page === 'calculator'}
-        <a class="header-button" href={methodology}>Methodology</a>
-      {:else}
-        <a class="header-button" href={home}>Calculator</a>
-      {/if}
       <ThemeSwitch />
     </nav>
   </div>
-  {#if page === 'calculator' && onmode}
-    <p class="sr-only" id="mode-explain">{explain[mode]}</p>
-  {/if}
 </header>
 
 <style>
@@ -78,48 +57,6 @@
     align-items: center;
     margin-right: auto;
   }
-  .mode {
-    display: inline-flex;
-    margin: 0;
-    padding: 0;
-    min-width: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    order: 3;
-    flex: 1 1 100%;
-  }
-  .mode-option {
-    flex: 1;
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 14px;
-    cursor: pointer;
-    font-size: 0.92rem;
-    white-space: nowrap;
-  }
-  .mode-option input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .mode-option:has(input:focus-visible) {
-    outline: 3px solid var(--focus);
-    outline-offset: -3px;
-  }
-  .mode-option + .mode-option {
-    border-left: 1px solid var(--line);
-  }
-  .mode-option.checked {
-    background: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
-  }
   .header-links {
     display: flex;
     align-items: center;
@@ -140,16 +77,16 @@
     text-decoration-color: var(--line);
     text-underline-offset: 0.2em;
   }
+  .header-links :global([aria-current]) {
+    font-weight: 700;
+    text-decoration: none;
+  }
   .plans-slot {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
   }
   @media (min-width: 720px) {
-    .mode {
-      order: 0;
-      flex: 0 0 auto;
-    }
     .brand {
       margin-right: 8px;
     }

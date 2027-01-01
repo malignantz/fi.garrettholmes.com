@@ -33,7 +33,7 @@ export function limitHeld(r: Row, floor: number): boolean {
   return r.total > r.target + 0.005 && r.spend > Math.max(r.target, floor) + 0.005;
 }
 
-export function replaySummary(p: PathResult, floor: number): string {
+export function replaySummary(p: PathResult, floor: number, split = true): string {
   const rows = p.rows;
   if (rows.length === 0) return '';
   const first = rows[0];
@@ -55,10 +55,10 @@ export function replaySummary(p: PathResult, floor: number): string {
   const bits: string[] = [];
   if (failed.length > 0) {
     const ys = failed.map((r) => r.year).filter((y): y is number => y !== null);
-    bits.push(`the floor could not be paid in ${plural(failed.length, 'year')}${ys.length ? ` (${yearRuns(ys)})` : ''}`);
+    bits.push(`${floor > 0 ? 'the floor' : 'the full amount'} could not be paid in ${plural(failed.length, 'year')}${ys.length ? ` (${yearRuns(ys)})` : ''}`);
   }
   if (atFloor > 0) bits.push(`spending sat at the floor in ${plural(atFloor, 'year')}`);
-  const held = rows.filter((r) => limitHeld(r, floor));
+  const held = split ? rows.filter((r) => limitHeld(r, floor)) : [];
   if (held.length > 0) {
     const ys = held.map((r) => r.year).filter((y): y is number => y !== null);
     bits.push(`the limit on cuts held spending up in ${plural(held.length, 'year')}${ys.length ? ` (${yearRuns(ys)})` : ''}`);

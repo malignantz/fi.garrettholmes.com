@@ -1,17 +1,18 @@
 <script lang="ts">
-  import { REPO_URL, SITE_NAME } from '../../lib/site';
+  import { REPO_URL } from '../../lib/site';
 </script>
 
 <section class="m-section" id="about" aria-labelledby="about-h">
   <h2 id="about-h">What this is, and what it is not</h2>
   <p>
-    {SITE_NAME} is a calculator for one question: if you live off a portfolio, how much could you spend
-    this year? It applies one written-down rule to the numbers you enter, shows the answer in today’s
-    dollars, and shows what the same rule would have done in every past start year the data allows. A
+    This is a calculator for one question: if you live off a portfolio, how much could you spend
+    this year? You pick one of five written-down strategies. It applies it to the numbers you enter, shows the
+    answer in today’s dollars, and shows what the same strategy would have done in every past start year the data allows. A
     <em>start year</em> is one past year in which a plan like yours could have begun.
   </p>
   <p>
-    The rule works out the year’s spending again each January and never sets it below an optional
+    Four are standard rules, <a href="#comparison-rules">defined below</a>. The fifth,
+    <a href="../base-and-bonus/">base and bonus</a>, is this site’s own, and most of this page is about it. It works out the year’s spending again each January and never sets it below an optional
     <strong>floor</strong>, the lowest yearly spending you would accept, for as long as the money lasts. The
     figure is shown in two parts: a <strong>base</strong>, the steadier part, and a <strong>bonus</strong>, the
     part most likely to shrink after a bad year. With the shock rule off (the default) the split does not change

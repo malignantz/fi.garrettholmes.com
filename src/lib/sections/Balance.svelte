@@ -108,6 +108,7 @@
     <p class="small muted">
       From {pastRecordWords(d)}: only a handful of independent eras.
     </p>
+    {#if d.rule === 'combined'}
     <Fold summary={`Why there is money left at age ${endAge}`}>
     <p>
       The rule does not aim to empty the account. It always plans at least {MIN_YEARS_LEFT} years ahead, so at age {endAge} it is still pacing the balance, together with
@@ -116,6 +117,7 @@
         The plan-to age is {planTo}, but the plan runs to {endAge} because it always looks at least {MIN_YEARS_LEFT} years ahead.{/if}
     </p>
     </Fold>
+    {/if}
     <DataTable caption="Portfolio balance at the start of each year, today’s dollars" columns={cols} {rows} />
   {/if}
 </Section>

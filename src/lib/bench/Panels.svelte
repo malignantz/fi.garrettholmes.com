@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { PANELS, view } from '../sections/parts/shared.svelte';
+  import { openPanel, shownPanels, view } from '../sections/parts/shared.svelte';
   import type { PanelId } from '../sections/parts/shared.svelte';
   import Working from '../sections/Working.svelte';
   import Projection from '../sections/Projection.svelte';
@@ -17,21 +17,23 @@
   import TakeAway from '../sections/TakeAway.svelte';
   import Limits from '../sections/Limits.svelte';
 
+  const panels = $derived(shownPanels());
+  const open = $derived(openPanel());
   let list: HTMLElement | undefined = $state();
 
   function key(e: KeyboardEvent): void {
-    const i = PANELS.findIndex((p) => p.id === view.panel);
-    const n = PANELS.length;
+    const i = panels.findIndex((p) => p.id === open);
+    const n = panels.length;
     const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
-    view.panel = PANELS[to].id;
+    view.panel = panels[to].id;
     void tick().then(() => list?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
   }
 
   // Keep the open tab in sight in the scrolling row on phones, without moving the page.
   $effect(() => {
-    void view.panel;
+    void open;
     const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (list && tab) list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
   });
@@ -41,33 +43,32 @@
   {#if id === 'ranges'}<Projection /><Balance />
   {:else if id === 'bad-years'}<Risk /><Replay />
   {:else if id === 'rules'}<Compare />
-  {:else if id === 'what-if'}<FloorSolver /><Sensitivity />
-  {:else if id === 'the-working'}<Working />
+  {:else if id === 'the-working'}<Working /><FloorSolver /><Sensitivity />
   {:else if id === 'blind-spots'}<Limits />
   {:else}<TakeAway />{/if}
 {/snippet}
 
 <div class="panels">
   <div class="tabs" role="tablist" tabindex="-1" aria-label="More about this plan" bind:this={list} onkeydown={key}>
-    {#each PANELS as p (p.id)}
+    {#each panels as p (p.id)}
       <button
         type="button"
         role="tab"
         id={`tab-${p.id}`}
         aria-controls={`panel-${p.id}`}
-        aria-selected={view.panel === p.id}
-        tabindex={view.panel === p.id ? 0 : -1}
+        aria-selected={open === p.id}
+        tabindex={open === p.id ? 0 : -1}
         onclick={() => (view.panel = p.id)}>{p.label}</button
       >
     {/each}
   </div>
-  {#each PANELS as p (p.id)}
+  {#each panels as p (p.id)}
     <div
       class="panel"
       role="tabpanel"
       id={`panel-${p.id}`}
       aria-labelledby={`tab-${p.id}`}
-      hidden={view.panel === p.id ? false : 'until-found'}
+      hidden={open === p.id ? false : 'until-found'}
       onbeforematch={() => (view.panel = p.id)}
     >
       {@render content(p.id)}

@@ -15,12 +15,14 @@
     horizon: number;
     startAge: number;
     floor: number;
+    /** Base under bonus; otherwise each bar is one plain amount. */
+    split: boolean;
     top: number;
     label: string;
     index: number | null;
     describedby: string;
   }
-  let { line, horizon, startAge, floor, top, label, index = $bindable(null), describedby }: Props = $props();
+  let { line, horizon, startAge, floor, split, top, label, index = $bindable(null), describedby }: Props = $props();
 
   let w = $state(0);
   const height = $derived(w < 560 ? 220 : 270);
@@ -64,9 +66,9 @@
         {#each { length: horizon } as _, i (i)}
           {const paid = $derived(i < n ? Math.max(0, line.spend[i]) : 0)}
           {const shown = $derived(Math.min(paid, top))}
-          {const low = $derived(Math.min(line.base[i] ?? 0, shown))}
+          {const low = $derived(split ? Math.min(line.base[i] ?? 0, shown) : shown)}
           <g class={{ on: sel === i }}>
-            <rect class={['bar', failed.has(i) ? 'b-bad' : 'b-base']} x={cx[i] - bw / 2} width={bw} y={y(low)} height={y(0) - y(low)} style:y={`${y(low)}px`} style:height={`${y(0) - y(low)}px`} />
+            <rect class={['bar', failed.has(i) ? 'b-bad' : split ? 'b-base' : 'b-plain']} x={cx[i] - bw / 2} width={bw} y={y(low)} height={y(0) - y(low)} style:y={`${y(low)}px`} style:height={`${y(0) - y(low)}px`} />
             <rect class="bar b-bonus" x={cx[i] - bw / 2} width={bw} y={y(shown)} height={y(low) - y(shown)} style:y={`${y(shown)}px`} style:height={`${y(low) - y(shown)}px`} />
             {#if paid > top}<path class="cut" d={`M${cx[i] - slot / 2},${m.t + 9}L${cx[i] + slot / 2},${m.t + 4}`} />{/if}
             {#if failed.has(i)}<text class="mark-bad" x={cx[i]} y={y(shown) - 3} text-anchor="middle">×</text>{/if}
@@ -110,6 +112,9 @@
   }
   .b-bonus {
     fill: var(--bonus);
+  }
+  .b-plain {
+    fill: var(--compare);
   }
   .b-bad {
     fill: var(--bad);

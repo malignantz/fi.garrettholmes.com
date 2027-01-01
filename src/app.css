@@ -1,5 +1,5 @@
 /*
- * Base & Bonus: shared styles. Colour carries meaning and nothing else (docs/design/ui-brief.md):
+ * Withdrawal Calculator: shared styles. Colour carries meaning and nothing else (docs/design/ui-brief.md):
  * pine is the base, amber the bonus, brick the bad case, slate the comparison rules.
  */
 
@@ -569,11 +569,6 @@ fieldset.field > .field-head legend {
 /* Groups (assumptions)                                                                      */
 /* ---------------------------------------------------------------------------------------- */
 
-.assumptions-lead {
-  margin: 8px 0 4px;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
 .group {
   border-bottom: 1px solid var(--rule);
 }

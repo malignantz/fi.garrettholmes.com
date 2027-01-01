@@ -18,9 +18,9 @@
     integer?: boolean;
     onset: (v: number) => void;
     /** A short line under the slider. */
-    children?: Snippet;
+    note?: Snippet;
   }
-  let { label, value, stops, min, max, parse, format, integer = false, onset, children }: Props = $props();
+  let { label, value, stops, min, max, parse, format, integer = false, onset, note }: Props = $props();
 
   const id = $props.id();
   const pos = $derived(nearestStop(stops, value));
@@ -43,7 +43,7 @@
     style:--fill={fill}
     oninput={(e) => onset(stops[Number(e.currentTarget.value)])}
   />
-  {#if children}<div class="dial-note">{@render children()}</div>{/if}
+  {#if note}<div class="dial-note">{@render note()}</div>{/if}
 </div>
 
 <style>

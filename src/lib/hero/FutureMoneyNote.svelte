@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { app } from '../state/app.svelte';
-  import { money, percent } from '../format';
+  import { percent } from '../format';
   import { futureMoney } from './futureMoney';
 
   let { compact = false }: { compact?: boolean } = $props();
@@ -19,9 +19,8 @@
       year’s figure, and the rule spends it from this year. Lower the share counted, or leave an amount out until it is certain.
     {:else}
       <strong>{fm.share > 0.5 ? 'Most' : 'A large part'} of this figure rests on money that has not arrived yet.</strong>
-      Social Security, pensions or one-off amounts still to come are worth {money(fm.future, 1000)} today, {percent(fm.share, 0)} of the total
-      wealth the rule spends from, and the rule starts spending them this year, before they are paid. If that money comes late, smaller or not
-      at all, the portfolio would already have paid for it. To be cautious, lower the share counted, or leave an amount out until it is certain.
+      Social Security and other amounts still to come are {percent(fm.share, 0)} of the wealth the rule spends from. If they came late or
+      smaller, the portfolio would already have paid for them. <a href="#social-security">Count less of it</a>
     {/if}
   </p>
 {/if}

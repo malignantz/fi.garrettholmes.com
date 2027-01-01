@@ -34,7 +34,7 @@
 
   function makeLink(): void {
     const here = typeof location !== 'undefined' ? location.origin + location.pathname : SITE_URL + '/';
-    link = here + encodePlan($state.snapshot(app.plan) as LinkablePlan, app.active.name);
+    link = here + encodePlan($state.snapshot(app.plan) as LinkablePlan, app.active.name, { rule: app.strategy, rate: app.rate });
     copiedWhat = null;
     queueMicrotask(() => linkField?.select());
     tell('Link made. It is in the field below.');
@@ -67,18 +67,18 @@
 
   const csvType = 'text/csv;charset=utf-8';
   function csvWorking(): void {
-    download(`base-and-bonus-${slug}-${stamp}-working.csv`, workingCsv(app.plan, app.thisYear.result, app.thisYear.floor), csvType, 'this year’s working');
+    download(`withdrawal-${slug}-${stamp}-working.csv`, workingCsv(app.plan, app.thisYear.result, app.thisYear.floor), csvType, 'this year’s working');
   }
   function csvPercentiles(): void {
     if (!sim) return;
-    download(`base-and-bonus-${slug}-${stamp}-by-age.csv`, percentilesCsv(sim.percentiles, app.year), csvType, 'the projection by age');
+    download(`withdrawal-${slug}-${stamp}-by-age.csv`, percentilesCsv(sim.percentiles, app.year), csvType, 'the projection by age');
   }
   function csvStarts(): void {
     if (!sim) return;
-    download(`base-and-bonus-${slug}-${stamp}-start-years.csv`, startYearsCsv(sim.starts), csvType, 'the start-year summaries');
+    download(`withdrawal-${slug}-${stamp}-start-years.csv`, startYearsCsv(sim.starts), csvType, 'the start-year summaries');
   }
   function ics(): void {
-    download('base-and-bonus-january-reminder.ics', reminderIcs({ year: app.year + 1, siteUrl: SITE_URL, now: new Date() }), 'text/calendar;charset=utf-8', 'the calendar reminder');
+    download('withdrawal-january-reminder.ics', reminderIcs({ year: app.year + 1, siteUrl: SITE_URL, now: new Date() }), 'text/calendar;charset=utf-8', 'the calendar reminder');
   }
 
   let summaryField: HTMLTextAreaElement | undefined = $state();
@@ -113,13 +113,14 @@
     <h3>Spreadsheet files</h3>
     <p>Comma-separated files that open in any spreadsheet. Amounts are in today’s dollars and rates are decimals (0.04 is 4%).</p>
     <div class="buttons">
-      <button type="button" class="button" onclick={csvWorking}>This year’s working</button>
+      {#if app.combined}<button type="button" class="button" onclick={csvWorking}>This year’s working</button>{/if}
       <button type="button" class="button" onclick={csvPercentiles} disabled={!sim}>Spending and balance by age</button>
       <button type="button" class="button" onclick={csvStarts} disabled={!sim}>Each past start year</button>
     </div>
-    {#if !sim}<p class="small muted">The last two are ready once the past record has been worked out.</p>{/if}
+    {#if !sim}<p class="small muted">The by-age and start-year files are ready once the past record has been worked out.</p>{/if}
   </div>
 
+  {#if app.combined}
   <div class="block">
     <h3>A reminder for next January</h3>
     <p>
@@ -128,14 +129,17 @@
     </p>
     <button type="button" class="button" onclick={ics}>Download the reminder (.ics)</button>
   </div>
+  {/if}
   </div>
   {#if fileNote}<p class="small" role="status">{fileNote}</p>{/if}
 
+  {#if app.combined}
   <Fold summary="The plan in a paragraph, to copy">
     <label class="sr-only" for={`${uid}-summary`}>Plain-language summary of this plan</label>
     <textarea id={`${uid}-summary`} class="text-input summary" readonly rows="7" bind:this={summaryField} value={summary}></textarea>
     <button type="button" class="button" onclick={() => copy(summary, 'summary', summaryField)}>{copiedWhat === 'summary' ? 'Copied' : 'Copy the paragraph'}</button>
   </Fold>
+  {/if}
 
   <p class="sr-only" aria-live="polite">{announce}</p>
 </Section>

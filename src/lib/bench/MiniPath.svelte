@@ -7,6 +7,7 @@
   const H = 34;
   const lines = $derived(app.paths.data?.lines ?? []);
   const floor = $derived(app.paths.data?.floor ?? 0);
+  const split = $derived(app.paths.data?.rule === 'combined');
   const line = $derived(lines.find((l) => l.startYear === results.replayYear) ?? null);
   let lastTop: number | null = null;
   const top = $derived((lastTop = axisTop(lines, floor, lastTop)));
@@ -16,8 +17,9 @@
 {#if line}
   <svg viewBox={`0 0 ${app.paths.data?.horizon ?? 1} ${H}`} preserveAspectRatio="none" aria-hidden="true">
     {#each line.spend as s, i (i)}
+      {const low = $derived(split ? Math.min(s, line.base[i]) : s)}
       <rect class="bonus" x={i} width="1" y={H - px(s)} height={px(s)} />
-      <rect class={line.failed.includes(i) ? 'bad' : 'base'} x={i} width="1" y={H - px(Math.min(s, line.base[i]))} height={px(Math.min(s, line.base[i]))} />
+      <rect class={line.failed.includes(i) ? 'bad' : split ? 'base' : 'plain'} x={i} width="1" y={H - px(low)} height={px(low)} />
     {/each}
     {#if floor > 0}<line x1="0" x2={app.paths.data?.horizon} y1={H - px(floor)} y2={H - px(floor)} />{/if}
   </svg>
@@ -31,6 +33,9 @@
   }
   .base {
     fill: var(--base);
+  }
+  .plain {
+    fill: var(--compare);
   }
   .bonus {
     fill: var(--bonus);

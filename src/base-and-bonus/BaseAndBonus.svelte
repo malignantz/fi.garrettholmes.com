@@ -1,0 +1,205 @@
+<!--
+  Base and bonus, explained: what it is, one hard start year drawn, how it compares, and where it
+  is weak. Every figure comes from showcase.ts (the engine on the default plan); the claims made in
+  words are checked in showcase.test.ts.
+-->
+<script lang="ts">
+  import Header from '../lib/header/Header.svelte';
+  import Footer from '../lib/Footer.svelte';
+  import Legend from '../lib/sections/parts/Legend.svelte';
+  import ReplayBars from '../lib/sections/parts/ReplayBars.svelte';
+  import { ruleText } from '../lib/sections/parts/rules';
+  import { pastCaveat } from '../lib/caveat';
+  import { money, moneyHero, percent, percentShort } from '../lib/format';
+  import { REPLAY_YEAR, showcase } from './showcase';
+
+  const s = showcase(new Date().getFullYear());
+  const p = s.plan;
+  const ss = p.socialSecurity.person1;
+  const maxCut = percentShort(p.cutLimit.maxCut, 0);
+  const basePct = (s.t.base / s.t.spend) * 100;
+  const rows = s.replay?.rows ?? [];
+  const lowest = rows.reduce((a, r) => (r.spendActual < a.spendActual ? r : a), rows[0]);
+  const highest = Math.max(...s.rows.map((r) => r.average));
+  const shock = p.shock.on;
+</script>
+
+<a class="skip-link" href="#main">Skip to the content</a>
+<Header page="base-and-bonus" />
+<main class="page showcase" id="main">
+  <h1>Base &amp; Bonus</h1>
+  <p class="intro">Spend more when markets allow, less when they don’t, and never plan below a floor you choose.</p>
+  <p><a class="button" href="../#strategy=combined">Try it with your numbers</a></p>
+
+  <section aria-labelledby="idea">
+    <h2 id="idea">The idea</h2>
+    <ol class="steps">
+      <li><strong>Each January, count what you have.</strong> The portfolio, plus Social Security and other money still to come.</li>
+      <li><strong>Spread it over the years left.</strong> That gives this year’s figure. The return it assumes is lower when stocks are expensive.</li>
+      <li>
+        <strong>Soften the drops.</strong> Planned spending falls at most {maxCut} from one year to the next, and never below the floor, as long as the
+        money lasts.
+      </li>
+      <li><strong>Read it in two parts.</strong> The base is the steadier part, for fixed costs. The bonus is the part most likely to shrink.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="example">
+    <h2 id="example">An example</h2>
+    <p>
+      {money(p.portfolio)} in stocks at age {p.person1.age}, planned to age {p.person1.planToAge}, with a floor of {money(s.floor)} and Social Security of
+      {money(ss.monthlyBenefitAtClaim)} a month from {ss.claimAge}.
+    </p>
+    <p class="figure tabular">{moneyHero(s.t.spend)} <span class="muted">in the first year</span></p>
+    <div class="split-bar" aria-hidden="true"><span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus"></span></div>
+    <p class="small tabular">{moneyHero(s.t.base)} base and {moneyHero(s.t.spend - s.t.base)} bonus.</p>
+  </section>
+
+  {#if rows.length}
+    <section aria-labelledby="hard-year">
+      <h2 id="hard-year">The same plan, starting in {REPLAY_YEAR}</h2>
+      <p>
+        Spending would have fallen to {money(lowest.spendActual, 100)} by {lowest.year} (age {lowest.age}), and grown again as the balance did. Social Security is
+        part of every bar from age {ss.claimAge}.
+      </p>
+      <Legend items={[{ kind: 'base', label: 'Base' }, { kind: 'bonus', label: 'Bonus' }, { kind: 'floor', label: 'Floor' }]} />
+      <ReplayBars
+        {rows}
+        floor={s.floor}
+        label={`Yearly spending by age for a ${REPLAY_YEAR} start, from ${money(rows[0].spendActual, 100)} to a low of ${money(lowest.spendActual, 100)} at age ${lowest.age}.`}
+      />
+    </section>
+  {/if}
+
+  <section aria-labelledby="against">
+    <h2 id="against">Against the other strategies</h2>
+    <p>
+      It had the best worst year of the five. The price: three of the others spent more in a typical start year.
+    </p>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (a scrollable region must be reachable by keyboard) -->
+    <div class="table-scroll" role="region" aria-label="The five strategies compared" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">Strategy</th><th scope="col" class="num">Worst single year</th><th scope="col" class="num">Typical yearly average</th><th scope="col" class="num">Largest one-year cut</th><th scope="col" class="num">Start years short of money</th></tr>
+        </thead>
+        <tbody>
+          {#each s.rows as r (r.rule)}
+            <tr class={{ own: r.rule === 'combined' }}>
+              <th scope="row">{ruleText(r.rule, s.rate).short}</th>
+              <td class="num">{money(r.lowest, 100)}</td>
+              <td class="num">{money(r.average, 100)}{#if r.average === highest}<span class="sr-only"> (highest)</span>{/if}</td>
+              <td class="num">{r.cut ? percent(r.cut.share, 0) : 'none'}</td>
+              <td class="num">{r.short} of {s.record.windows}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">
+      {pastCaveat(s.record, p)} The future could be worse. Fixed, Vanguard and Guyton-Klinger start at {percentShort(s.rate, 0)}.
+    </p>
+  </section>
+
+  <section aria-labelledby="weak">
+    <h2 id="weak">Where it is weak</h2>
+    <ul>
+      <li><strong>It spends future money early.</strong> Social Security counts from the first year, long before it is paid. If it came smaller or later, the portfolio would already have paid for it.</li>
+      <li><strong>Spending can still fall {maxCut} in a year</strong>, and again the year after.</li>
+      <li><strong>The floor can fail.</strong> It is paid only while there is money. A higher floor, or a worse future than the record, can empty the account.</li>
+      {#if !shock}<li><strong>The base is a label, not a promise.</strong> It names the steadier part of the figure; what holds spending up is the floor and the limit on cuts.</li>{/if}
+      <li><strong>It is more work than the 4% rule.</strong> You work it out again every January.</li>
+    </ul>
+  </section>
+
+  <p class="end">
+    <a class="button" href="../#strategy=combined">Try it with your numbers</a>
+    <a href="../methodology/#the-rule">The exact rule, step by step</a>
+  </p>
+</main>
+<Footer root="../" />
+
+<style>
+  .showcase {
+    padding-top: 2rem;
+    max-width: 52rem;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 1.5rem + 3vw, 3.4rem);
+    margin-bottom: 0.4rem;
+  }
+  .intro {
+    font-family: var(--serif);
+    font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
+    line-height: 1.4;
+    max-width: 34ch;
+    margin: 0 0 1.25rem;
+  }
+  section {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 1.25rem;
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+  }
+  section p,
+  ul,
+  ol {
+    max-width: 66ch;
+  }
+  .steps,
+  ul {
+    padding-left: 1.3em;
+  }
+  li {
+    margin-bottom: 0.6rem;
+  }
+  .figure {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.2rem);
+    line-height: 1.1;
+    margin: 0.5rem 0;
+  }
+  .figure span {
+    font-family: var(--sans);
+    font-size: 1rem;
+  }
+  .split-bar {
+    display: flex;
+    gap: 2px;
+    height: 14px;
+  }
+  .split-base {
+    background: var(--base);
+  }
+  .split-bonus {
+    background: var(--bonus);
+    flex: 1;
+  }
+  table {
+    width: 100%;
+  }
+  thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  tbody th {
+    text-align: left;
+    font-weight: 400;
+  }
+  .own th,
+  .own td {
+    font-weight: 700;
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    margin-top: 2.5rem;
+  }
+</style>

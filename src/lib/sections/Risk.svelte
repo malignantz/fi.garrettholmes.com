@@ -22,15 +22,15 @@
   const risk = $derived(d?.risk ?? null);
   const floor = $derived(d?.floor ?? 0);
   const n = $derived(d?.windows ?? 0);
-  const shockOn = $derived(app.plan.shock.on && app.plan.floorOn && app.floor > 0);
-  const reference = $derived(app.thisYear.result.spend);
+  const shockOn = $derived(app.combined && app.plan.shock.on && app.plan.floorOn && app.floor > 0);
+  const reference = $derived(app.firstYear.spend);
 
   const touched = $derived(risk ? risk.floorTouches.filter((t) => t.years > 0) : []);
   const failed = $derived(risk?.failed ?? []);
   const ranOut = $derived(risk?.ranOut ?? []);
   const cut = $derived(risk?.largestCut ?? null);
   const cutYear = $derived(cut && cut.startYear !== null ? cut.startYear + cut.k : null);
-  const limitAtCut = $derived(!!cut && app.plan.cutLimit.on && Math.abs(cut.share - app.plan.cutLimit.maxCut) < 1e-6);
+  const limitAtCut = $derived(!!cut && app.combined && app.plan.cutLimit.on && Math.abs(cut.share - app.plan.cutLimit.maxCut) < 1e-6);
   const shockCounts = $derived(risk ? risk.shocks.map((s) => s.shock) : []);
   const shockTypical = $derived(median(shockCounts));
   const shockMost = $derived.by(() => {
@@ -54,7 +54,8 @@
       );
     }
     else if (risk.lowestSpend) {
-      bits.push(`With the floor off, no start year can fail; the lowest single year was ${money(risk.lowestSpend.value, 100)}${risk.lowestSpend.startYear !== null ? `, in the ${risk.lowestSpend.startYear} start year` : ''}.`);
+      if (!app.combined) bits.push(ranOut.length > 0 ? `In ${ranOut.length} of the ${n} start years the money would have run out.` : `In none of the ${n} start years would the money have run out.`);
+      bits.push(`${app.combined ? 'With the floor off, no start year can fail; the' : 'The'} lowest single year was ${money(risk.lowestSpend.value, 100)}${risk.lowestSpend.startYear !== null ? `, in the ${risk.lowestSpend.startYear} start year` : ''}.`);
     }
     if (cut) bits.push(`The sharpest one-year cut was ${percent(cut.share, 0)}${cutYear ? `, in ${cutYear}` : ''}.`);
     return bits.join(' ') || `${n} start years tested.`;
@@ -171,10 +172,10 @@
       </dl>
       <p class="small">{pastCaveat(d, app.plan)} The future can be worse than any of them.</p>
       <Fold summary="More about these figures">
-        {#if cut}
+        {#if cut && app.combined}
           <p>
-            {#if limitAtCut}The largest cut is the limit on cuts at work: spending was held at {percentShort(1 - app.plan.cutLimit.maxCut, 0)} of the year before. Where several years tie, the earliest start year is shown.{:else if !shockOn}The shock rule is off: the largest cut comes from the balance falling and the spending being worked out again from it.{/if}
-            {#if app.plan.cutLimit.on && shockOn}The limit on cuts does not stop the shock rule’s own cut.{/if}
+            {#if limitAtCut}The largest cut is the limit on cuts at work: spending was held at {percentShort(1 - app.plan.cutLimit.maxCut, 0)} of the year before. Where several years tie, the earliest start year is shown.{:else if app.combined && !shockOn}The shock rule is off: the largest cut comes from the balance falling and the spending being worked out again from it.{/if}
+            {#if shockOn && app.plan.cutLimit.on}The limit on cuts does not stop the shock rule’s own cut.{/if}
           </p>
         {/if}
         <p>

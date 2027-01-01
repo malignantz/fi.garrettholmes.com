@@ -30,17 +30,18 @@
   import { fixedLineNote, incomeMarks, incomeStarts } from './parts/spendingSteps';
   import { planStreams } from '../../engine/plan';
   import { money, percent } from '../format';
+  import { RATE_LIMITS } from '../persist/strategy';
   import { pastRecordWords } from '../caveat';
   import { listWords, plural, yearRuns } from '../charts/scale';
   import type { RuleName } from '../../engine/types';
   import type { CompareBundleEntry } from '../worker/protocol';
 
   $effect(() => {
-    app.ensureCompare({ rate: results.compareRate });
+    app.ensureCompare({ rate: app.rate });
   });
   const slot = $derived(app.compare);
   const c = $derived(slot.data);
-  const rate = $derived(c?.rate ?? results.compareRate);
+  const rate = $derived(c?.rate ?? app.rate);
   const entries = $derived(c?.entries ?? []);
   const n = $derived(entries[0]?.summary.windows ?? 0);
   const floor = $derived(app.floor);
@@ -389,12 +390,12 @@
       <div class="rate">
         <PercentField
           label="Starting rate for the fixed, Vanguard and Guyton-Klinger rules"
-          bind:value={results.compareRate}
+          bind:value={() => app.rate, (v) => app.setRate(v)}
           bind:message={rateMsg}
-          min={0.03}
-          max={0.06}
+          min={RATE_LIMITS[0]}
+          max={RATE_LIMITS[1]}
           digits={2}
-          hint="One shared rate, so the differences come from the rules and not from where each one starts. From 3% to 6%."
+          hint="One shared rate, so the differences come from the rules and not from where each one starts. From 2% to 10%. It is also the rate under Strategy above."
         />
       </div>
       <Fold summary="What each strategy does">

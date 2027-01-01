@@ -23,7 +23,8 @@
 
   const sim = $derived(app.sim.data);
   const range = $derived(sim?.replayRange ?? null);
-  const floor = $derived(sim?.floor ?? app.floor);
+  const split = $derived(sim ? sim.rule === 'combined' : app.combined);
+  const floor = $derived(sim?.floor ?? (app.combined ? app.floor : 0));
   const horizon = $derived(sim?.horizon ?? app.thisYear.horizon);
   const badYear = $derived(sim?.badYear?.startYear ?? null);
 
@@ -66,15 +67,15 @@
 
   const basis = $derived(app.plan.shock.basis === 'real' ? 'real' : 'nominal');
   const statusWord = (r: YearRow): string => {
-    if (r.failed) return 'floor not paid';
-    if (r.ranOut) return 'ran out';
+    if (r.failed && floor > 0) return 'floor not paid';
+    if (r.failed || r.ranOut) return 'ran out';
     if (r.status === 'shock') return `shock: ${percentShort(r.bonusShare, 0)} of the bonus`;
     if (r.status === 'recovery') return `recovery: ${percentShort(r.bonusShare, 0)} of the bonus`;
     if (floor > 0 && r.spendActual <= floor + 0.005) return 'at the floor';
-    if (limitHeld(r, floor)) return `limit on cuts: ${money(r.spend)}, not ${money(Math.max(r.target, floor))}`;
+    if (split && limitHeld(r, floor)) return `limit on cuts: ${money(r.spend)}, not ${money(Math.max(r.target, floor))}`;
     return 'normal';
   };
-  const limitYears = $derived(rows.filter((r) => limitHeld(r, floor)));
+  const limitYears = $derived(split ? rows.filter((r) => limitHeld(r, floor)) : []);
   const bonusPaid = (r: YearRow) => Math.max(0, r.spendActual - Math.min(r.base, r.spendActual));
 
   const shockYears = $derived(rows.filter((r) => r.status === 'shock').map((r) => r.year).filter((y): y is number => y !== null));
@@ -83,10 +84,10 @@
   const shockLines = $derived(
     rows.map((r, i) => (r.status === 'normal' ? null : `${r.year ?? `age ${r.age}`}: ${shockWords(rows, i, basis)}`)).filter((x): x is string => x !== null),
   );
-  const summary = $derived(shown ? replaySummary(shown, floor) : '');
+  const summary = $derived(shown ? replaySummary(shown, floor, split) : '');
   const lastRow = $derived(rows.length ? rows[rows.length - 1] : null);
 
-  const label = $derived(shown ? `Spending each year for the ${shown.startYear} start year, base and bonus. ${summary}` : 'Replay chart. No result yet.');
+  const label = $derived(shown ? `Spending each year for the ${shown.startYear} start year${split ? ', base and bonus' : ''}. ${summary}` : 'Replay chart. No result yet.');
   const balLabel = $derived(
     shown && lastRow ? `Portfolio balance for the ${shown.startYear} start year, from ${money(rows[0].balance, 1000)} to ${money(lastRow.endBalance, 1000)}.` : 'Balance chart.',
   );
@@ -118,18 +119,22 @@
     ),
   );
   const m = (v: unknown) => money(typeof v === 'number' ? v : NaN);
-  const cols: Column<TRow>[] = [
+  const cols = $derived<Column<TRow>[]>([
     { key: 'age', label: 'Age', align: 'left' },
     { key: 'year', label: 'Year' },
     { key: 'ret', label: 'Return after inflation', format: (v) => percent(v as number, 1) },
     { key: 'balance', label: 'Balance at the start', format: m },
-    { key: 'base', label: 'Base', format: m },
-    { key: 'bonus', label: 'Bonus paid', format: m },
+    ...(split
+      ? [
+          { key: 'base', label: 'Base', format: m },
+          { key: 'bonus', label: 'Bonus paid', format: m },
+        ]
+      : []),
     { key: 'spend', label: 'Spending', format: m },
     { key: 'withdrawal', label: 'Withdrawal', format: m },
-    { key: 'status', label: 'What happened', align: 'left' },
-  ];
-  const lead = $derived(summary || 'Walk through one past start year, year by year: base, bonus and balance.');
+    { key: 'status', label: 'What happened', align: 'left' as const },
+  ]);
+  const lead = $derived(summary || 'Walk through one past start year, year by year.');
 </script>
 
 <Section id="replay" title="Replay one start year" {lead} busy={(app.replay.status === 'running' || !current) && !!app.replay.data}>
@@ -167,16 +172,15 @@
       <IncomeNote />
       <Legend
         items={[
-          { kind: 'base', label: 'Base' },
-          { kind: 'bonus', label: 'Bonus paid' },
+          ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus paid' }] : [{ kind: 'compare' as const, label: 'Spending' }]),
           ...(floor > 0 ? [{ kind: 'floor' as const, label: 'Floor' }] : []),
-          ...(rows.some((r) => r.failed) ? [{ kind: 'bad' as const, label: '× Floor not paid' }] : []),
+          ...(rows.some((r) => r.failed) ? [{ kind: 'bad' as const, label: floor > 0 ? '× Floor not paid' : '× Not paid in full' }] : []),
         ]}
       />
       {#if shockYears.length || recoveryYears.length}
         <p class="marks small"><span aria-hidden="true">▼</span> shock year (less of the bonus after a fall) · <span aria-hidden="true">▽</span> recovery year</p>
       {/if}
-      <ReplayBars {rows} {floor} {label} bind:index describedby="replay-readout" />
+      <ReplayBars {rows} {floor} {split} {label} bind:index describedby="replay-readout" />
       <Readout id="replay-readout" active={sel !== null}>
         {#if sel !== null}
           {@render yearLine(rows[sel])}
@@ -214,7 +218,7 @@
         {#if badYear !== null}
           <p>{badYear} is the start year whose average spending over the plan was nearest the 10th percentile of all start years: a typical bad case, not the worst.</p>
         {/if}
-        <p>
+        {#if split}<p>
           {#if !(app.plan.shock.on && floor > 0)}
             The shock rule is off, so every year pays the full bonus the rule works out.
           {:else if !(shockYears.length || recoveryYears.length)}
@@ -223,7 +227,7 @@
           {#if app.plan.cutLimit.on && !limitYears.length}
             The limit on cuts ({percentShort(app.plan.cutLimit.maxCut, 0)}) never raised spending in this start year.
           {/if}
-        </p>
+        </p>{/if}
       </Fold>
 
       <DataTable caption={`The ${shown.startYear} start year, today’s dollars`} columns={cols} rows={tableRows} />
@@ -232,8 +236,8 @@
 </Section>
 
 {#snippet yearLine(r: YearRow)}
-  <strong>Age {r.age}</strong>{r.year !== null ? ` (${r.year})` : ''}: spending {money(r.spendActual, 100)} = base {money(Math.min(r.base, r.spendActual), 100)} + bonus
-  {money(bonusPaid(r), 100)}; {statusWord(r)}; balance {money(r.balance, 1000)}; return {percent(r.realReturn, 1)} after inflation.
+  <strong>Age {r.age}</strong>{r.year !== null ? ` (${r.year})` : ''}: spending {money(r.spendActual, 100)}{#if split}{' '}= base {money(Math.min(r.base, r.spendActual), 100)} + bonus
+  {money(bonusPaid(r), 100)}{/if}; {statusWord(r)}; balance {money(r.balance, 1000)}; return {percent(r.realReturn, 1)} after inflation.
 {/snippet}
 
 <style>

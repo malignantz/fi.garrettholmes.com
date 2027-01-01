@@ -23,6 +23,9 @@ export function floorStops(portfolio: number): number[] {
   return Array.from({ length: 71 }, (_, i) => Math.round((p * i) / 1000));
 }
 
+/** Starting rates: 2% to 10%, a tenth of a percent at a time. */
+export const RATE_STOPS: readonly number[] = Array.from({ length: 81 }, (_, i) => (20 + i) / 1000);
+
 /** The stop nearest a value: where the thumb sits for a typed amount. */
 export function nearestStop(stops: readonly number[], value: number): number {
   let best = 0;

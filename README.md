@@ -1,6 +1,6 @@
 Projects Key: `project:fi-garrettholmes`
 
-# Base & Bonus — a withdrawal calculator
+# Withdrawal Calculator
 
 **Live:** https://fi.garrettholmes.com
 
@@ -35,7 +35,7 @@ data, what was tested and what did not hold up.
 | `src/engine/ss/` | Social Security benefit calculation. |
 | `research/` | The independent Python implementation and the data build (`README.md` inside). |
 | `tests/reference/` | Cases exported by the Python code; the TypeScript engine must match them to the cent. |
-| `src/lib/`, `src/methodology/` | The page (Svelte 5). |
+| `src/lib/`, `src/base-and-bonus/`, `src/methodology/` | The three pages (Svelte 5): calculator, Base & Bonus explained, methodology. |
 | `src/data/` | Returns data, dated market values, Social Security tables (`README.md` has licences). |
 | `CHANGELOG.md` | Rule versions. |
 

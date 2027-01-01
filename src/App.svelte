@@ -64,7 +64,7 @@
 
 <a class="skip-link" href="#answer">Skip to the answer</a>
 
-<Header mode={app.mode} onmode={(m) => app.setMode(m)}>
+<Header>
   {#snippet plans()}<PlansMenu />{/snippet}
 </Header>
 
@@ -78,18 +78,12 @@
     </div>
   {/if}
 
-  <div class="bench">
-    <div class="rail">
-      <Dials />
-      <Assumptions />
-    </div>
-    <div class="work">
-      <Hero />
-      {#if app.mode === 'january'}<div class="january-slot"><JanuaryPanel /></div>{/if}
-      <Stage />
-      <Panels />
-    </div>
-  </div>
+  <Dials />
+  <Assumptions />
+  <Hero />
+  {#if app.mode === 'january'}<div class="january-slot"><JanuaryPanel /></div>{/if}
+  <Stage />
+  <Panels />
 </main>
 
 <Footer />
@@ -102,40 +96,7 @@
   .page-notices {
     padding-top: 16px;
   }
-  /* Phones: the answer, the main controls, then the picture. */
-  .bench {
-    display: flex;
-    flex-direction: column;
-    padding-top: 14px;
-  }
-  .rail,
-  .work {
-    display: contents;
-  }
-  .work > :global(.answer) {
-    order: -1;
-  }
-  @media (min-width: 960px) {
-    .bench {
-      display: grid;
-      grid-template-columns: 320px minmax(0, 1fr);
-      gap: 48px;
-      align-items: start;
-      padding-top: 22px;
-    }
-    .rail {
-      display: block;
-      position: sticky;
-      top: 16px;
-      max-height: calc(100vh - 32px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      padding: 0 8px 24px 2px;
-    }
-    .work {
-      display: block;
-      min-width: 0;
-    }
+  main {
+    padding-top: 20px;
   }
 </style>

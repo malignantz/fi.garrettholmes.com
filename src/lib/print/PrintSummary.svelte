@@ -6,6 +6,7 @@
 <script lang="ts">
   import { app } from '../state/app.svelte';
   import { decimal, money, moneyCompact, moneyHero, percent, percentShort, years } from '../format';
+  import { ruleText } from '../sections/parts/rules';
   import { RULE_VERSION, SITE_NAME, SITE_URL } from '../site';
   import { statusSentence } from '../hero/status';
   import { shockWords } from '../plans/diff';
@@ -19,6 +20,12 @@
   const sim = $derived(app.sim.data);
   const m = app.market;
   const fm = $derived(futureMoney(r));
+  const split = $derived(app.combined);
+  const spend = $derived(app.firstYear.spend);
+  const withdrawal = $derived(app.firstYear.withdrawal);
+  const rule = $derived(ruleText(app.strategy, app.rate));
+  /** Only base and bonus has a floor. */
+  const floor = $derived(split ? t.floor : 0);
   const bonusPaid = $derived(Math.max(r.spend - r.base, 0));
   const status = $derived(statusSentence(r, p, app.mode, app.floor));
   const printed = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -39,25 +46,30 @@
     return out.length ? out.join('; ') : 'none';
   });
 
+  const ruleRows = (): [string, string][] => [
+    ['Floor', p.floorOn ? `${money(t.floor)} a year` : 'off'],
+    ['Tilt; base growth', `${percentShort(p.tilt, 0)}; ${percentShort(p.baseGrowth, 1)} a year`],
+    ['Limit on cuts', p.cutLimit.on ? `at most ${percentShort(p.cutLimit.maxCut, 0)} a year below last year’s planned spending; no cap on rises` : 'off'],
+    ['Shock rule', shockWords(p)],
+  ];
+
   const inputs = $derived.by(() => {
     const rows: [string, string][] = [
+      ['Strategy', rule.name],
       ['Portfolio', money(p.portfolio)],
       ['Age, plan to', p.person2 ? `${p.person1.age} to ${p.person1.planToAge}; partner ${p.person2.age} to ${p.person2.planToAge}` : `${p.person1.age} to ${p.person1.planToAge}`],
       ['Holding', `${percentShort(p.stockShare, 0)} stocks (${percentShort(p.usShare, 0)} US), ${percentShort(1 - p.stockShare, 0)} bonds`],
       ['US CAPE', `${decimal(p.capeUS, 1)}${Math.abs(p.capeUS - m.capeUS.value) < 1e-9 ? ` (Shiller, ${when(m.capeUS.asOf)})` : ' (your figure)'}${m.capeUS.stale ? ' — over a year old' : ''}`],
       ['Ex-US CAPE', `${decimal(p.capeEx, 1)}${Math.abs(p.capeEx - m.capeEx.value) < 1e-9 ? ` (Siblis, ${when(m.capeEx.asOf)})` : ' (your figure)'}${m.capeEx.stale ? ' — over a year old' : ''}`],
       ['Fees', `${percentShort(p.fee, 2)} a year`],
-      ['Floor', p.floorOn ? `${money(t.floor)} a year` : 'off'],
-      ['Tilt; base growth', `${percentShort(p.tilt, 0)}; ${percentShort(p.baseGrowth, 1)} a year`],
-      ['Limit on cuts', p.cutLimit.on ? `at most ${percentShort(p.cutLimit.maxCut, 0)} a year below last year’s planned spending; no cap on rises` : 'off'],
-      ['Shock rule', shockWords(p)],
+      ...(split ? ruleRows() : []),
       ['Social Security', ss],
     ];
     if (p.otherIncome.length) rows.push(['Other income', `${p.otherIncome.length} ${p.otherIncome.length === 1 ? 'row' : 'rows'}`]);
     if (p.oneOffs.length) rows.push(['One-offs', `${p.oneOffs.length} dated ${p.oneOffs.length === 1 ? 'row' : 'rows'}`]);
     if (p.taxRate > 0) rows.push(['Tax rate (rough)', percentShort(p.taxRate, 1)]);
     if (p.haircut > 0) rows.push(['Return haircut (tests)', `${percentShort(p.haircut, 2).replace('%', '')} points off every past year`]);
-    if (app.mode === 'january') {
+    if (split && app.mode === 'january') {
       const j = p.january;
       rows.push(['Last year’s base', j.lastYearBase === null ? 'not entered' : `${money(j.lastYearBase)} (${app.year - 1} dollars)`]);
       rows.push(['Last year’s planned spending', j.lastYearPlanned === null ? 'not entered: the limit on cuts does not apply this year' : `${money(j.lastYearPlanned)} (${app.year - 1} dollars)`]);
@@ -92,7 +104,7 @@
     if (!sim || sim.percentiles.ages.length < 2) return null;
     const pc = sim.percentiles;
     const ages = pc.ages;
-    const yt = zeroTicks(Math.max(...pc.spend.p90, t.floor, 1) * 1.02, 3);
+    const yt = zeroTicks(Math.max(...pc.spend.p90, floor, 1) * 1.02, 3);
     const top = yt[yt.length - 1] || 1;
     const x = (i: number) => PAD.l + (i / (ages.length - 1)) * (CW - PAD.l - PAD.r);
     const y = (v: number) => CH - PAD.b - (Math.max(v, 0) / top) * (CH - PAD.t - PAD.b);
@@ -105,7 +117,7 @@
       if (a % 10 === 0) ticks.push({ x: x(i), label: String(a) });
     });
     const yTicks = yt.map((v) => ({ y: y(v), label: moneyCompact(v) }));
-    return { band, median, floorY: t.floor > 0 ? y(t.floor) : null, ticks, yTicks };
+    return { band, median, floorY: floor > 0 ? y(floor) : null, ticks, yTicks };
   });
 
   const risk = $derived(sim?.risk ?? null);
@@ -118,16 +130,16 @@
   </header>
 
   <p class="ps-figure">
-    You could spend <strong>{moneyHero(r.spend)}</strong> in {app.year}{app.mode === 'january' ? ' (January check-in)' : ''}.
+    You could spend <strong>{moneyHero(spend)}</strong> in {app.year}{split && app.mode === 'january' ? ' (January check-in)' : ''}.
   </p>
   <p class="ps-split">
-    <span class="sw sw-base"></span>{moneyHero(r.base)} base + <span class="sw sw-bonus"></span>{moneyHero(bonusPaid)} bonus ·
-    {money(r.spend / 12, 10)} a month · withdraw {moneyHero(r.withdrawal)}{r.withdrawalShare !== null ? `, ${percent(r.withdrawalShare, 1)} of the portfolio` : ''}
-    {#if p.taxRate > 0} · about {moneyHero(t.afterTax.spend)} after a rough {percentShort(p.taxRate, 1)} tax{/if}
+    {#if split}<span class="sw sw-base"></span>{moneyHero(r.base)} base + <span class="sw sw-bonus"></span>{moneyHero(bonusPaid)} bonus ·{/if}
+    {money(spend / 12, 10)} a month · withdraw {moneyHero(withdrawal)}{p.portfolio > 0 ? `, ${percent(withdrawal / p.portfolio, 1)} of the portfolio` : ''}
+    {#if p.taxRate > 0} · about {moneyHero(spend * (1 - p.taxRate))} after a rough {percentShort(p.taxRate, 1)} tax{/if}
   </p>
-  <p class="ps-status"><strong>{status.title}</strong> {status.body} All amounts are in today’s dollars.
-    {#if p.floorOn && t.floor > 0}The base and bonus name the parts of the figure; what holds is the floor{p.cutLimit.on ? ' and the limit on cuts' : ''}, and only as long as the money lasts.{/if}</p>
-  {#if fm.warn}
+  <p class="ps-status">{#if split}<strong>{status.title}</strong> {status.body}{:else}{rule.what}{/if} All amounts are in today’s dollars.
+    {#if p.floorOn && floor > 0}The base and bonus name the parts of the figure; what holds is the floor{p.cutLimit.on ? ' and the limit on cuts' : ''}, and only as long as the money lasts.{/if}</p>
+  {#if split && fm.warn}
     <p class="ps-status"><strong>Spent before it arrives.</strong> Outside money still to come is worth {money(fm.future, 1000)} today,
       {percent(fm.share, 0)} of total wealth, and the rule spends it from this year.</p>
   {/if}
@@ -139,12 +151,12 @@
         {#each inputs as [k, v] (k)}<dt>{k}</dt><dd>{v}</dd>{/each}
       </dl>
     </section>
-    <section>
+    {#if split}<section>
       <h2>The working, in brief</h2>
       <dl>
         {#each working as [k, v] (k)}<dt>{k}</dt><dd>{v}</dd>{/each}
       </dl>
-    </section>
+    </section>{/if}
   </div>
 
   <section class="ps-past">
@@ -152,8 +164,10 @@
     {#if sim && risk}
       <p>
         Across {pastRecordWords(sim)}, {ssCondition(p)}:
-        {#if t.floor > 0}
+        {#if floor > 0}
           spending fell to the floor in {risk.floorTouches.length}; the floor could not be paid in {risk.failed.length}.
+        {:else}
+          the money would have run out in {risk.ranOut.length}.
         {/if}
         {#if risk.lowestSpend}Lowest year {moneyHero(risk.lowestSpend.value)}{risk.lowestSpend.startYear !== null ? ` (${risk.lowestSpend.startYear} start, age ${risk.lowestSpend.age})` : ''}.{/if}
         {#if risk.largestCut}Largest one-year cut {percent(risk.largestCut.share, 0)}{risk.largestCut.startYear !== null ? ` (${risk.largestCut.startYear} start, age ${risk.largestCut.age})` : ''}.{/if}
@@ -173,7 +187,7 @@
           {/if}
           {#each chart.ticks as tk (tk.x)}<text x={tk.x} y={CH - 6} class="tk mid">{tk.label}</text>{/each}
         </svg>
-        <p class="ps-legend">Spending a year by age: shaded, 10th to 90th percentile of past start years (9 in 10 did better than the lower edge); line, the median; dashed, the floor.</p>
+        <p class="ps-legend">Spending a year by age: shaded, 10th to 90th percentile of past start years (9 in 10 did better than the lower edge); line, the median{floor > 0 ? '; dashed, the floor' : ''}.</p>
       {/if}
     {:else}
       <p>The past record was still being worked out when this was printed.</p>
