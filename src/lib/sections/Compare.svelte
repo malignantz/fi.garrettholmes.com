@@ -12,6 +12,7 @@
   import type { Column } from '../ui/table';
   import CompareDots from './parts/CompareDots.svelte';
   import type { DotRow } from './parts/CompareDots.svelte';
+  import IncomeNote from './parts/IncomeNote.svelte';
   import Legend from './parts/Legend.svelte';
   import Readout from './parts/Readout.svelte';
   import SlotNote from './parts/SlotNote.svelte';
@@ -256,6 +257,7 @@
     />
   </div>
 
+  <IncomeNote />
   <SlotNote status={slot.status} error={slot.error} hasData={!!c} what="five rules over the past start years" />
   {#if c && n === 0}
     <p>No past start year is long enough for this plan, so there is nothing to compare. A shorter plan fits more of the record.</p>

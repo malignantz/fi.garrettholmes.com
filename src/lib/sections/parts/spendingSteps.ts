@@ -1,8 +1,10 @@
 // Why a level withdrawal does not draw a level line: the spending charts show the withdrawal plus
 // outside income. No DOM, so it is unit-tested (spendingSteps.test.ts).
+import { planHorizon, planStreams } from '../../../engine/plan';
+import type { Plan } from '../../../engine/plan';
 import type { StreamInput } from '../../../engine/types';
 import type { ChartMark } from '../../charts/AgeChart.svelte';
-import { money } from '../../format';
+import { money, percentShort } from '../../format';
 import { listWords } from '../../charts/scale';
 
 export interface IncomeStart {
@@ -20,6 +22,27 @@ export function incomeStarts(streams: readonly StreamInput[], years: number): In
       return at > 0 ? [{ at, label: s.label.replace(/ \(person \d\)$/, '') || 'Other income', amount: s.values[at] }] : [];
     })
     .sort((a, b) => a.at - b.at);
+}
+
+/**
+ * The outside income inside the plan's spending, in words, or '' if there is none:
+ * "Social Security of $17,300 a year from age 67 (80% of the full benefit)".
+ */
+export function incomeWords(plan: Plan): string {
+  const years = planHorizon(plan);
+  const age = (k: number) => plan.person1.age + k;
+  const parts = planStreams(plan).recurring.flatMap((s) => {
+    const vals = s.values.slice(0, years);
+    const at = vals.findIndex((v) => v > 0);
+    if (at < 0) return [];
+    const who = /^Social Security \(person (\d)\)$/.exec(s.label)?.[1];
+    const partner = who === '2';
+    const share = who ? plan.socialSecurity[partner ? 'person2' : 'person1'].countedShare : 1;
+    const name = who ? (partner ? 'your partner’s Social Security' : 'Social Security') : s.label || 'other income';
+    const when = at === 0 ? '' : partner ? ` from when you are ${age(at)}` : ` from age ${age(at)}`;
+    return [`${name} of ${money(vals[at], 100)} a year${when}${share < 1 ? ` (${percentShort(share, 0)} of the full benefit)` : ''}`];
+  });
+  return listWords(parts);
 }
 
 /** One mark per year in which income begins. */

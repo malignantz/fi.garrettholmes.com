@@ -170,6 +170,8 @@ changes are in `CHANGELOG.md`.
   down. The withdrawal is level; the line is withdrawal plus outside income. The charts now mark the
   year income starts and the year the drawn strategy runs out, and a sentence under the chart says
   what the steps are. The total stays the thing plotted, because it is what a reader would live on.
+  Above the charts in Years ahead, Compare strategies and the replay, a line says how much Social Security (or other
+  income) is inside the spending figures, and links to the input.
 - **D40. Results in five groups, one on screen at a time; explanation folded, caveats not.** The page
   was one scroll of ten sections (about 13,700px and 4,500 words on a laptop) and the owner found it
   busy. The sections are now grouped by what a reader asks: years ahead, past record, compare rules,

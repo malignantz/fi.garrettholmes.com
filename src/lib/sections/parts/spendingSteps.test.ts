@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fixedLineNote, incomeMarks, incomeStarts, withdrawalDrop } from './spendingSteps';
+import { defaultPlan } from '../../../engine/plan';
+import { fixedLineNote, incomeMarks, incomeStarts, incomeWords, withdrawalDrop } from './spendingSteps';
 
 const ss = { label: 'Social Security (person 1)', values: [0, 0, 17_000, 17_000, 17_000] };
 const income = ss.values;
@@ -15,6 +16,16 @@ describe('steps in the fixed rule’s line', () => {
     const two = incomeStarts([ss, { label: 'Pension', values: [0, 0, 5_000, 5_000, 5_000] }], 5);
     expect(incomeMarks(two)).toEqual([{ at: 2, label: 'Outside income starts' }]);
     expect(incomeMarks(incomeStarts([ss, ss], 5))).toEqual([{ at: 2, label: 'Social Security starts' }]);
+  });
+  it('names the income inside the spending figures', () => {
+    const p = defaultPlan(2027);
+    p.socialSecurity.person1 = { mode: 'known', monthlyBenefitAtClaim: 1_000, claimAge: 67, countedShare: 0.8 };
+    expect(incomeWords(p)).toBe('Social Security of $9,600 a year from age 67 (80% of the full benefit)');
+    p.otherIncome = [{ label: 'Pension', amount: 5_000, person: 1, startAge: p.person1.age, endAge: null, countedShare: 1 }];
+    expect(incomeWords(p)).toContain(' and Pension of $5,000 a year');
+    p.otherIncome = [];
+    p.socialSecurity.person1.mode = 'none';
+    expect(incomeWords(p)).toBe('');
   });
   it('tells a smaller withdrawal from a change in income', () => {
     expect(withdrawalDrop([40_000, 40_000, 57_000, 57_000, 57_001], income)).toBeNull();

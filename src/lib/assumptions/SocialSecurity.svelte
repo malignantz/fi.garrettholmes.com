@@ -18,7 +18,7 @@
   ];
 </script>
 
-<Group label="Social Security" summary={ssSummary(p)}>
+<Group id="social-security" label="Social Security" summary={ssSummary(p)}>
   {#each people as who (who)}
     {#if people.length > 1}<h3 class="subhead">{who === 'person1' ? 'You' : 'Your partner'}</h3>{/if}
     <Segmented

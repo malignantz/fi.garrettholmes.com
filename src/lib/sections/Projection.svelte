@@ -13,6 +13,7 @@
   import type { Column } from '../ui/table';
   import AgeChart from '../charts/AgeChart.svelte';
   import type { ChartLine } from '../charts/AgeChart.svelte';
+  import IncomeNote from './parts/IncomeNote.svelte';
   import Legend from './parts/Legend.svelte';
   import type { LegendItem } from './parts/Legend.svelte';
   import Readout from './parts/Readout.svelte';
@@ -187,6 +188,7 @@
         </Notice>
       {/if}
       <div class={['chart-wrap', { stale: slot.status === 'running' }]}>
+        <IncomeNote />
         <Legend items={legend} />
         <AgeChart xs={ages} band={{ lo: pc.spend.p10, hi: pc.spend.p90 }} {lines} marks={incomeMarks(starts)} {floor} {label} bind:index describedby="projection-readout" />
         <Readout id="projection-readout" active={sel !== null}>

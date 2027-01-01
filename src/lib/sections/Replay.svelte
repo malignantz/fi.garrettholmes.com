@@ -11,6 +11,7 @@
   import type { Column } from '../ui/table';
   import type { YearRow } from '../../engine/types';
   import AgeChart from '../charts/AgeChart.svelte';
+  import IncomeNote from './parts/IncomeNote.svelte';
   import Legend from './parts/Legend.svelte';
   import Readout from './parts/Readout.svelte';
   import ReplayBars from './parts/ReplayBars.svelte';
@@ -163,6 +164,7 @@
         </Notice>
       {/if}
 
+      <IncomeNote />
       <Legend
         items={[
           { kind: 'base', label: 'Base' },
