@@ -24,6 +24,8 @@
     { value: 'cliff', label: 'All-or-nothing' },
   ];
   const gradStart = DEFAULT_SHOCK.gradStart ?? 0.1;
+  // Research B5 (default plan, 81 start years): tight limits on cuts made plans fail.
+  const tight = $derived(p.cutLimit.on && p.cutLimit.maxCut < 0.1 - 1e-9);
 </script>
 
 <Group label="Floor and spending shape" summary={floorSummary(p)}>
@@ -75,6 +77,35 @@
   />
 
   <Switch
+    label="Limit on cuts"
+    checked={p.cutLimit.on}
+    onchange={(on) => (app.plan.cutLimit.on = on)}
+    hint="On by default. In a year after a bad market, planned spending falls by at most this much from last year’s, even if the plan’s figure falls further. The floor still wins, and the limit never plans more than the portfolio holds. It creates no money: what it holds up is spent from later years. It does not cap rises."
+  />
+  {#if p.cutLimit.on}
+    <PercentField
+      label="Largest cut in one year"
+      unit="below last year’s planned spending"
+      bind:value={app.plan.cutLimit.maxCut}
+      min={PLAN_LIMITS.maxCut[0]}
+      max={PLAN_LIMITS.maxCut[1]}
+      digits={0}
+      hint="Default 25%. It compares with last year’s planned spending after inflation. With 25% the default plan had the same failures and the same highest floor as with no limit in the past start years tested, and its largest one-year cut fell from 39% to 25%."
+    />
+    {#if tight}
+      <p class="field-note warn">
+        A tight limit can make the plan fail. This plan already spends what the portfolio can pay to the end, so spending held up for
+        long in a falling market spends money meant for later. In the past, in the default plan, a 5% limit made 12 of the 81 start
+        years fail (none fail with 25% or no limit) and lowered the highest floor that never failed from $31,500 to $17,200; a 3%
+        limit made 56 fail. Nothing tighter than 7.5% was free of failures. The results on this page use your setting: see how bad it got.
+      </p>
+    {/if}
+    {#if p.shock.on && p.floorOn}
+      <p class="field-note">The limit acts on the year’s total before the shock rule, so it does not stop the shock rule’s own cut: with Gradual on, the default plan’s worst one-year cut was 49% with or without the limit.</p>
+    {/if}
+  {/if}
+
+  <Switch
     label="Pay less of the bonus after a bad market year"
     checked={p.shock.on}
     disabled={!p.floorOn}
@@ -89,7 +120,7 @@
       options={shockVariants}
       value={p.shock.variant}
       onchange={(v) => (app.plan.shock.variant = v)}
-      hint={`Gradual: after a fall of more than ${percentShort(gradStart, 0)}, less of the bonus is paid, down to none after a fall of ${percentShort(p.shock.deep, 0)}. All-or-nothing: after a fall of ${percentShort(p.shock.bunker, 0)} or more, the base only. After a fall of ${percentShort(p.shock.deep, 0)} or more, both pay half the bonus the year after. In the default plan the worst one-year cut in the past was 39% with this off, 49% with Gradual and 65% with All-or-nothing.`}
+      hint={`Gradual: after a fall of more than ${percentShort(gradStart, 0)}, less of the bonus is paid, down to none after a fall of ${percentShort(p.shock.deep, 0)}. All-or-nothing: after a fall of ${percentShort(p.shock.bunker, 0)} or more, the base only. After a fall of ${percentShort(p.shock.deep, 0)} or more, both pay half the bonus the year after. In the default plan the worst one-year cut in the past was 25% with this off (39% with the limit on cuts off too), 49% with Gradual and 65% with All-or-nothing; the limit on cuts does not stop these.`}
     />
     <p class="field-note">
       {#if p.shock.variant === 'cliff'}

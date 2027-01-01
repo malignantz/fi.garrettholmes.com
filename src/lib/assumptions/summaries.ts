@@ -15,13 +15,19 @@ export function portfolioSummary(p: Plan, r: number): string {
   return `${mix}, ${percentShort(p.usShare, 0)} of them US · ${ret}`;
 }
 
+/** "cuts limited to 25%" or "no limit on cuts". */
+export function cutLimitSummary(p: Plan): string {
+  return p.cutLimit.on ? `cuts limited to ${percentShort(p.cutLimit.maxCut, 0)}` : 'no limit on cuts';
+}
+
 export function floorSummary(p: Plan): string {
   const tilt = `tilt ${percentShort(p.tilt, 0)}`;
-  if (!p.floorOn) return `no floor · ${tilt} · shock rule off`;
+  const lim = cutLimitSummary(p);
+  if (!p.floorOn) return `no floor · ${tilt} · ${lim} · shock rule off`;
   const f = effectiveFloor(p);
   const fl = p.floorFollowsPortfolio ? `floor ${money(f, 100)} (${percentShort(p.floorShare, 1)} of the portfolio)` : `floor ${money(f, 100)}`;
   const shock = !p.shock.on ? 'shock rule off' : p.shock.variant === 'cliff' ? 'shock rule on, all-or-nothing' : 'shock rule on, gradual';
-  return `${fl} · ${tilt} · ${shock}`;
+  return `${fl} · ${tilt} · ${lim} · ${shock}`;
 }
 
 function ssOne(s: SocialSecurityPlan): string {

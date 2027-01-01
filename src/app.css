@@ -361,6 +361,9 @@ fieldset.field > .field-head legend {
   font-size: 0.85rem;
   color: var(--muted);
 }
+.field-note.warn {
+  color: var(--bad);
+}
 .field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

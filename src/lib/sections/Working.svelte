@@ -17,6 +17,8 @@
   const inputs = $derived(planToEngine(p, { january }).inputs);
   const basePrev = $derived(typeof inputs.basePrev === 'number' ? inputs.basePrev : null);
   const pct = (x: number) => percent(x, 2);
+  const cl = $derived(r.cutLimit);
+  const keep = $derived(cl.maxCut === null ? '' : percentShort(1 - cl.maxCut, 0));
 
   const streams = $derived(
     (r.pvByStream ?? [])
@@ -143,7 +145,30 @@
       <span class="w-how">total wealth × payment factor × tilt {percentShort(p.tilt, 0)}</span>
       <span class="w-val">{money(r.target)}</span>
     </li>
-    {#if Math.abs(r.total - r.target) > 0.5}
+    {#if cl.on && cl.maxCut !== null}
+      <li class={{ 'w-key': cl.bound }}>
+        <span class="w-what">Limit on cuts</span>
+        <span class="w-how">
+          {#if cl.spendPrev === null}
+            {#if january}
+              last year’s planned spending is not entered, so the limit cannot apply this year
+            {:else}
+              Explore treats this as the plan’s first year, with no last year to compare with, so the limit does not apply to this
+              figure; it applies in every later year of the projection and the replay
+            {/if}
+          {:else if cl.bound && cl.stoppedAtMoney}
+            target {money(r.target)}, limited to {keep} of last year’s {money(cl.spendPrev)} = {money(cl.lowest ?? 0)}, but the portfolio and
+            this year’s income hold only {money(cl.available)}, so the total is held at that
+          {:else if cl.bound}
+            target {money(r.target)}, limited to {keep} of last year’s {money(cl.spendPrev)} = {money(r.total)}
+          {:else}
+            {keep} of last year’s planned spending of {money(cl.spendPrev)} (in today’s dollars) is {money(cl.lowest ?? 0)}; the target is not
+            below it, so the limit does not change it
+          {/if}
+        </span>
+        <span class="w-val">{cl.spendPrev === null ? '—' : money(r.total)}</span>
+      </li>
+    {:else if Math.abs(r.total - r.target) > 0.5}
       <li>
         <span class="w-what">Total after limits</span>
         <span class="w-how">after the collar and guardrails</span>
@@ -170,6 +195,13 @@
       <span class="w-how">base + {percentShort(r.bonusShare, 0)} of the bonus</span>
       <span class="w-val">{money(r.spend)}</span>
     </li>
+    {#if cl.held >= 0.005}
+      <li>
+        <span class="w-what">Held up by the limit on cuts</span>
+        <span class="w-how">planned spending − {money(cl.spendWithoutLimit)}, the same year worked out with the limit off; it is spent from later years</span>
+        <span class="w-val">{money(cl.held)}</span>
+      </li>
+    {/if}
     <li>
       <span class="w-what">Income this year</span>
       <span class="w-how">counted outside income arriving this year{r.oneOff !== 0 ? `, and a one-off amount of ${money(r.oneOff)}` : ''}</span>

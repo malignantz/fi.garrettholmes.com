@@ -1,10 +1,11 @@
 // The status line under the answer: what kind of year this is, in words, and why.
-// The shock rule is off by default (rule 1.0.0); when on it is 'graduated' or 'cliff'.
+// The shock rule is off by default; when on it is 'graduated' or 'cliff'. The limit on cuts (rule
+// 1.1.0, on by default) adds a sentence when it holds this year's spending up, or when it cannot apply.
 import type { Plan } from '../../engine/plan';
 import type { ThisYearResult } from '../../engine/types';
 import { DEFAULT_SHOCK } from '../../engine/defaults';
 import type { Mode } from '../persist/storage';
-import { percentShort } from '../format';
+import { money, percentShort } from '../format';
 
 export interface StatusLine {
   title: string;
@@ -24,7 +25,34 @@ function pays(share: number): string {
   return `the base and ${percentShort(share, 0)} of the bonus; the rest stays invested`;
 }
 
+/**
+ * What the limit on cuts did this year, in one or two sentences, or null when there is nothing to say.
+ * Bound: "target $X, limited to 75% of last year's $Y = $Z".
+ */
+export function cutLimitSentence(r: ThisYearResult, plan: Plan, mode: Mode): string | null {
+  const c = r.cutLimit;
+  if (!c.on || c.maxCut === null) return null;
+  const keep = percentShort(1 - c.maxCut, 0);
+  if (c.spendPrev === null) {
+    if (mode !== 'january') return null;
+    return 'The limit on cuts cannot apply this year, because last year’s planned spending is not entered.';
+  }
+  if (!c.bound || c.held < 0.005) return null;
+  if (c.stoppedAtMoney) {
+    return `The limit on cuts would hold spending at ${keep} of last year’s ${money(c.spendPrev)} (${money(c.lowest ?? 0)}), but the portfolio and this year’s income hold only ${money(c.available)}, so it holds spending at that. The plan’s own figure was ${money(c.spendWithoutLimit)}.`;
+  }
+  return `The limit on cuts holds spending at ${keep} of last year’s ${money(c.spendPrev)}: ${money(r.spend)} instead of the plan’s own figure of ${money(c.spendWithoutLimit)}. The ${money(c.held)} held up comes out of later years.`;
+}
+
 export function statusSentence(r: ThisYearResult, plan: Plan, mode: Mode, floor: number): StatusLine {
+  const base = statusBase(r, plan, mode, floor);
+  const lim = cutLimitSentence(r, plan, mode);
+  if (!lim) return base;
+  const bound = r.cutLimit.bound && r.cutLimit.held >= 0.005;
+  return { title: bound && r.status === 'normal' ? 'Limit on cuts applies.' : base.title, body: bound && r.status === 'normal' ? lim : `${base.body} ${lim}` };
+}
+
+function statusBase(r: ThisYearResult, plan: Plan, mode: Mode, floor: number): StatusLine {
   const deep = percentShort(plan.shock.deep, 0);
   const ret = plan.january.lastYearReturn;
   if (r.status === 'shock') {
@@ -40,13 +68,14 @@ export function statusSentence(r: ThisYearResult, plan: Plan, mode: Mode, floor:
       body: `The year before last the portfolio fell ${deep} or more, so this year pays ${pays(r.bonusShare)}.`,
     };
   }
+  const lim = plan.cutLimit.on ? ` (by at most ${percentShort(plan.cutLimit.maxCut, 0)} from last year’s, with the limit on cuts)` : '';
   if (!plan.floorOn || floor <= 0) {
-    return { title: 'A normal year.', body: 'With no floor there is no base, so the whole amount flexes with markets.' };
+    return { title: 'A normal year.', body: `With no floor there is no base, so the whole amount flexes with markets${lim}.` };
   }
   if (!plan.shock.on) {
     return {
       title: 'A normal year.',
-      body: 'Base and full bonus. The whole figure is worked out again each January from the balance, so after a fall it is smaller.',
+      body: `Base and full bonus. The whole figure is worked out again each January from the balance, so after a fall it is smaller${lim}.`,
     };
   }
   if (mode === 'january' && ret !== null) {
