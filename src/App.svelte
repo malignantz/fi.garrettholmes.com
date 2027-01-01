@@ -46,7 +46,7 @@
     <div class="page-notices no-print">
       {#if app.storageNote}<Notice level="caution">{app.storageNote}</Notice>{/if}
       {#each app.notices as n, i (i)}
-        <Notice level={n.level} ondismiss={() => app.dismissNotice(i)}>{n.text}{#if n.link} <a href={n.link.href} rel="noopener noreferrer">{n.link.label}</a>{/if}</Notice>
+        <Notice level={n.level} ondismiss={() => app.dismissNotice(i)}>{n.text}{#if n.link}{' '}<a href={n.link.href} rel="noopener noreferrer">{n.link.label}</a>{/if}</Notice>
       {/each}
     </div>
   {/if}

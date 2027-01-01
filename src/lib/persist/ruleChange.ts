@@ -29,7 +29,7 @@ export function ruleChangeNotice(made: string | null | undefined, what: 'plan' |
   return (
     `This ${what === 'link' ? 'shared plan' : 'plan'} was made under rule ${v}; the page now uses rule ${RULE_VERSION}, which adds a limit on cuts, on by default: ` +
     'in a year after a bad market, planned spending falls by at most 25% from last year’s. The floor still wins, and the limit never plans more than the money there is. ' +
-    'This year’s figure in Explore does not change; later years in the projection, the replay and the largest one-year cut can. ' +
-    `To see the plan as rule ${v} gave it, switch off “Limit on cuts” under Floor and spending.`
+    'In Explore this year’s figure does not change. In the January check-in it can, once last year’s planned spending is entered or filled in from the yearly log; later years in the projection, the replay and the largest one-year cut can change too. ' +
+    `To see the plan as rule ${v} gave it, switch off “Limit on cuts” under “Floor and spending shape”.`
   );
 }
