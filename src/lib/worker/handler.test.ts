@@ -94,6 +94,26 @@ describe('engine worker handler', () => {
     expect(JSON.stringify(c)).not.toMatch(/NaN|Infinity/);
   });
 
+  it('the strategy shown runs the same rule, on the same plan, as the comparison', () => {
+    const cmp = handle('compare', { plan, january: false, options: { rate: 0.035 } });
+    for (const rule of ['fixed', 'vanguard', 'gk', 'vpw'] as const) {
+      const entry = cmp.entries.find((e) => e.rule === rule)!;
+      const choice = { plan, january: false, rule, rate: 0.035 };
+      const d = handle('paths', choice);
+      const sim = handle('simulate', choice);
+      expect([d.rule, sim.rule]).toEqual([rule, rule]);
+      expect([d.floor, sim.floor]).toEqual([0, 0]);
+      expect(d.lines.filter((l) => !l.partial).map((l) => l.spend)).toEqual(entry.spend);
+      expect(sim.fixed.rows[0].spendActual).toBeCloseTo(entry.firstYear!, 6);
+      const year = d.lines[0].startYear;
+      expect(handle('replay', { ...choice, startYear: year })!.rows.map((r) => Math.round(r.spendActual))).toEqual(d.lines[0].spend);
+    }
+  });
+
+  it('runs base and bonus when no strategy is named', () => {
+    expect(handle('paths', { plan, january: false })).toEqual(handle('paths', { plan, january: false, rule: 'combined', rate: 0.07 }));
+  });
+
   it('solvers answer', () => {
     const s = handle('safeFloor', { plan, january: false });
     expect(s.value === null || s.value > 0).toBe(true);

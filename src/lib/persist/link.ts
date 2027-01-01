@@ -8,6 +8,8 @@ import { defaultPlan, sanitizePlan } from '../../engine/plan';
 import { rollJanuaryToYear } from './rollover';
 import type { Plan, PlanWarning } from '../../engine/plan';
 import { NAME_MAX } from './storage';
+import { cleanRate, cleanStrategy } from './strategy';
+import type { RuleName } from '../../engine/types';
 import { RULE_VERSION } from '../../engine/VERSION';
 import { UNVERSIONED_RULE } from './ruleChange';
 
@@ -89,12 +91,15 @@ export interface LinkPayload {
   r?: string;
   /** Plan name, if given. */
   n?: string;
+  /** Strategy shown, and its starting rate; links without them show base and bonus. */
+  s?: RuleName;
+  w?: number;
   /** Plan fields that differ from defaultPlan(y), plus ALWAYS. */
   d: Obj;
 }
 
 /** The payload for a plan (exported for tests and for showing link size). */
-export function linkPayload(plan: LinkablePlan, name?: string): LinkPayload {
+export function linkPayload(plan: LinkablePlan, name?: string, strategy?: { rule: RuleName; rate: number }): LinkPayload {
   const template = defaultPlan(plan.currentYear) as unknown as Obj;
   const source = plan as unknown as Obj;
   const d = diff(source, template);
@@ -104,20 +109,24 @@ export function linkPayload(plan: LinkablePlan, name?: string): LinkPayload {
   const payload: LinkPayload = { v: LINK_SCHEMA, y: plan.currentYear, r: RULE_VERSION, d };
   const n = typeof name === 'string' ? name.trim().slice(0, NAME_MAX) : '';
   if (n) payload.n = n;
+  if (strategy && strategy.rule !== 'combined') {
+    payload.s = strategy.rule;
+    if (strategy.rule !== 'vpw') payload.w = strategy.rate;
+  }
   return payload;
 }
 
 /** `#p=<base64url>` for the plan. Nothing is written to the address bar here. */
-export function encodePlan(plan: LinkablePlan, name?: string): string {
-  return `#${LINK_KEY}=${toBase64Url(JSON.stringify(linkPayload(plan, name)))}`;
+export function encodePlan(plan: LinkablePlan, name?: string, strategy?: { rule: RuleName; rate: number }): string {
+  return `#${LINK_KEY}=${toBase64Url(JSON.stringify(linkPayload(plan, name, strategy)))}`;
 }
 
-/** The value of `p` in a fragment such as "#p=abc" or "#x=1&p=abc"; null when absent. */
-export function fragmentValue(hash: string): string | null {
+/** The value of a key (default `p`) in a fragment such as "#p=abc" or "#x=1&p=abc"; null when absent. */
+export function fragmentValue(hash: string, key: string = LINK_KEY): string | null {
   const h = hash.startsWith('#') ? hash.slice(1) : hash;
   for (const part of h.split('&')) {
     const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i) === LINK_KEY) return part.slice(i + 1);
+    if (i > 0 && part.slice(0, i) === key) return part.slice(i + 1);
   }
   return null;
 }
@@ -130,6 +139,9 @@ export interface DecodedLink {
   warnings: PlanWarning[];
   /** Rule version the link was made under ('1.0.0' when it does not say). */
   ruleVersion: string;
+  /** Strategy the link shows, and its starting rate when it carries one. */
+  strategy: RuleName;
+  rate: number | null;
 }
 
 /**
@@ -176,5 +188,5 @@ export function decodeFragment(hash: string | null | undefined, currentYear: num
   warnings.push(...pw);
   const name = typeof payload.n === 'string' && payload.n.trim() !== '' ? payload.n.trim().slice(0, NAME_MAX) : null;
   const ruleVersion = typeof payload.r === 'string' && payload.r.length <= 20 ? payload.r : UNVERSIONED_RULE;
-  return { plan, name, warnings, ruleVersion };
+  return { plan, name, warnings, ruleVersion, strategy: cleanStrategy(payload.s) ?? 'combined', rate: cleanRate(payload.w) };
 }

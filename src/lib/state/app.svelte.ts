@@ -7,6 +7,10 @@
  *
  * Reactive state (read in markup or $derived; write `plan` fields directly, e.g. app.plan.portfolio = 2e6)
  *   app.plan            Plan (deep-reactive). Rates are decimals. Edit fields in place.
+ *   app.strategy        RuleName: the strategy shown. Set with app.setStrategy(r). app.rate is the starting
+ *                         rate shared by the fixed, Vanguard and Guyton-Klinger rules (here and compared).
+ *   app.combined        true when the strategy shown is base and bonus.
+ *   app.firstYear       { spend, withdrawal } of year one under the strategy shown, derived synchronously.
  *   app.mode            'explore' | 'january'. Set with app.setMode(m).
  *   app.year            "This year" (new Date().getFullYear()), fixed for the session.
  *   app.active          { id: string | null, name: string, source: PlanSource }
@@ -25,7 +29,7 @@
  *   app.market          MarketMeta: dated defaults (value, asOf, source, url, note, stale) for
  *                         capeUS, capeEx, bondReturn, lastYearInflation; plus asOf of the file.
  *   app.thisYear        PlanThisYear, derived synchronously: planThisYear(plan, { january: mode === 'january' }).
- *   app.floor           The floor in effect, real $ (0 when the floor is off).
+ *   app.floor           The floor in effect, real $ (0 when the floor is off). Base and bonus only.
  *   app.calculatedReturn  The calculated assumed return before fees (rGross with no override), decimal.
  *
  * Async result slots, each { status: 'idle' | 'running' | 'ready' | 'error', data, error }.
@@ -42,7 +46,8 @@
  * Actions
  *   app.start()                 Called once by App.svelte: reads a #p= link, else the working copy,
  *                               else defaults; then starts autosave and recalculation.
- *   app.setMode(mode)
+ *   app.setMode(mode)            'january' also picks base and bonus, the only strategy it applies to.
+ *   app.setStrategy(rule), app.setRate(rate)
  *   app.resetToDefaults()       Fresh default plan, unsaved, keeps the mode.
  *   app.replacePlan(plan, opts?) Swap in a plan (sanitised). opts: { name?, source?, id?, markClean? }.
  *   app.loadPlan(record)        Open a SavedPlan.
@@ -67,11 +72,13 @@
 import { untrack } from 'svelte';
 import { MARKET_DEFAULTS, staleMarketValues } from '../../engine/market';
 import type { DatedValue } from '../../engine/market';
-import { defaultPlan, effectiveFloor, planThisYear, sanitizePlan } from '../../engine/plan';
+import { defaultPlan, effectiveFloor, planThisYear, planToEngine, sanitizePlan } from '../../engine/plan';
 import type { Plan, PlanThisYear, PlanWarning } from '../../engine/plan';
-import type { PathResult, SolverResult } from '../../engine/types';
+import { simulateFixed } from '../../engine/simulate';
+import type { PathResult, RuleName, SolverResult } from '../../engine/types';
 import { estimateReturn } from '../../engine/components';
-import { decodeFragment } from '../persist/link';
+import { decodeFragment, fragmentValue } from '../persist/link';
+import { cleanRate, cleanStrategy, DEFAULT_RATE } from '../persist/strategy';
 import { ruleChangeNotice } from '../persist/ruleChange';
 import { CHANGELOG_URL } from '../site';
 import type { DecodedLink } from '../persist/link';
@@ -164,6 +171,8 @@ class AppState {
 
   plan = $state<Plan>(defaultPlan(new Date().getFullYear()));
   mode = $state<Mode>('explore');
+  strategy = $state<RuleName>('combined');
+  rate = $state(DEFAULT_RATE);
   active = $state<{ id: string | null; name: string; source: PlanSource }>({ id: null, name: 'Your plan', source: 'defaults' });
   earnings = $state<EarningsRecords>({});
   compareWithId = $state<string | null>(null);
@@ -194,6 +203,13 @@ class AppState {
   dirty = $derived(this.planJson !== this.baseline);
   unsaved = $derived(this.dirty || (this.active.id === null && (this.active.source === 'link' || this.active.source === 'file')));
   thisYear: PlanThisYear = $derived(planThisYear(this.plan, { january: this.mode === 'january' }));
+  combined = $derived(this.strategy === 'combined');
+  firstYear: { spend: number; withdrawal: number } = $derived.by(() => {
+    if (this.combined) return this.thisYear.result;
+    const { inputs } = planToEngine(this.plan, { january: false, rule: this.strategy, rate: this.rate });
+    const row = simulateFixed(inputs).rows[0];
+    return { spend: row?.spendActual ?? 0, withdrawal: row?.withdrawal ?? 0 };
+  });
   floor = $derived(effectiveFloor(this.plan));
   calculatedReturn = $derived(
     estimateReturn({
@@ -228,16 +244,20 @@ class AppState {
   start(): void {
     if (this.started) return;
     this.started = true;
-    const link = typeof location !== 'undefined' ? decodeFragment(location.hash, this.year) : null;
-    if (link) {
-      this.setPlanFromLink(link);
-      // Later edits must not look like the link, so the fragment goes (decision D22).
+    const hash = typeof location !== 'undefined' ? location.hash : '';
+    const link = decodeFragment(hash, this.year);
+    /** "#strategy=fixed": a link from another page of this site that only picks the strategy. */
+    const asked = cleanStrategy(fragmentValue(hash, 'strategy'));
+    // Later edits must not look like the link, so the fragment goes (decision D22).
+    if (link || asked) {
       try {
         history.replaceState(history.state, '', location.pathname + location.search);
       } catch {
         // ignore
       }
-    } else {
+    }
+    if (link) this.setPlanFromLink(link);
+    else {
       const w = this.store.loadWorking();
       if (w) {
         const saved = w.savedId ? this.store.get(w.savedId) : null;
@@ -245,6 +265,8 @@ class AppState {
         const orphan = !saved && (w.source === 'working' || w.source === 'saved' || w.savedId !== null);
         this.plan = w.plan;
         this.mode = w.mode;
+        this.rate = w.rate ?? DEFAULT_RATE;
+        this.setStrategy(w.strategy ?? 'combined');
         this.earnings = w.earnings ?? saved?.earnings ?? {};
         this.active = { id: saved ? saved.id : null, name: saved ? saved.name : w.name, source: saved ? 'saved' : orphan ? 'working' : w.source };
         // Unsaved edits to a saved plan stay marked as unsaved after a reload.
@@ -257,6 +279,7 @@ class AppState {
         if (saved && ruleChangeNotice(saved.ruleVersion)) this.store.markRuleVersion(saved.id);
       }
     }
+    if (asked) this.setStrategy(asked);
     this.refreshSaved();
     for (const p of this.store.problems) this.notices.push({ level: 'caution', text: p });
     this.storageNote = this.store.note;
@@ -269,6 +292,8 @@ class AppState {
       $effect(() => {
         void this.planJson;
         void this.mode;
+        void this.strategy;
+        void this.rate;
         void this.active.id;
         void this.active.name;
         void json(this.earnings);
@@ -279,6 +304,8 @@ class AppState {
       $effect(() => {
         void this.planJson;
         void this.mode;
+        void this.strategy;
+        void this.rate;
         untrack(() => {
           if (this.sim.status !== 'running') this.sim = { ...this.sim, status: 'running' };
         });
@@ -288,6 +315,8 @@ class AppState {
       $effect(() => {
         void this.planJson;
         void this.mode;
+        void this.strategy;
+        void this.rate;
         untrack(() => void this.runPaths());
       });
 
@@ -295,6 +324,8 @@ class AppState {
       $effect(() => {
         void this.planJson;
         void this.mode;
+        void this.strategy;
+        void this.rate;
         void json(this.want);
         lazy.run();
       });
@@ -320,6 +351,8 @@ class AppState {
       name: this.active.name,
       source: this.active.source,
       mode: this.mode,
+      strategy: this.strategy,
+      rate: this.rate,
       earnings: this.active.id === null ? ($state.snapshot(this.earnings) as EarningsRecords) : undefined,
     });
     if (this.store.note !== this.storageNote) this.storageNote = this.store.note;
@@ -331,6 +364,11 @@ class AppState {
 
   private args() {
     return { plan: $state.snapshot(this.plan) as Plan, january: this.mode === 'january' };
+  }
+
+  /** args() for the requests that follow the strategy shown; the comparison and the solvers do not. */
+  private strategyArgs() {
+    return { ...this.args(), rule: this.strategy, rate: this.rate };
   }
 
   private async fill<T>(get: () => Slot<T>, set: (s: Slot<T>) => void, work: Promise<T | null>): Promise<void> {
@@ -352,7 +390,7 @@ class AppState {
     void this.fill(
       () => this.sim,
       (s) => (this.sim = s),
-      this.engine.request('simulate', this.args()),
+      this.engine.request('simulate', this.strategyArgs()),
     );
   }
 
@@ -365,7 +403,7 @@ class AppState {
       await this.fill(
         () => this.paths,
         (s) => (this.paths = s),
-        this.engine.request('paths', this.args()),
+        this.engine.request('paths', this.strategyArgs()),
       );
     }
     this.pathsBusy = false;
@@ -386,7 +424,7 @@ class AppState {
       const cur = this.replay;
       if (cur.status !== 'running') this.replay = { ...cur, status: 'running' };
       this.engine
-        .request('replay', { ...a, startYear: year })
+        .request('replay', { ...this.strategyArgs(), startYear: year })
         .then((data) => {
           // `null` here is either "superseded" or "no such start year"; only the latest request lands.
           if (this.want.replay !== year) return;
@@ -464,6 +502,17 @@ class AppState {
 
   setMode(mode: Mode): void {
     this.mode = mode === 'january' ? 'january' : 'explore';
+    // The check-in carries a base and last year's plan forward, which only base and bonus has.
+    if (this.mode === 'january') this.strategy = 'combined';
+  }
+
+  setStrategy(rule: RuleName): void {
+    this.strategy = rule;
+    if (rule !== 'combined') this.mode = 'explore';
+  }
+
+  setRate(rate: number): void {
+    this.rate = cleanRate(rate) ?? this.rate;
   }
 
   /** Swap in a plan. It is sanitised first. */
@@ -511,6 +560,8 @@ class AppState {
     this.loadWarnings = link.warnings;
     this.earnings = {};
     this.everSaved = false;
+    if (link.rate !== null) this.rate = link.rate;
+    this.setStrategy(link.strategy);
     this.notices.push({
       level: 'info',
       text: 'You opened a shared plan. It is not saved on this device until you save it.',

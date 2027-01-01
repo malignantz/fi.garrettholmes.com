@@ -5,6 +5,7 @@ import { exportPlans, importPlans } from './file';
 import { decodeFragment, encodePlan, fragmentValue, linkPayload } from './link';
 import { createPlanStore, KEYS, memoryStorage, sanitizeLogEntry, STORAGE_UNAVAILABLE_NOTE } from './storage';
 import type { LogEntry, StorageLike } from './storage';
+import { cleanRate, cleanStrategy } from './strategy';
 import { madeUnderOlderRule, ruleChangeNotice } from './ruleChange';
 import { RULE_VERSION } from '../../engine/VERSION';
 
@@ -88,6 +89,18 @@ describe('plan store', () => {
     expect(w.mode).toBe('january');
     again.clearWorking();
     expect(again.loadWorking()).toBeNull();
+  });
+
+  it('keeps the strategy on screen in the working copy, and drops rubbish', () => {
+    const mem = memoryStorage();
+    const store = createPlanStore({ currentYear: YEAR, storage: mem });
+    const copy = { plan: base(), savedId: null, name: 'Your plan', source: 'working' as const, mode: 'explore' as const };
+    store.saveWorking({ ...copy, strategy: 'vanguard', rate: 0.045 });
+    expect(store.loadWorking()).toMatchObject({ strategy: 'vanguard', rate: 0.045 });
+    store.saveWorking({ ...copy, strategy: 'nonsense' as never, rate: 7 });
+    const back = store.loadWorking()!;
+    expect(back.strategy ?? 'combined').toBe('combined');
+    expect(back.rate ?? 0.04).toBeLessThanOrEqual(0.1);
   });
 
   it('never breaks on corrupted storage', () => {
@@ -224,6 +237,16 @@ describe('shareable link', () => {
     const payload = linkPayload(p);
     expect(Object.keys(payload.d).sort()).toEqual(['bondReturn', 'capeEx', 'capeUS', 'portfolio']);
     expect(encodePlan(p).length).toBeLessThan(200);
+  });
+
+  it('carries the strategy and its starting rate, and reads older links as base and bonus', () => {
+    const p = defaultPlan(2027);
+    expect(linkPayload(p, undefined, { rule: 'combined', rate: 0.05 })).toEqual(linkPayload(p));
+    expect(decodeFragment(encodePlan(p), 2027)).toMatchObject({ strategy: 'combined', rate: null });
+    expect(decodeFragment(encodePlan(p, undefined, { rule: 'gk', rate: 0.05 }), 2027)).toMatchObject({ strategy: 'gk', rate: 0.05 });
+    expect(linkPayload(p, undefined, { rule: 'vpw', rate: 0.05 }).w).toBeUndefined();
+    expect(cleanStrategy('constructor')).toBeNull();
+    expect([cleanRate(9), cleanRate('0.04'), cleanRate(NaN)]).toEqual([0.1, null, null]);
   });
 
   it('never carries earnings or a log', () => {

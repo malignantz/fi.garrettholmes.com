@@ -8,8 +8,9 @@ import { RULE_VERSION } from '../../engine/VERSION';
 import { sanitizePlan } from '../../engine/plan';
 import { rollJanuaryToYear } from './rollover';
 import { UNVERSIONED_RULE } from './ruleChange';
+import { cleanRate, cleanStrategy } from './strategy';
 import type { Plan, PlanWarning } from '../../engine/plan';
-import type { YearStatus } from '../../engine/types';
+import type { RuleName, YearStatus } from '../../engine/types';
 import { STORAGE_PREFIX } from '../site';
 
 /** One January check-in, as recorded in a saved plan's yearly log. */
@@ -67,6 +68,9 @@ export interface WorkingCopy {
   /** How it came to be open. */
   source: PlanSource;
   mode: Mode;
+  /** The strategy shown and its starting rate; absent in copies written before there was a choice. */
+  strategy?: RuleName;
+  rate?: number;
   /** Earnings records typed for an unsaved plan. */
   earnings?: EarningsRecords;
   /** RULE_VERSION when last written; copies written before 1.1.0 have none (read as 1.0.0). */
@@ -553,6 +557,10 @@ export function createPlanStore(opts: PlanStoreOptions): PlanStore {
         updatedAt: cleanTime(w.updatedAt, now().toISOString()),
         ruleVersion: typeof w.ruleVersion === 'string' ? w.ruleVersion.slice(0, 20) : UNVERSIONED_RULE,
       };
+      const strategy = cleanStrategy(w.strategy);
+      if (strategy) out.strategy = strategy;
+      const rate = cleanRate(w.rate);
+      if (rate !== null) out.rate = rate;
       const earnings = sanitizeEarnings(w.earnings);
       if (earnings) out.earnings = earnings;
       return out;

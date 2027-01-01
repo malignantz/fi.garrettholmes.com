@@ -46,6 +46,8 @@ export interface ReplayRange {
 
 /** What `simulate` returns: planSimulate minus the per-path rows, plus per-start-year lines. */
 export interface SimBundle {
+  /** The strategy that was run. */
+  rule: RuleName;
   /** Plan horizon H0 in years. */
   horizon: number;
   /** Full start-year windows used. */
@@ -54,7 +56,7 @@ export interface SimBundle {
   lastStartYear: number | null;
   /** Fewer than 20 full windows: say so. */
   fewWindows: boolean;
-  /** Floor in effect, real $. */
+  /** Floor in effect, real $; 0 when it is off, and for every strategy without one. */
   floor: number;
   percentiles: AgePercentiles;
   decades: DecadeAverage[];
@@ -139,7 +141,7 @@ export interface PathLine {
   endBalance: number;
   lowestSpend: number;
   floorYears: number;
-  /** Positions of the years that could not pay the floor. */
+  /** Positions of the years that could not pay what the strategy set out to (the floor, for base and bonus). */
   failed: number[];
   /** Positions of the shock years. */
   shock: number[];
@@ -147,16 +149,24 @@ export interface PathLine {
 
 /** Every start year with enough data to draw, in start-year order, for the picture at the top. */
 export interface PathsBundle {
+  /** The strategy that was run. */
+  rule: RuleName;
   horizon: number;
   floor: number;
   lines: PathLine[];
 }
 
+/** The strategy to run on the plan: default the combined rule. `rate` is read only by the rules that start from one. */
+export interface StrategyChoice {
+  rule?: RuleName;
+  rate?: number;
+}
+
 /** Arguments of each request kind. `january` uses the plan's January fields for year 0. */
 export interface EngineRequests {
-  simulate: { plan: Plan; january: boolean };
-  replay: { plan: Plan; january: boolean; startYear: number };
-  paths: { plan: Plan; january: boolean };
+  simulate: { plan: Plan; january: boolean } & StrategyChoice;
+  replay: { plan: Plan; january: boolean; startYear: number } & StrategyChoice;
+  paths: { plan: Plan; january: boolean } & StrategyChoice;
   compare: { plan: Plan; january: boolean; options?: CompareRequestOptions };
   safeFloor: { plan: Plan; january: boolean };
   portfolioForFloor: { plan: Plan; january: boolean; floor: number };

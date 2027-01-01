@@ -1,12 +1,12 @@
 // The worker's request handler as a plain function, so tests (and the main-thread fallback) can
 // call it without a Worker.
 import { CENT_TOLERANCE } from '../../engine/defaults';
-import { planCompare, planPortfolioForFloor, planReplay, planSafeFloor, planSimulate, planToEngine, sanitizePlan } from '../../engine/plan';
+import { planCompare, planPortfolioForFloor, planReplay, planSafeFloor, planSimulate, planToEngine, rateParams, sanitizePlan } from '../../engine/plan';
 import { levelWithdrawalRate, percentileSorted } from '../../engine/aggregates';
 import { ruleFor } from '../../engine/rules';
 import type { Plan } from '../../engine/plan';
 import { firstUsableYear, replayStartYear, simulateFixed } from '../../engine/simulate';
-import type { HistoricalRun, PathResult, ReturnsData, RuleParams } from '../../engine/types';
+import type { HistoricalRun, PathResult, ReturnsData } from '../../engine/types';
 import type { CompareBundle, CompareBundleEntry, EngineKind, EngineRequests, EngineResponses, PathLine, PathsBundle, ReplayRange, SimBundle, StartYearSummary } from './protocol';
 
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -94,10 +94,11 @@ export type Handler = <K extends EngineKind>(kind: K, args: EngineRequests[K]) =
 /** A handler bound to one returns data set. */
 export function createHandler(data: ReturnsData): Handler {
   const handlers: { [K in EngineKind]: (args: EngineRequests[K]) => EngineResponses[K] } = {
-    simulate({ plan, january }): SimBundle {
-      const sim = planSimulate(clean(plan), data, { january });
+    simulate({ plan, january, rule = 'combined', rate }): SimBundle {
+      const sim = planSimulate(clean(plan), data, { january, rule, rate });
       const h = sim.historical;
       return {
+        rule,
         horizon: h.horizon,
         windows: h.windows,
         firstStartYear: h.firstStartYear,
@@ -114,11 +115,11 @@ export function createHandler(data: ReturnsData): Handler {
         replayRange: replayRange(data, h.lastStartYear),
       };
     },
-    replay({ plan, january, startYear }) {
-      return planReplay(clean(plan), data, startYear, { january });
+    replay({ plan, january, startYear, rule, rate }) {
+      return planReplay(clean(plan), data, startYear, { january, rule, rate });
     },
-    paths({ plan, january }): PathsBundle {
-      const { inputs } = planToEngine(clean(plan), { january });
+    paths({ plan, january, rule = 'combined', rate }): PathsBundle {
+      const { inputs } = planToEngine(clean(plan), { january, rule, rate });
       const first = firstUsableYear(data, 'us');
       const lines: PathLine[] = [];
       let horizon = 0;
@@ -128,7 +129,7 @@ export function createHandler(data: ReturnsData): Handler {
         horizon = p.horizon;
         lines.push(pathLine(p, inputs.floor));
       }
-      return { horizon, floor: inputs.floor, lines };
+      return { rule, horizon, floor: inputs.floor, lines };
     },
     compare({ plan, january, options }): CompareBundle {
       const rate = options?.rate ?? 0.04;
@@ -141,7 +142,7 @@ export function createHandler(data: ReturnsData): Handler {
       return {
         rate,
         entries: entries.map((e): CompareBundleEntry => {
-          const params: RuleParams = e.rule === 'fixed' || e.rule === 'vanguard' || e.rule === 'gk' ? { rate } : {};
+          const params = rateParams(e.rule, rate);
           const first = simulateFixed({ ...inputs, rule: e.rule, ruleParams: params }, { rule: ruleFor(e.rule, params) }).rows[0];
           return {
             rule: e.rule,

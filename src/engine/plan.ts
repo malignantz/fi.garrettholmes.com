@@ -24,6 +24,8 @@ import type {
   ReturnBasis,
   ReturnsData,
   RiskSummary,
+  RuleName,
+  RuleParams,
   ShockVariant,
   SolverResult,
   StreamInput,
@@ -684,10 +686,22 @@ export function planStreams(plan: Plan): PlanStreams {
 export interface PlanInputsOptions {
   /** Use the January fields for year 0 (default true). */
   january?: boolean;
+  /**
+   * Rule to run (default combined). The comparison rules have no floor, so none is passed on for
+   * them: what the floor would mean under another rule is not theirs to answer.
+   */
+  rule?: RuleName;
+  /** Starting rate of the fixed, Vanguard and Guyton-Klinger rules (default 0.04). */
+  rate?: number;
+}
+
+/** The parameters a starting rate gives a rule; the combined rule and VPW have none. */
+export function rateParams(rule: RuleName, rate = 0.04): RuleParams {
+  return rule === 'fixed' || rule === 'vanguard' || rule === 'gk' ? { rate } : {};
 }
 
 export interface PlanEngine {
-  /** Engine inputs for the combined rule. */
+  /** Engine inputs for the rule asked for (default combined). */
   inputs: EngineInputs;
   /** Streams for the PV breakdown. */
   streams: StreamInput[];
@@ -705,11 +719,12 @@ function toBasis(nominal: number, inflation: number | null, basis: ReturnBasis):
 export function planToEngine(plan: Plan, opts: PlanInputsOptions = {}): PlanEngine {
   const st = planStreams(plan);
   const warnings = st.warnings.slice();
-  const F = effectiveFloor(plan);
+  const rule = opts.rule ?? 'combined';
+  const F = rule === 'combined' ? effectiveFloor(plan) : 0;
   const shockOn = plan.shock.on && plan.floorOn && F > 0;
   const inputs: EngineInputs = {
-    rule: 'combined',
-    ruleParams: {},
+    rule,
+    ruleParams: rateParams(rule, opts.rate),
     portfolio: plan.portfolio,
     age: plan.person1.age,
     youngerAge: Math.min(...planPeople(plan).map((x) => x.age)),
