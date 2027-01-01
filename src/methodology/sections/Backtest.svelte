@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Table from './Table.svelte';
   import { dataFacts } from '../numbers';
   import type { WorkedExample } from '../numbers';
 
@@ -41,7 +42,8 @@
     <dt>Largest cut</dt>
     <dd>
       The largest fall in one year’s actual spending compared with the year before, as a share of the year
-      before. It includes outside income, so Social Security starting never counts as a cut.
+      before. It includes outside income, so Social Security starting never counts as a cut. With the limit on
+      cuts on, many years fall by exactly the limit; the earliest start year with the largest cut is shown.
     </dd>
     <dt>Percentiles</dt>
     <dd>
@@ -67,5 +69,30 @@
     “Never failed” always means: in these {d.windows(H)} overlapping start years of US and international stock
     history from 1881, from markets that survived, with these settings, including whatever Social Security the
     plan counts. It is thin evidence, and the page says so wherever it says it.
+  </p>
+
+  <h3 id="backtest-default">The default plan in the backtest</h3>
+  <p>
+    $1,000,000 at age 40 planning to 100, 100% stocks (60% US), a $30,000 floor, a 0.10% fee, the shock rule off,
+    Social Security of $1,800 a month from 67 counted at 80% unless the row says otherwise, CAPE inputs 39.8 and
+    21.5 for the first year. Rule 1.1.0 switched on the limit on cuts; the left column is rule 1.0.0, or 1.1.0
+    with the limit switched off.
+  </p>
+  <Table caption="81 sixty-year start years, 1881 to 1961 (research/claims_check.py and B5)">
+      <thead><tr><th scope="col"></th><th scope="col" class="num">No limit on cuts</th><th scope="col" class="num">Limit on cuts 25% (default)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Failing start years with Social Security</th><td class="num">none</td><td class="num">none</td></tr>
+        <tr><th scope="row">Failing start years without Social Security</th><td class="num">1906, 1907</td><td class="num">1906, 1907</td></tr>
+        <tr><th scope="row">Highest floor that never failed, with / without Social Security</th><td class="num">$31,500 / $28,300</td><td class="num">$31,500 / $28,300</td></tr>
+        <tr><th scope="row">Start years touching the floor (floor-years), with Social Security</th><td class="num">23 (84)</td><td class="num">23 (84)</td></tr>
+        <tr><th scope="row">Largest one-year cut</th><td class="num">39.0% (1951 start, 2009)</td><td class="num">25.0% (first in the 1881 start, 1932)</td></tr>
+        <tr><th scope="row">Lifetime spending, 10th percentile / median</th><td class="num">$42,265 / $65,986</td><td class="num">$42,265 / $65,986</td></tr>
+        <tr><th scope="row">Median balance left at 100</th><td class="num">$281,762</td><td class="num">$276,545</td></tr>
+      </tbody>
+  </Table>
+  <p class="small">
+    Without Social Security the largest cut is 100% either way, because the 1906 start runs out of money; in years the
+    portfolio still paid, it was 43.4% without the limit and 25.0% with it. The first year’s figure is the same under both:
+    the limit needs a last year.
   </p>
 </section>

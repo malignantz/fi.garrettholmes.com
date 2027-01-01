@@ -123,8 +123,23 @@ target = W × factor × tilt</code></pre>
 factor = {pct(t.factor, 4)}   (r = {pct(r.r)}, H = {t.H})
 target = {cents(t.wealth)} × {pct(t.factor, 4)} × {pct(p.tilt, 0)} = {cents(t.target)}</code></pre>
   <p>
-    Without Social Security the same plan would give {cents(ex.noSs.target)}. Two optional parts, a spending
-    collar and guardrails, exist in the engine for a later version and are off; the page does not offer them.
+    Without Social Security the same plan would give {cents(ex.noSs.target)}.
+  </p>
+  <p id="rule-limit">
+    <strong>The limit on cuts</strong> (rule 1.1.0, on by default). From the second year, the year’s total may
+    not fall more than 25% below last year’s planned spending, after inflation, unless the portfolio and the
+    year’s outside income hold less than that:
+  </p>
+  <pre class="formula"><code>A = max(P + income this year + one-offs this year, 0)            the money there is
+T = max(target, min(0.75 × last year’s planned spending, A))     no last year: T = target</code></pre>
+  <p>
+    There is no cap on rises. The limit can only raise the total, never above what the money holds, and the floor
+    still wins upward (next step). It creates no money: what it holds up in a bad year is spent from later years.
+    In the first year, and for this year’s figure in Explore, there is no last year and <code>T</code> is the
+    target. The January check-in asks for last year’s planned spending; without it the limit cannot apply that
+    year. The reader can switch it off or set it from 5% to 50%. A guardrails rule also exists in the engine for
+    a later version and is off; the page does not offer it. <a href="#research-limit">Why 25%</a> is under the
+    research findings.
   </p>
 
   <h3 id="rule-base-bonus">5. Base, bonus and the floor</h3>
@@ -145,10 +160,11 @@ spend = {cents(t.spend)} this year, {cents(t.monthly.spend)} a month</code></pre
   <div class="m-callout">
     <p>
       <strong>What the split does and does not do.</strong> With the shock rule off, as in the default plan, the
-      year’s spending is exactly the larger of the total <code>T</code> and the floor <code>F</code>:
-      <code>spend = base + bonus = max(T, F)</code>. The base, its 4% growth and the two-thirds cap change no number;
-      they only name the parts. So the base does not hold spending up: in the default plan’s worst start year
-      (1951, in 2009) spending followed the total down 39%. What holds is the floor, and only while the money lasts.
+      year’s spending is exactly the larger of the total <code>T</code> (after the limit on cuts) and the floor
+      <code>F</code>: <code>spend = base + bonus = max(T, F) = max(target, F, min(0.75 × last year’s, A))</code>. The
+      base, its 4% growth and the two-thirds cap change no number; they only name the parts. So the base does not hold
+      spending up. What holds is the floor, while the money lasts, and the limit on cuts, which keeps a year’s fall to
+      25%: without it, in the default plan’s worst start year (1951, in 2009) spending followed the total down 39%.
       The base matters to the amount only with the shock rule on, where it is the part still paid when the bonus is
       held back. It is still worth reading: the base is the steadier part and a natural limit for fixed costs, and
       the bonus is the part most likely to shrink. This property is checked in the test suite

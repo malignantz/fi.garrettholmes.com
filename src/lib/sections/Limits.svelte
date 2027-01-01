@@ -157,7 +157,7 @@
         <strong>A limit on cuts does not create money.</strong>
         What it holds up in a bad year is spent from later years, through a smaller balance. At 25% this cost nothing that could be measured
         in the past, because cuts that deep were rare: in the default plan with Social Security it acted in 50 of the 4,860 simulated years and
-        never held spending more than about a quarter above the rule’s own figure, and the failures and highest floor stayed the same. A long
+        never held spending more than about a quarter above the rule’s own figure, and the failing start years and the highest floor in the past start years tested stayed the same. A long
         slide without a rebound, which is not in the record, would make it cost more. Tighter limits did cost: in the default plan a 5% limit
         made 12 of the 81 start years fail.
       </li>
