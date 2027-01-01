@@ -70,6 +70,8 @@ import type { Plan, PlanThisYear, PlanWarning } from '../../engine/plan';
 import type { PathResult, SolverResult } from '../../engine/types';
 import { estimateReturn } from '../../engine/components';
 import { decodeFragment } from '../persist/link';
+import { ruleChangeNotice } from '../persist/ruleChange';
+import { CHANGELOG_URL } from '../site';
 import type { DecodedLink } from '../persist/link';
 import { createPlanStore } from '../persist/storage';
 import type { EarningsRecords, Mode, PlanSource, PlanStore, PlanSummary, SavedPlan } from '../persist/storage';
@@ -109,6 +111,8 @@ export interface MarketMeta {
 export interface Notice {
   level: 'info' | 'caution';
   text: string;
+  /** Optional link shown after the text, e.g. the change log. */
+  link?: { href: string; label: string };
 }
 
 const SIM_DEBOUNCE_MS = 120;
@@ -240,6 +244,11 @@ class AppState {
         // Unsaved edits to a saved plan stay marked as unsaved after a reload.
         this.baseline = saved ? json(saved.plan) : orphan ? '' : json(w.plan);
         this.everSaved = !!saved;
+        // Made under an older rule: say once what changed. The autosave rewrites the working copy
+        // under this version, and the saved record is marked, so it is not said again.
+        const older = ruleChangeNotice(w.ruleVersion);
+        if (older) this.noteRuleChange(older);
+        if (saved && ruleChangeNotice(saved.ruleVersion)) this.store.markRuleVersion(saved.id);
       }
     }
     this.refreshSaved();
@@ -456,6 +465,18 @@ class AppState {
     this.earnings = { ...(record.earnings ?? {}) };
     this.everSaved = true;
     this.store.setLastOpen(record.id);
+    const older = ruleChangeNotice(record.ruleVersion);
+    if (older) {
+      this.noteRuleChange(older);
+      this.store.markRuleVersion(record.id);
+      this.refreshSaved();
+    }
+  }
+
+  /** The one-time "the rule changed" notice, with a link to the change log. */
+  private noteRuleChange(text: string): void {
+    if (this.notices.some((n) => n.text === text)) return;
+    this.notices.push({ level: 'caution', text, link: { href: CHANGELOG_URL, label: 'What changed (change log)' } });
   }
 
   setPlanFromLink(link: DecodedLink): void {
@@ -467,6 +488,8 @@ class AppState {
       level: 'info',
       text: 'You opened a shared plan. It is not saved on this device until you save it.',
     });
+    const older = ruleChangeNotice(link.ruleVersion, 'link');
+    if (older) this.noteRuleChange(older);
     const repaired = link.warnings.filter((w) => w.level === 'repaired').length;
     if (repaired > 0) {
       this.notices.push({ level: 'caution', text: `${repaired} ${repaired === 1 ? 'value' : 'values'} in the link could not be used as given and ${repaired === 1 ? 'was' : 'were'} repaired.` });

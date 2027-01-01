@@ -8,6 +8,8 @@ import { defaultPlan, sanitizePlan } from '../../engine/plan';
 import { rollJanuaryToYear } from './rollover';
 import type { Plan, PlanWarning } from '../../engine/plan';
 import { NAME_MAX } from './storage';
+import { RULE_VERSION } from '../../engine/VERSION';
+import { UNVERSIONED_RULE } from './ruleChange';
 
 /** Version of the link format. */
 export const LINK_SCHEMA = 1;
@@ -83,6 +85,8 @@ export interface LinkPayload {
   v: number;
   /** Calendar year the link was made. */
   y: number;
+  /** Rule version the link was made under (added in 1.1.0; links without it were made under 1.0.0). */
+  r?: string;
   /** Plan name, if given. */
   n?: string;
   /** Plan fields that differ from defaultPlan(y), plus ALWAYS. */
@@ -97,7 +101,7 @@ export function linkPayload(plan: LinkablePlan, name?: string): LinkPayload {
   for (const k of ALWAYS) d[k] = source[k];
   delete d.version;
   delete d.currentYear;
-  const payload: LinkPayload = { v: LINK_SCHEMA, y: plan.currentYear, d };
+  const payload: LinkPayload = { v: LINK_SCHEMA, y: plan.currentYear, r: RULE_VERSION, d };
   const n = typeof name === 'string' ? name.trim().slice(0, NAME_MAX) : '';
   if (n) payload.n = n;
   return payload;
@@ -124,6 +128,8 @@ export interface DecodedLink {
   name: string | null;
   /** Everything repaired or worth telling the reader. */
   warnings: PlanWarning[];
+  /** Rule version the link was made under ('1.0.0' when it does not say). */
+  ruleVersion: string;
 }
 
 /**
@@ -169,5 +175,6 @@ export function decodeFragment(hash: string | null | undefined, currentYear: num
   const { plan, warnings: pw } = sanitizePlan(rollJanuaryToYear(merged, currentYear), currentYear);
   warnings.push(...pw);
   const name = typeof payload.n === 'string' && payload.n.trim() !== '' ? payload.n.trim().slice(0, NAME_MAX) : null;
-  return { plan, name, warnings };
+  const ruleVersion = typeof payload.r === 'string' && payload.r.length <= 20 ? payload.r : UNVERSIONED_RULE;
+  return { plan, name, warnings, ruleVersion };
 }

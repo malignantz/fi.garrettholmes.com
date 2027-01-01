@@ -7,6 +7,7 @@
 import { RULE_VERSION } from '../../engine/VERSION';
 import { sanitizePlan } from '../../engine/plan';
 import { rollJanuaryToYear } from './rollover';
+import { UNVERSIONED_RULE } from './ruleChange';
 import type { Plan, PlanWarning } from '../../engine/plan';
 import type { YearStatus } from '../../engine/types';
 import { STORAGE_PREFIX } from '../site';
@@ -68,6 +69,8 @@ export interface WorkingCopy {
   mode: Mode;
   /** Earnings records typed for an unsaved plan. */
   earnings?: EarningsRecords;
+  /** RULE_VERSION when last written; copies written before 1.1.0 have none (read as 1.0.0). */
+  ruleVersion?: string;
   updatedAt: string;
 }
 
@@ -228,7 +231,8 @@ export function sanitizeRecord(raw: unknown, currentYear: number, now = new Date
     log: sortLog(log),
     createdAt: cleanTime(raw.createdAt, nowIso),
     updatedAt: cleanTime(raw.updatedAt, nowIso),
-    ruleVersion: typeof raw.ruleVersion === 'string' ? raw.ruleVersion.slice(0, 20) : RULE_VERSION,
+    // A record that does not say predates 1.1.0 (every record saved since 1.0.0 carries the field).
+    ruleVersion: typeof raw.ruleVersion === 'string' ? raw.ruleVersion.slice(0, 20) : UNVERSIONED_RULE,
   };
   const earnings = sanitizeEarnings(raw.earnings);
   if (earnings) record.earnings = earnings;
@@ -271,6 +275,8 @@ export interface PlanStore {
   appendLog(id: string, entry: LogEntry): SavedPlan | null;
   replaceLog(id: string, year: number, entry: LogEntry): SavedPlan | null;
   deleteLog(id: string, year: number): SavedPlan | null;
+  /** Marks a saved plan as read under this RULE_VERSION (after the page has said what changed); inputs and updatedAt unchanged. */
+  markRuleVersion(id: string): SavedPlan | null;
   /** Adds records from a file; ids that clash with existing plans get new ones. */
   importRecords(records: SavedPlan[]): SavedPlan[];
   lastOpenId(): string | null;
@@ -478,6 +484,14 @@ export function createPlanStore(opts: PlanStoreOptions): PlanStore {
       if (store.lastOpenId() === id) store.setLastOpen(null);
       return true;
     },
+    markRuleVersion(id) {
+      const all = readAll();
+      const i = all.findIndex((r) => r.id === id);
+      if (i < 0) return null;
+      all[i] = { ...all[i], ruleVersion: RULE_VERSION };
+      writeAll(all);
+      return all[i];
+    },
     appendLog(id, entry) {
       const e = sanitizeLogEntry(entry);
       if (!e) return null;
@@ -537,13 +551,14 @@ export function createPlanStore(opts: PlanStoreOptions): PlanStore {
         source: sources.includes(w.source as PlanSource) ? (w.source as PlanSource) : 'working',
         mode: w.mode === 'january' ? 'january' : 'explore',
         updatedAt: cleanTime(w.updatedAt, now().toISOString()),
+        ruleVersion: typeof w.ruleVersion === 'string' ? w.ruleVersion.slice(0, 20) : UNVERSIONED_RULE,
       };
       const earnings = sanitizeEarnings(w.earnings);
       if (earnings) out.earnings = earnings;
       return out;
     },
     saveWorking(w) {
-      write(KEYS.working, JSON.stringify({ ...w, updatedAt: now().toISOString() }));
+      write(KEYS.working, JSON.stringify({ ...w, ruleVersion: RULE_VERSION, updatedAt: now().toISOString() }));
     },
     clearWorking() {
       remove(KEYS.working);

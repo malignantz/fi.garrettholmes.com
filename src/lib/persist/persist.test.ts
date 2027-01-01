@@ -5,6 +5,8 @@ import { exportPlans, importPlans } from './file';
 import { decodeFragment, encodePlan, fragmentValue, linkPayload } from './link';
 import { createPlanStore, KEYS, memoryStorage, sanitizeLogEntry, STORAGE_UNAVAILABLE_NOTE } from './storage';
 import type { LogEntry, StorageLike } from './storage';
+import { madeUnderOlderRule, ruleChangeNotice } from './ruleChange';
+import { RULE_VERSION } from '../../engine/VERSION';
 
 const YEAR = 2027;
 const base = (): Plan => defaultPlan(YEAR);
@@ -305,5 +307,62 @@ describe('log entry: what was spent the year before', () => {
     expect(sanitizeLogEntry({ ...base, lastYearSpent: -5 })?.lastYearSpent).toBeUndefined();
     expect(sanitizeLogEntry({ ...base, lastYearSpent: 'lots' })?.lastYearSpent).toBeUndefined();
     expect(sanitizeLogEntry(base)).not.toHaveProperty('lastYearSpent');
+  });
+});
+
+describe('plans made under an older rule (rule 1.1.0 added the limit on cuts)', () => {
+  const b64 = (o: unknown) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+  it('links carry the rule version, and a link without one reads as 1.0.0 with the limit on', () => {
+    expect(linkPayload(base()).r).toBe(RULE_VERSION);
+    const now = decodeFragment(encodePlan(base()), YEAR)!;
+    expect(now.ruleVersion).toBe(RULE_VERSION);
+    expect(ruleChangeNotice(now.ruleVersion)).toBeNull();
+    // A link in the 1.0.0 format: no `r`, no cutLimit field.
+    const old = decodeFragment(`#p=${b64({ v: 1, y: YEAR, d: { portfolio: 1_200_000, capeUS: 38.33, capeEx: 19.12, bondReturn: 0.025 } })}`, YEAR)!;
+    expect(old.ruleVersion).toBe('1.0.0');
+    expect(old.plan.cutLimit).toEqual({ on: true, maxCut: 0.25 });
+    expect(old.plan.portfolio).toBe(1_200_000);
+    expect(ruleChangeNotice(old.ruleVersion, 'link')).toMatch(/made under rule 1\.0\.0.*limit on cuts.*25%/);
+  });
+
+  it('a link stays compact: the limit at its default adds nothing but the version', () => {
+    const d = linkPayload(base()).d;
+    expect(d).not.toHaveProperty('cutLimit');
+    const off = linkPayload({ ...base(), cutLimit: { on: false, maxCut: 0.25 } }).d;
+    expect(off.cutLimit).toEqual({ on: false });
+    expect(decodeFragment(encodePlan({ ...base(), cutLimit: { on: false, maxCut: 0.25 } }), YEAR)!.plan.cutLimit.on).toBe(false);
+  });
+
+  it('compares versions', () => {
+    expect(madeUnderOlderRule('1.0.0', '1.1.0')).toBe(true);
+    expect(madeUnderOlderRule(undefined, '1.1.0')).toBe(true);
+    expect(madeUnderOlderRule('1.1.0', '1.1.0')).toBe(false);
+    expect(madeUnderOlderRule('1.2.0', '1.1.0')).toBe(false);
+    expect(madeUnderOlderRule('1.10.0', '1.9.0')).toBe(false);
+  });
+
+  it('saved records and the working copy keep the version; marking changes only the version', () => {
+    const storage = memoryStorage();
+    const store = createPlanStore({ currentYear: YEAR, storage, now: clock() });
+    const rec = store.save({ name: 'Old', plan: base() });
+    expect(rec.ruleVersion).toBe(RULE_VERSION);
+    // Rewrite it as a 1.0.0 record: no cutLimit in the plan, ruleVersion 1.0.0.
+    const raw = JSON.parse(storage.getItem(KEYS.plans)!);
+    const list = Array.isArray(raw) ? raw : raw.plans;
+    delete list[0].plan.cutLimit;
+    list[0].ruleVersion = '1.0.0';
+    storage.setItem(KEYS.plans, JSON.stringify(raw));
+    const old = store.get(rec.id)!;
+    expect(old.ruleVersion).toBe('1.0.0');
+    expect(old.plan.cutLimit).toEqual({ on: true, maxCut: 0.25 });
+    const marked = store.markRuleVersion(rec.id)!;
+    expect(marked.ruleVersion).toBe(RULE_VERSION);
+    expect(marked.updatedAt).toBe(old.updatedAt);
+    // Working copies written before 1.1.0 have no version.
+    storage.setItem(KEYS.working, JSON.stringify({ plan: base(), savedId: null, name: 'x', source: 'working', mode: 'explore' }));
+    expect(store.loadWorking()!.ruleVersion).toBe('1.0.0');
+    store.saveWorking({ plan: base(), savedId: null, name: 'x', source: 'working', mode: 'explore' });
+    expect(store.loadWorking()!.ruleVersion).toBe(RULE_VERSION);
   });
 });
