@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultPlan, planSimulate } from '../../engine/plan';
 import type { ReturnsData } from '../../engine/types';
 import { createEngineClient } from './client';
-import { createHandler } from './handler';
+import { createHandler, MIN_PARTIAL_YEARS } from './handler';
 
 import fixture from '../../../tests/fixtures/returns-synthetic.json';
 
@@ -44,6 +44,28 @@ describe('engine worker handler', () => {
     expect(partial.partial).toBe(true);
     expect(partial.rows.length).toBe(6);
     expect(handle('replay', { plan, january: false, startYear: 1700 })).toBeNull();
+  });
+
+  it('paths draws the same figures as the replay and the start-year summaries', () => {
+    const d = handle('paths', { plan, january: false });
+    const sim = handle('simulate', { plan, january: false });
+    const full = d.lines.filter((l) => !l.partial);
+    expect(full.map((l) => l.startYear)).toEqual(sim.starts.map((s) => s.startYear));
+    full.forEach((l, i) => {
+      expect(l.lowestSpend).toBe(sim.starts[i].lowestSpend);
+      expect(l.floorYears).toBe(sim.starts[i].floorYears);
+      expect(l.failed.length).toBe(sim.starts[i].failedYears);
+      expect(l.spend.length).toBe(d.horizon);
+    });
+    const last = d.lines[d.lines.length - 1];
+    expect(last.partial).toBe(true);
+    expect(last.spend.length).toBe(MIN_PARTIAL_YEARS);
+    const replay = handle('replay', { plan, january: false, startYear: 1890 })!;
+    const line = d.lines.find((l) => l.startYear === 1890)!;
+    expect(line.spend).toEqual(replay.rows.map((r) => Math.round(r.spendActual)));
+    expect(line.balance).toEqual(replay.rows.map((r) => Math.round(r.balance)));
+    for (const l of d.lines) l.spend.forEach((s, k) => expect(l.base[k]).toBeLessThanOrEqual(s));
+    expect(JSON.stringify(d)).not.toMatch(/NaN|Infinity|null/);
   });
 
   it('compare returns summaries for every rule and the fixed rule percentiles', () => {

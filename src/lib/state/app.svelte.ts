@@ -31,6 +31,8 @@
  * Async result slots, each { status: 'idle' | 'running' | 'ready' | 'error', data, error }.
  * While a recalculation runs, `data` keeps the previous answer (status 'running').
  *   app.sim             Slot<SimBundle>: always kept up to date (short debounce after edits).
+ *   app.paths           Slot<PathsBundle>: every start year for the picture at the top. Not debounced:
+ *                         one request runs at a time and the latest plan follows, so bars track a drag.
  *   app.compare         Slot<CompareBundle>: computed after app.ensureCompare(options?).
  *   app.replay          Slot<PathResult | null>: computed after app.ensureReplay(startYear).
  *   app.solver          Slot<SolverBundle>: computed after app.ensureSolver() (safe floor) and/or
@@ -77,7 +79,7 @@ import { createPlanStore } from '../persist/storage';
 import type { EarningsRecords, Mode, PlanSource, PlanStore, PlanSummary, SavedPlan } from '../persist/storage';
 import { createEngineClient } from '../worker/client';
 import type { EngineClient } from '../worker/client';
-import type { CompareBundle, CompareRequestOptions, PortfolioForFloorBundle, SimBundle } from '../worker/protocol';
+import type { CompareBundle, CompareRequestOptions, PathsBundle, PortfolioForFloorBundle, SimBundle } from '../worker/protocol';
 
 export type { Mode, PlanSource };
 
@@ -171,7 +173,8 @@ class AppState {
   loadWarnings = $state<PlanWarning[]>([]);
 
   sim = $state<Slot<SimBundle>>(idle());
-  /** Raw: replaced whole, and large (every rule, start year and year). */
+  // Raw: thousands of numbers that are only ever replaced whole.
+  paths = $state.raw<Slot<PathsBundle>>(idle());
   compare = $state.raw<Slot<CompareBundle>>(idle());
   replay = $state<Slot<PathResult | null>>(idle());
   solver = $state<Slot<SolverBundle>>(idle());
@@ -205,6 +208,8 @@ class AppState {
   );
 
   private started = false;
+  private pathsBusy = false;
+  private pathsStale = false;
 
   constructor() {
     this.store = createPlanStore({ currentYear: this.year });
@@ -280,6 +285,12 @@ class AppState {
         sim.run();
       });
 
+      $effect(() => {
+        void this.planJson;
+        void this.mode;
+        untrack(() => void this.runPaths());
+      });
+
       const lazy = debounce(() => this.runLazy(), LAZY_DEBOUNCE_MS);
       $effect(() => {
         void this.planJson;
@@ -343,6 +354,21 @@ class AppState {
       (s) => (this.sim = s),
       this.engine.request('simulate', this.args()),
     );
+  }
+
+  private async runPaths(): Promise<void> {
+    this.pathsStale = true;
+    if (this.pathsBusy) return;
+    this.pathsBusy = true;
+    while (this.pathsStale) {
+      this.pathsStale = false;
+      await this.fill(
+        () => this.paths,
+        (s) => (this.paths = s),
+        this.engine.request('paths', this.args()),
+      );
+    }
+    this.pathsBusy = false;
   }
 
   private runLazy(): void {

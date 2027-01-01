@@ -157,7 +157,18 @@ changes are in `CHANGELOG.md`.
   about $100 of floor. With the shock rule on the order is unchanged: the limit acts first and does not
   stop the shock rule's cut (48.9% with `graduated`). Plans and links made under 1.0.0 open with the
   limit on and a one-time notice.
-- **D39. The strategy comparison shows one start year, one strategy, or a summary**. "How do the
+
+## 2026-12-31: workbench layout
+
+- **D39. The page is a workbench, not an article** (changes the brief's "one long page"). On the
+  first version only two text boxes and three closed or plain controls were on the first screen, the
+  first chart was 2,270px down on a laptop (3,926px on a phone), and choosing a start year scrolled
+  the grid off the screen, so a change and its effect were never seen together. Now the three main
+  inputs are sliders, every past start year is worked out in the worker and drawn live, and the ten
+  sections sit in seven panels. Paper, palette and type are unchanged, and no rule or figure changes.
+  Cost: fewer readers will meet the later sections by scrolling, so the main caution, the limits link
+  and the count of failed start years stay outside the panels.
+- **D40. The strategy comparison shows one start year, one strategy, or a summary**. "How do the
   standard rules compare?" pooled every year of every start year, which hid what a single retiree
   would have lived through. It is now "How do the strategies compare?" with three views, one at a
   time: every strategy from one start year, one strategy from every start year, and the old pooled
@@ -170,15 +181,10 @@ changes are in `CHANGELOG.md`.
   down. The withdrawal is level; the line is withdrawal plus outside income. The charts now mark the
   year income starts and the year the drawn strategy runs out, and a sentence under the chart says
   what the steps are. The total stays the thing plotted, because it is what a reader would live on.
-  Above the charts in Years ahead, Compare strategies and the replay, a line says how much Social Security (or other
+  Above the charts in Ranges, Compare strategies and the replay, a line says how much Social Security (or other
   income) is inside the spending figures, and links to the input.
-- **D40. Results in five groups, one on screen at a time; explanation folded, caveats not.** The page
-  was one scroll of ten sections (about 13,700px and 4,500 words on a laptop) and the owner found it
-  busy. The sections are now grouped by what a reader asks: years ahead, past record, compare rules,
-  what moves it, working and limits. The address's hash chooses the group, so every old link to a
-  section still lands on it. The forward look comes first and the step-by-step working last, because
-  most readers ask the first question and few ask the second. "How to read this", secondary charts
-  and field hints are behind disclosures; the caveat on a past-record claim stays in view beside it.
-  Rejected: folding the ten sections in one long page (the headings alone still make a long list, and
-  two open sections bring the scroll back), and moving sections to separate pages (the answer and the
-  assumptions have to stay beside the result they change).
+- **D42. Inside a section, explanation is folded and caveats are not.** "How to read this", secondary
+  charts and field hints are behind disclosures; the caveat on a past-record claim stays in view beside
+  it. This came from a second answer to "the page is busy" that grouped the sections into five linked
+  views; the workbench (D39) was chosen for the page itself, so only the changes inside the sections
+  were kept.

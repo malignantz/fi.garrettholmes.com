@@ -160,7 +160,7 @@
       {#if shown.partial}
         <Notice level="caution" title="Partial">
           The data end after {plural(rows.length, 'year')}, in {lastRow?.year}, so this replay stops at age {lastRow?.age} instead of running all {horizon} years. It
-          is not one of the start years behind the counts above or the bands under Years ahead.
+          is not one of the start years behind the counts above or the bands under Ranges.
         </Notice>
       {/if}
 

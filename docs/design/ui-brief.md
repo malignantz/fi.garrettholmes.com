@@ -7,7 +7,7 @@ are the contract; this page says how they are met.
 
 1. Answer one question first: **how much can I spend this year?** The number is the largest thing on
    the page, with base and bonus under it.
-2. Be useful after two edits (portfolio and age). Everything else is pre-filled and sits in labelled
+2. Be useful after two edits (portfolio and age), made by dragging or typing. Everything else is pre-filled and sits in labelled
    groups that are closed by default and show their current value while closed.
 3. Recalculate as the reader types. No run button, no results page.
 4. Explain every term in one line, next to the term.
@@ -25,7 +25,8 @@ exact, calm, nothing that sells.
 ## Look
 
 A worksheet printed on good paper, not a dashboard. Warm paper background, dark ink, thin rules,
-generous type, very little chrome. No gradients, no drop-shadow cards, no icons used as decoration.
+generous type, very little chrome. But a worksheet that answers the hand: the controls and the
+picture are on the same screen and the picture moves while a slider does. No gradients, no drop-shadow cards, no icons used as decoration.
 
 Colour carries meaning and is used for nothing else:
 
@@ -60,63 +61,40 @@ Light and dark follow the system setting, with a manual switch remembered in loc
 
 ## Layout
 
-One page, with one group of results on screen at a time (D40). From the top:
+A workbench (D39): what the reader changes, the answer and a picture of it share one screen, and the
+detail sits in panels underneath. From the top:
 
 1. **Header strip.** Site name, a two-way switch (Explore / January check-in), the saved-plans menu,
    a link to the methodology page.
-2. **The answer.** A sentence with the two inputs inside it, then the number:
-
-   > With **[$1,000,000]** at age **[40]**, you could spend
-   > **$46,400** this year.
-   > $30,000 base + $16,400 bonus · $3,870 a month · withdraw $46,400, which is 4.6% of the portfolio
-
-   Under it: a single horizontal bar split pine/amber in proportion, with one line that names the two
-   parts. Beside it (under it on phones): the status line (normal year, shock year, recovery year),
-   the after-tax figure when a tax rate is set, one sentence of caution with a link to the limits,
-   and one line on units. What could change the figure, and how to type into the sentence, are
-   behind one disclosure. The hero figure is rounded to the nearest $100; exact dollars are in the
-   working.
-3. **January check-in**, in that mode only: the fields that change this year's figure first, then
-   the yearly log, whose fields only record.
-4. **Assumptions** (left column from 960px wide, sticky; a stack under the answer on phones): the
-   closed groups. Each closed group is a label with its current value on the line under it, for
-   example "Social Security" and "$1,800 a month from 67, counted at 80%".
-5. **Results** (right column): a row of five links, and under it the chosen group. Each group answers
-   one thing a reader asks; each section in it has a question as its heading.
-
-   | Link | Sections | Ids |
-   | --- | --- | --- |
-   | Years ahead (shown first) | What might spending look like over the years? What happens to the portfolio? | `projection`, `balance` |
-   | Past record | How bad did it get in the past? Replay one start year | `risk`, `replay` |
-   | Compare strategies | How do the strategies compare? (one start year, one strategy, or a summary) | `compare` |
-   | What moves it | What moves the answer? What floor can this plan carry? | `sensitivity`, `floor-solver` |
-   | Working and limits | How was this worked out? What this page does not see. Take it with you | `working`, `limits`, `take-away` |
-
+2. **The controls** (left column from 960px wide, sticky). Portfolio, age and floor, each a slider
+   with a number field. Under them "More assumptions": the closed groups, each a label with its
+   current value under it. Open on wide screens, closed on phones.
+3. **The answer.** The number, base, bonus, a month and the withdrawal as short facts, and one
+   bar split pine/amber in proportion. A status line appears only when something is unusual (a shock
+   year, a limited cut, a floor that past start years could not pay). One sentence of caution with a
+   link to the limits. What base and bonus mean is one tap away. Rounded to the nearest $100.
+4. **The picture.** Yearly spending had the plan started in a past year: base under bonus, the floor
+   dashed, failures in brick with a cross. Under it, history as a slider: one small bar per start
+   year, as tall as that start year's leanest year. Dragging either a control or the history bar
+   moves the bars at once. The count over all full start years, with its caveat, sits below.
+5. **Panels**, one open at a time: Ranges, Bad years, Compare strategies, What if, The working, Limits,
+   Save and share. Each holds the former page sections, still with a question as heading and their
+   own address (`#limits` opens its panel). In a section: the answer, the picture, one line of caveat,
+   then closed disclosures for how to read it, detail and the table. Nothing needed to avoid
+   misreading a result is only behind a disclosure (D42).
 6. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
-On a phone the answer comes first, then the assumptions (closed, so about eight lines), then the
-results. A compact bar with the year's number stays pinned to the top once the answer scrolls away.
-
-Rules for the results:
-
-- **The address chooses the group.** The links are real links to a section's id. A link to any id
-  brings up the group it is in, opens the disclosures around it and lands on its heading, so links
-  from other pages, the back button and "replay this year" all work. To move a section, move its tag
-  in `src/App.svelte`; the list of groups is in `src/lib/views/views.svelte.ts`.
-- **Every group stays in the page** (`hidden="until-found"`), so find-in-page reaches it in browsers
-  that support that. Printing uses its own one-page summary.
-- **In a section, in this order:** the question, a sentence with the answer, the picture or figures,
-  one line of caveat, then closed disclosures for how to read it, detail and the table of the same
-  numbers. Anything a reader needs to avoid misreading a result stays outside the disclosures.
-- **The caveat is said in full once per group** that shows a past-record figure and in short beside
-  each "none of 81". It is never only behind a disclosure.
+On a phone: the answer, the controls, the picture, the panels. Once the answer scrolls away, a bar
+pinned to the top keeps the year's number and a small copy of the picture, so a dragged slider always
+has something visible to move.
 
 ## Inputs
 
 - Money fields accept `1000000`, `1,000,000`, `$1m`, `1.2m`, `850k`; they format on blur and never
   move the cursor while typing. Percent fields accept `4` or `4%`. Age fields are whole numbers.
-- Every field has a visible label, a one-line explanation behind a "?" disclosure, a sensible `inputmode`, and a stated range. Out-of-range values are
+- Every field has a visible label, a one-line explanation (always visible on wide screens, behind a
+  "?" disclosure on phones), a sensible `inputmode`, and a stated range. Out-of-range values are
   clamped by the plan sanitiser and the field says what happened; nothing ever shows `NaN`.
 - Sliders (return override, haircut) always have a number field beside them.
 - Pre-filled market values (the two CAPEs, last year's inflation) show their as-of date and source,

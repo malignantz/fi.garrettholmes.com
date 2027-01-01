@@ -5,9 +5,9 @@ import { planCompare, planPortfolioForFloor, planReplay, planSafeFloor, planSimu
 import { levelWithdrawalRate, percentileSorted } from '../../engine/aggregates';
 import { ruleFor } from '../../engine/rules';
 import type { Plan } from '../../engine/plan';
-import { firstUsableYear, simulateFixed } from '../../engine/simulate';
+import { firstUsableYear, replayStartYear, simulateFixed } from '../../engine/simulate';
 import type { HistoricalRun, PathResult, ReturnsData, RuleParams } from '../../engine/types';
-import type { CompareBundle, CompareBundleEntry, EngineKind, EngineRequests, EngineResponses, ReplayRange, SimBundle, StartYearSummary } from './protocol';
+import type { CompareBundle, CompareBundleEntry, EngineKind, EngineRequests, EngineResponses, PathLine, PathsBundle, ReplayRange, SimBundle, StartYearSummary } from './protocol';
 
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
@@ -31,6 +31,26 @@ function startSummary(p: PathResult, floor: number): StartYearSummary {
     shockYears,
     recoveryYears,
     endBalance: p.rows.length ? p.rows[p.rows.length - 1].endBalance : 0,
+  };
+}
+
+/** A partial start year is drawn only with at least this many years of data. */
+export const MIN_PARTIAL_YEARS = 10;
+
+function pathLine(p: PathResult, floor: number): PathLine {
+  const s = startSummary(p, floor);
+  const at = (test: (r: PathResult['rows'][number]) => boolean) => p.rows.flatMap((r, i) => (test(r) ? [i] : []));
+  return {
+    startYear: s.startYear,
+    partial: p.partial,
+    spend: p.rows.map((r) => Math.round(r.spendActual)),
+    base: p.rows.map((r) => Math.round(Math.min(Math.max(r.base, 0), r.spendActual))),
+    balance: p.rows.map((r) => Math.round(r.balance)),
+    endBalance: Math.round(s.endBalance),
+    lowestSpend: s.lowestSpend,
+    floorYears: s.floorYears,
+    failed: at((r) => r.failed),
+    shock: at((r) => r.status === 'shock'),
   };
 }
 
@@ -96,6 +116,19 @@ export function createHandler(data: ReturnsData): Handler {
     },
     replay({ plan, january, startYear }) {
       return planReplay(clean(plan), data, startYear, { january });
+    },
+    paths({ plan, january }): PathsBundle {
+      const { inputs } = planToEngine(clean(plan), { january });
+      const first = firstUsableYear(data, 'us');
+      const lines: PathLine[] = [];
+      let horizon = 0;
+      for (let y = first ?? Infinity; y <= data.lastYear; y++) {
+        const p = replayStartYear(inputs, data, y);
+        if (!p || (p.partial && p.rows.length < MIN_PARTIAL_YEARS)) continue;
+        horizon = p.horizon;
+        lines.push(pathLine(p, inputs.floor));
+      }
+      return { horizon, floor: inputs.floor, lines };
     },
     compare({ plan, january, options }): CompareBundle {
       const rate = options?.rate ?? 0.04;
