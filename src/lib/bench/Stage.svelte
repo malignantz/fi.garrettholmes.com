@@ -12,7 +12,8 @@
   import SlotNote from '../sections/parts/SlotNote.svelte';
   import PathChart from './PathChart.svelte';
   import HistoryBar from './HistoryBar.svelte';
-  import { axisTop, lowestAt, worstStart } from './stage';
+  import Segmented from '../ui/Segmented.svelte';
+  import { axisTop, inOrder, lowestAt, marketRank, outcome, type StartOrder } from './stage';
 
   const bundle = $derived(app.paths.data);
   const lines = $derived(bundle?.lines ?? []);
@@ -21,25 +22,20 @@
   /** The picture follows the strategy of the last finished run, not the one just picked. */
   const split = $derived(bundle?.rule === 'combined');
   const startAge = $derived(app.plan.person1.age);
-  const reference = $derived(app.firstYear.spend);
 
   // The last axis is remembered, so it changes only when the bars no longer suit it.
   let lastTop: number | null = null;
   const top = $derived((lastTop = axisTop(lines, floor, lastTop)));
 
-  const full = $derived(lines.filter((l) => !l.partial));
-  const worst = $derived(worstStart(lines));
-
-  const quick = $derived.by(() => {
-    const has = (y: number) => lines.some((l) => l.startYear === y);
-    const list = [
-      { year: 1929, label: '1929 crash' },
-      { year: 1966, label: '1966 inflation' },
-    ].filter((q) => has(q.year));
-    if (worst && !list.some((q) => q.year === worst.startYear)) list.push({ year: worst.startYear, label: `Worst: ${worst.startYear}` });
-    else if (worst) for (const q of list) if (q.year === worst.startYear) q.label += ', the worst';
-    return list;
-  });
+  const ranked = $derived(inOrder(lines, 'market'));
+  let chosen = $state<StartOrder>('time');
+  /** A start year whose data end early has no place in the ranking, so it is shown in time order. */
+  const order = $derived<StartOrder>(line?.partial || ranked.length < 2 ? 'time' : chosen);
+  const shown = $derived(inOrder(lines, order));
+  const at = $derived(shown.findIndex((l) => l.startYear === results.replayYear));
+  /** What the bar colours mean, when there is more than one. */
+  const outcomes = $derived((['above', 'floor', 'fail'] as const).filter((o) => ranked.some((l) => outcome(l, floor) === o)));
+  const outcomeWord = $derived({ above: floor > 0 ? 'Stayed above the floor' : 'Paid in full', floor: 'Touched the floor', fail: floor > 0 ? 'Floor not paid' : 'Not paid in full' });
 
   let index = $state<number | null>(null);
   const sel = $derived(line && index !== null && index < line.spend.length ? index : null);
@@ -49,21 +45,28 @@
     playing = false;
     results.replayYear = year;
   }
+  function reorder(to: StartOrder): void {
+    playing = false;
+    // From a start year with no place in the ranking, go to the last one that has a place.
+    if (to === 'market' && line?.partial) results.replayYear = Math.max(...ranked.map((l) => l.startYear));
+    chosen = to;
+  }
   function step(by: number): void {
-    const i = lines.findIndex((l) => l.startYear === results.replayYear);
-    const next = lines[i + by];
+    const next = shown[at + by];
     if (next) pick(next.startYear);
   }
+  /** Playing runs over the full start years only. */
+  const reel = $derived(shown.filter((l) => !l.partial));
   function play(): void {
-    if (!playing && full.length && results.replayYear >= full[full.length - 1].startYear) results.replayYear = full[0].startYear;
+    if (!playing && reel.length && (line?.partial || results.replayYear === reel[reel.length - 1].startYear)) results.replayYear = reel[0].startYear;
     playing = !playing;
   }
   $effect(() => {
     if (!playing) return;
     const t = setInterval(() => {
-      const i = full.findIndex((l) => l.startYear === results.replayYear);
-      if (i < 0 || i >= full.length - 1) playing = false;
-      else results.replayYear = full[i + 1].startYear;
+      const i = reel.findIndex((l) => l.startYear === results.replayYear);
+      if (i < 0 || i >= reel.length - 1) playing = false;
+      else results.replayYear = reel[i + 1].startYear;
     }, 200);
     return () => clearInterval(t);
   });
@@ -105,19 +108,33 @@
 
     <div class="picker">
       <div class="picker-head">
-        <span class="picker-title">Drag through history <span class="muted">· taller = a better leanest year</span></span>
+        <p class="picker-title"><strong>Pick a start year.</strong> <span class="muted">Taller bar = better market to retire into.</span></p>
+        {#if ranked.length > 1}
+          <Segmented
+            label="Order of start years"
+            hideLegend
+            size="small"
+            options={[
+              { value: 'time', label: 'By year' },
+              { value: 'market', label: 'Worst to best' },
+            ]}
+            value={order}
+            onchange={reorder}
+          />
+        {/if}
       </div>
-      <HistoryBar {lines} {floor} {split} {reference} year={results.replayYear} onpick={pick} />
-      <div class="quick">
-        <span class="controls">
-          <button type="button" class="button square" aria-label="Previous start year" onclick={() => step(-1)}>‹</button>
-          <button type="button" class="button square" aria-label="Next start year" onclick={() => step(1)}>›</button>
-          <button type="button" class="button play" onclick={play}>{playing ? 'Pause' : 'Play'}</button>
-        </span>
-        {#each quick as q (q.year)}
-          <button type="button" class="button" aria-pressed={results.replayYear === q.year} onclick={() => pick(q.year)}>{q.label}</button>
-        {/each}
-        <button type="button" class="link-button" onclick={() => { playing = false; showReplay(results.replayYear); }}>{results.replayYear} year by year</button>
+      <HistoryBar {lines} {order} {floor} {split} year={results.replayYear} onpick={pick} />
+      {#if outcomes.length > 1}
+        <ul class="key">
+          {#each outcomes as o (o)}<li><span class={['swatch', o, { plain: !split }]}></span>{outcomeWord[o]}</li>{/each}
+        </ul>
+      {/if}
+      <div class="controls">
+        <button type="button" class="button square" aria-label="Previous start year" disabled={at <= 0} onclick={() => step(-1)}>‹</button>
+        <button type="button" class="button square" aria-label="Next start year" disabled={at >= shown.length - 1} onclick={() => step(1)}>›</button>
+        <button type="button" class="button play" onclick={play}>{playing ? 'Pause' : 'Play'}</button>
+        <span class="place"><strong>{results.replayYear}</strong> {line.partial ? 'data end early, not ranked' : marketRank(ranked.indexOf(line), ranked.length)}</span>
+        <button type="button" class="link-button" onclick={() => { playing = false; showReplay(results.replayYear); }}>Year by year</button>
       </div>
     </div>
   {/if}
@@ -162,21 +179,53 @@
     font-size: 0.9rem;
   }
   .picker-title {
-    font-weight: 600;
+    margin: 0;
   }
-  .picker-title .muted {
-    font-weight: 400;
+  .picker-head :global(.segmented-field) {
+    margin: 0;
   }
-  .controls,
-  .quick {
+  .picker-head :global(.field-head) {
+    display: contents;
+  }
+  .picker-head :global(.seg-option) {
+    white-space: nowrap;
+  }
+  .key {
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    font-size: 0.85rem;
+  }
+  .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    background: var(--base);
+  }
+  .swatch.plain {
+    background: var(--compare);
+  }
+  .swatch.floor {
+    background: var(--line);
+  }
+  .swatch.fail {
+    background: var(--bad);
+  }
+  .controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    margin-top: 10px;
   }
-  .quick {
-    margin-top: 8px;
-    gap: 8px 12px;
+  .place {
+    margin: 0 8px;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums lining-nums;
   }
   .square {
     min-width: 44px;
@@ -186,10 +235,5 @@
   .play {
     min-width: 5em;
     justify-content: center;
-  }
-  .quick .button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
   }
 </style>

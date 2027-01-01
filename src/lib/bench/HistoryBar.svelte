@@ -1,69 +1,100 @@
 <!--
-  A slider along history: one small bar per start year, as tall as that start year's leanest year.
-  Drag, tap or use the arrow keys to choose the start year drawn above it.
+  The start years as a slider: one bar each, as tall as the market was good to a retiree who started
+  then (`levelRate`), in the order they came or from worst to best. Drag, tap or use the arrow keys.
+  The worst and the best are named above their bars, and the names are buttons.
 -->
 <script lang="ts">
   import type { PathLine } from '../worker/protocol';
   import { money } from '../format';
   import { nearestIndex, plural, stepIndex } from '../charts/scale';
-  import { outcome } from './stage';
+  import { inOrder, marketRank, outcome, placePair, type StartOrder } from './stage';
 
   interface Props {
     lines: readonly PathLine[];
+    order: StartOrder;
     floor: number;
     /** Base and bonus: green bars. Any other strategy: the plain colour of the chart above. */
     split: boolean;
-    /** This year's figure: a bar of full height never went below it. */
-    reference: number;
     year: number;
     onpick: (year: number) => void;
   }
-  let { lines, floor, split, reference, year, onpick }: Props = $props();
+  let { lines, order, floor, split, year, onpick }: Props = $props();
 
-  const H = 78;
-  const TOP = 24;
-  const BASE = 62;
+  const H = 126;
+  const TOP = 8;
+  const BASE = 100;
+  const LABEL = 92;
+  const PARTIAL = 6;
   let w = $state(0);
   let el: HTMLElement | undefined = $state();
   let dragging = false;
 
-  const slot = $derived(lines.length ? w / lines.length : 0);
-  const xs = $derived(lines.map((_, i) => slot * (i + 0.5)));
-  const index = $derived(Math.max(0, lines.findIndex((l) => l.startYear === year)));
-  const now = $derived(lines[index]);
-  const tall = (l: PathLine) => Math.max(3, (BASE - TOP) * Math.min(1, reference > 0 ? l.lowestSpend / reference : 1));
-  const decades = $derived(lines.flatMap((l, i) => (l.startYear % (w < 560 ? 40 : 20) === 0 ? [{ year: l.startYear, x: xs[i] }] : [])));
-  const firstPartial = $derived(lines.findIndex((l) => l.partial));
+  const shown = $derived(inOrder(lines, order));
+  const ranked = $derived(inOrder(lines, 'market'));
+  const slot = $derived(shown.length ? w / shown.length : 0);
+  const xs = $derived(shown.map((_, i) => slot * (i + 0.5)));
+  const index = $derived(Math.max(0, shown.findIndex((l) => l.startYear === year)));
+  const now = $derived(shown[index]);
+  const highest = $derived(ranked[ranked.length - 1]?.levelRate ?? 0);
+  const tall = (l: PathLine) => (l.partial || highest <= 0 ? PARTIAL : Math.max(3, ((BASE - TOP) * l.levelRate) / highest));
+  const firstPartial = $derived(shown.findIndex((l) => l.partial));
   const tagX = $derived(Math.min(w - 22, Math.max(22, xs[index] ?? 0)));
+
+  const ends = $derived.by(() => {
+    if (ranked.length < 2 || w <= 0) return [];
+    const pair = [
+      { word: 'Worst', line: ranked[0] },
+      { word: 'Best', line: ranked[ranked.length - 1] },
+    ].map((e) => ({ ...e, x: xs[shown.findIndex((l) => l.startYear === e.line.startYear)] }));
+    const at = placePair(pair[0].x, pair[1].x, LABEL, w);
+    return pair.map((e, i) => ({ ...e, at: at[i] }));
+  });
+
+  /** Years along the bottom, or places in the ranking; any that the tag would cover are left out. */
+  const ticks = $derived.by(() => {
+    const all =
+      order === 'time'
+        ? shown.flatMap((l, i) => (l.startYear % (w < 560 ? 40 : 20) === 0 ? [{ text: String(l.startYear), x: xs[i] }] : []))
+        : [25, 50, 75].map((q) => ({ text: q === 50 ? 'Middle' : `${q}th percentile`, x: xs[Math.round((q / 100) * (shown.length - 1))] ?? 0 }));
+    return all.filter((t) => Math.abs(t.x - tagX) > 26 + t.text.length * 3.2);
+  });
 
   const valueText = $derived.by(() => {
     if (!now) return '';
     const o = outcome(now, floor);
     const how = o === 'fail' ? `, could not pay ${floor > 0 ? 'the floor' : 'in full'} in ${plural(now.failed.length, 'year')}` : o === 'floor' ? `, at the floor in ${plural(now.floorYears, 'year')}` : '';
-    return `${now.startYear}: lowest year ${money(now.lowestSpend, 100)}${how}${now.partial ? ', data end early' : ''}`;
+    const place = now.partial ? 'data end early' : marketRank(ranked.indexOf(now), ranked.length);
+    return `${now.startYear}: ${place}, lowest year ${money(now.lowestSpend, 100)}${how}`;
   });
 
   function at(e: PointerEvent): void {
     const r = el?.getBoundingClientRect();
-    if (!r || !lines.length) return;
-    onpick(lines[nearestIndex(xs, e.clientX - r.left)].startYear);
+    if (!r || !shown.length) return;
+    onpick(shown[nearestIndex(xs, e.clientX - r.left)].startYear);
   }
   function key(e: KeyboardEvent): void {
-    const next = stepIndex(e.key, index, lines.length, 10);
+    const next = stepIndex(e.key, index, shown.length, 10);
     if (next === null) return;
     e.preventDefault();
-    onpick(lines[next].startYear);
+    onpick(shown[next].startYear);
   }
 </script>
 
+<div class="ends">
+  {#each ends as e (e.word)}
+    <button type="button" class="end" style:left={`${e.at - LABEL / 2}px`} style:width={`${LABEL}px`} aria-pressed={year === e.line.startYear} onclick={() => onpick(e.line.startYear)}>
+      {e.word} <span class="end-year">{e.line.startYear}</span>
+    </button>
+  {/each}
+</div>
 <div
   class="history"
   role="slider"
   tabindex="0"
-  aria-label="Start year"
-  aria-valuemin={lines[0]?.startYear}
-  aria-valuemax={lines[lines.length - 1]?.startYear}
-  aria-valuenow={year}
+  aria-label={order === 'time' ? 'Start year' : 'Start year, from the worst market to the best'}
+  aria-valuemin={order === 'time' ? shown[0]?.startYear : 1}
+  aria-valuemax={order === 'time' ? shown[shown.length - 1]?.startYear : shown.length}
+  aria-valuenow={order === 'time' ? year : index + 1}
   aria-valuetext={valueText}
   bind:this={el}
   bind:clientWidth={w}
@@ -80,29 +111,66 @@
   {#if w > 0 && lines.length}
     <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} aria-hidden="true">
       {#if firstPartial > 0}
-        <rect class="partial" x={slot * firstPartial} y={TOP} width={w - slot * firstPartial} height={BASE - TOP} />
+        {const px = $derived(slot * firstPartial)}
+        <rect class="partial" x={px} y={TOP} width={w - px} height={BASE - TOP} />
+        {#if w - px > 84}<text class="tick" x={(px + w) / 2} y={(TOP + BASE) / 2 + 4} text-anchor="middle">Data end early</text>{/if}
       {/if}
-      {#each lines as l, i (l.startYear)}
-        {const o = $derived(outcome(l, floor))}
-        {#if o === 'fail'}<rect class="fail-wash" x={slot * i} y={TOP} width={slot} height={BASE - TOP} />{/if}
-        <rect class={['h', o, { plain: !split,  faint: l.partial }]} x={slot * i} y={BASE - tall(l)} width={Math.max(1, slot - (slot > 3 ? 1 : 0.5))} height={tall(l)} />
+      {#each shown as l, i (l.startYear)}
+        {const h = $derived(tall(l))}
+        <rect class={['h', outcome(l, floor), { plain: !split, faint: l.partial }]} x={slot * i} y={BASE - h} width={Math.max(1, slot - (slot > 3 ? 1 : 0.5))} height={h} />
+      {/each}
+      {#each ends as e (e.word)}
+        <path class="lead" d={`M${Math.abs(e.at - e.x) < LABEL / 2 ? e.x : e.at} 0V3H${e.x}V${Math.max(3, BASE - tall(e.line) - 1)}`} />
       {/each}
       <line class="axis" x1="0" x2={w} y1={BASE + 0.5} y2={BASE + 0.5} />
-      {#each decades as d (d.year)}
-        <text class="decade" x={Math.min(w - 14, Math.max(14, d.x))} y={H - 2} text-anchor="middle">{d.year}</text>
+      {#each ticks as t (t.text)}
+        <text class="tick" x={Math.min(w - 14, Math.max(14, t.x))} y={BASE + 18} text-anchor="middle">{t.text}</text>
       {/each}
       {#if now}
-        <line class="thumb" x1={xs[index]} x2={xs[index]} y1={18} y2={BASE} />
-        <rect class="tag" x={tagX - 22} y="0" width="44" height="20" rx="3" />
-        <text class="tag-text" x={tagX} y="14.5" text-anchor="middle">{now.startYear}</text>
+        <line class="thumb" x1={xs[index]} x2={xs[index]} y1={BASE - tall(now)} y2={BASE + 6} />
+        <rect class="tag" x={tagX - 22} y={BASE + 5} width="44" height="20" rx="3" />
+        <text class="tag-text" x={tagX} y={BASE + 19.5} text-anchor="middle">{now.startYear}</text>
       {/if}
     </svg>
   {/if}
 </div>
 
 <style>
+  .ends {
+    position: relative;
+    height: 44px;
+  }
+  .end {
+    position: absolute;
+    bottom: 0;
+    height: 44px;
+    padding: 0 0 3px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.3em;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .end-year {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .end[aria-pressed='true'] .end-year {
+    text-decoration: none;
+  }
+  .lead {
+    fill: none;
+    stroke: var(--muted);
+  }
   .history {
-    min-height: 78px;
+    min-height: 126px;
     cursor: ew-resize;
     touch-action: pan-y;
     user-select: none;
@@ -128,9 +196,6 @@
   .fail {
     fill: var(--bad);
   }
-  .fail-wash {
-    fill: color-mix(in srgb, var(--bad) 30%, transparent);
-  }
   .faint {
     opacity: 0.45;
   }
@@ -140,7 +205,7 @@
   .axis {
     stroke: var(--line);
   }
-  .decade {
+  .tick {
     font-size: 11px;
     fill: var(--muted);
   }

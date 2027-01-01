@@ -1,6 +1,7 @@
 // What the picture at the top needs to know about the start years, as plain functions.
 import type { PathLine } from '../worker/protocol';
 import { niceStep } from '../charts/scale';
+import { ordinal } from '../sections/parts/compareYears';
 
 /**
  * The top of the money axis, shared by every start year so that they can be compared by eye. It sits
@@ -32,19 +33,35 @@ export function leanest(lines: readonly PathLine[]): { spend: number; years: num
   return { spend, years: full.filter((l) => l.lowestSpend - spend <= 0.5).map((l) => l.startYear) };
 }
 
-/** The full start year with the lowest single year (the first of them, when several tie), failures first. */
-export function worstStart(lines: readonly PathLine[]): PathLine | null {
-  let best: PathLine | null = null;
-  const key = (l: PathLine) => [-l.failed.length, l.lowestSpend, -l.floorYears];
-  for (const l of lines) {
-    if (l.partial) continue;
-    if (!best) {
-      best = l;
-      continue;
-    }
-    const [a, b] = [key(l), key(best)];
-    const i = a.findIndex((x, k) => Math.abs(x - b[k]) > 0.5);
-    if (i >= 0 && a[i] < b[i]) best = l;
+export type StartOrder = 'time' | 'market';
+
+/**
+ * The start years in the order they are stepped through: as they came, or from the worst market to
+ * the best (ties: the earlier year first). Partial start years have no place in the ranking.
+ */
+export function inOrder(lines: readonly PathLine[], order: StartOrder): PathLine[] {
+  if (order === 'time') return [...lines];
+  return lines.filter((l) => !l.partial).sort((a, b) => a.levelRate - b.levelRate || a.startYear - b.startYear);
+}
+
+/** "worst market of 81", "12th worst market of 81", "middle market of 81", "3rd best market of 81". */
+export function marketRank(rank: number, n: number): string {
+  if (n <= 1) return 'the only full start year';
+  const end = (k: number, word: string) => `${k === 0 ? '' : `${ordinal(k + 1)} `}${word} market of ${n}`;
+  if (rank * 2 === n - 1) return `middle market of ${n}`;
+  return rank * 2 < n - 1 ? end(rank, 'worst') : end(n - 1 - rank, 'best');
+}
+
+/** Centres for two labels of the given width, each as near its bar as it can be without overlapping or leaving the chart. */
+export function placePair(a: number, b: number, width: number, chart: number): [number, number] {
+  const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), Math.max(lo, hi));
+  const half = width / 2;
+  if (a > b) {
+    const [y, x] = placePair(b, a, width, chart);
+    return [x, y];
   }
-  return best;
+  const mid = clamp((a + b) / 2, width, chart - width);
+  if (b - a < width) return [mid - half, mid + half];
+  const left = clamp(a, half, chart - width - half);
+  return [left, clamp(b, left + width, chart - half)];
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PathLine } from '../worker/protocol';
 import { AGE_STOPS, floorStops, nearestStop, PORTFOLIO_STOPS } from './steps';
-import { axisTop, leanest, worstStart } from './stage';
+import { axisTop, inOrder, leanest, marketRank, placePair } from './stage';
 
 const line = (startYear: number, spend: number[], over: Partial<PathLine> = {}): PathLine => ({
   startYear,
@@ -12,6 +12,7 @@ const line = (startYear: number, spend: number[], over: Partial<PathLine> = {}):
   endBalance: 0,
   lowestSpend: Math.min(...spend),
   floorYears: 0,
+  levelRate: 0.05,
   failed: [],
   shock: [],
   ...over,
@@ -45,9 +46,26 @@ describe('the picture', () => {
     expect(leanest(all)).toEqual({ spend: 40, years: [1901, 1903] });
     expect(leanest([])).toBeNull();
   });
-  it('the worst start puts failures first and leaves out partial ones', () => {
-    expect(worstStart(lines)?.startYear).toBe(1901);
-    expect(worstStart([...lines, line(1902, [45, 45, 45], { failed: [2] })])?.startYear).toBe(1902);
-    expect(worstStart([line(1990, [1], { partial: true })])).toBeNull();
+  it('steps through the start years as they came, or from the worst market to the best', () => {
+    const all = [line(1900, [1], { levelRate: 0.06 }), line(1901, [1], { levelRate: 0.03 }), line(1902, [1], { levelRate: 0.06 }), line(1990, [1], { levelRate: 0.01, partial: true })];
+    expect(inOrder(all, 'time').map((l) => l.startYear)).toEqual([1900, 1901, 1902, 1990]);
+    expect(inOrder(all, 'market').map((l) => l.startYear)).toEqual([1901, 1900, 1902]);
+  });
+  it('names a place in the ranking', () => {
+    expect([0, 1, 40, 79, 80].map((r) => marketRank(r, 81))).toEqual(['worst market of 81', '2nd worst market of 81', 'middle market of 81', '2nd best market of 81', 'best market of 81']);
+    expect(marketRank(0, 1)).toBe('the only full start year');
+  });
+  it('keeps the two labels apart and inside the chart', () => {
+    for (const w of [288, 340, 1100]) {
+      for (let a = 0; a <= w; a += 7) {
+        for (let b = 0; b <= w; b += 11) {
+          const [x, y] = placePair(a, b, 92, w);
+          expect(Math.abs(x - y)).toBeGreaterThanOrEqual(92 - 1e-9);
+          expect(Math.min(x, y)).toBeGreaterThanOrEqual(46 - 1e-9);
+          expect(Math.max(x, y)).toBeLessThanOrEqual(w - 46 + 1e-9);
+        }
+      }
+    }
+    expect(placePair(200, 600, 92, 1100)).toEqual([200, 600]);
   });
 });

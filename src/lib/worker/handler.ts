@@ -49,6 +49,7 @@ function pathLine(p: PathResult, floor: number): PathLine {
     endBalance: Math.round(s.endBalance),
     lowestSpend: s.lowestSpend,
     floorYears: s.floorYears,
+    levelRate: levelWithdrawalRate(p.rows.map((r) => r.realReturn)),
     failed: at((r) => r.failed),
     shock: at((r) => r.status === 'shock'),
   };

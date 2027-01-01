@@ -209,3 +209,11 @@ changes are in `CHANGELOG.md`.
 - **D46. The site is called "Withdrawal Calculator"** (replaces the working name in D5). "Base & Bonus"
   names the strategy only. Storage keys and reminder identifiers keep the old prefix so that saved
   plans still open.
+- **D47. The start-year strip shows how good each market was, in time order or from worst to best.**
+  Its bars used to show each start year's leanest year, which the floor and steady strategies hold at
+  the same height for many years, so the strip said little and its label confused. Height is now the
+  level withdrawal that would have used the portfolio up exactly at the end (the ranking in D40): it
+  counts both the returns and their order, and is the same for every strategy. Colour still shows how
+  the chosen strategy did. Start years whose data end early are not ranked, so they are short stubs in
+  time order and absent from the other. The worst and best start years are labels to click, in place
+  of the 1929, 1966 and worst buttons.

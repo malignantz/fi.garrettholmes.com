@@ -141,6 +141,12 @@ export interface PathLine {
   endBalance: number;
   lowestSpend: number;
   floorYears: number;
+  /**
+   * How good the market was for this start year, whatever the strategy: the level yearly withdrawal,
+   * as a share of the starting portfolio, that would have used it up exactly at the end. Not
+   * comparable on a partial path, which has fewer years to pay for.
+   */
+  levelRate: number;
   /** Positions of the years that could not pay what the strategy set out to (the floor, for base and bonus). */
   failed: number[];
   /** Positions of the shock years. */

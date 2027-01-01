@@ -74,7 +74,9 @@ the top:
    years paid in full, leanest single year, balance left. One caveat right under it. A status line
    appears only when something is unusual. Rounded to the nearest $100.
 5. **The picture.** Yearly spending had the plan started in a past year, and under it history as a
-   slider: one small bar per start year, as tall as that start year's leanest year.
+   slider: one small bar per start year, taller for a better market to retire into, coloured by
+   how the strategy did. The worst and best start years are named above their bars and can be clicked.
+   A switch puts the bars in time order or from worst to best; dragging, the arrows and Play follow it.
 6. **Panels**, one open at a time: Spending, Portfolio, Bad years, Compare strategies, The working
    (Base & Bonus only), Limits, Save and share. Each has a question as heading and its own address
    (`#limits` opens its panel). In a section: one sentence, the picture, one line of caveat, then
