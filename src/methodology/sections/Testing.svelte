@@ -15,7 +15,7 @@
       and in TypeScript (<a href={repoDir('src/engine')} rel="noopener"><code>src/engine/</code></a>), the code
       this page runs. The Python code exports reference paths (whole start years, year by year) to
       <a href={repoDir('tests/reference')} rel="noopener"><code>tests/reference/</code></a>, and the TypeScript
-      tests must match all 88 reference cases to the cent and every rate to 1e-9. A mistake in reading the rule
+      tests must match all 126 reference cases (68 paths, 57 single-year decisions and the default-plan summary) to the cent and every rate to 1e-9. A mistake in reading the rule
       would have to be made twice, in the same way, to go unnoticed. Choices where the specification was
       ambiguous are listed in <a href={repoFile('docs/research/spec-questions.md')} rel="noopener">spec-questions.md</a>.
     </li>
