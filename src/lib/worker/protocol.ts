@@ -109,10 +109,37 @@ export interface PortfolioForFloorBundle {
   result: SolverResult;
 }
 
+/** One start year, year by year, in whole dollars: just enough to draw it. */
+export interface PathLine {
+  startYear: number;
+  /** The data end before the plan does, so the path is shorter than the horizon. */
+  partial: boolean;
+  spend: number[];
+  /** The part of `spend` counted as base. */
+  base: number[];
+  /** Balance at the start of each year. */
+  balance: number[];
+  endBalance: number;
+  lowestSpend: number;
+  floorYears: number;
+  /** Positions of the years that could not pay the floor. */
+  failed: number[];
+  /** Positions of the shock years. */
+  shock: number[];
+}
+
+/** Every start year with enough data to draw, in start-year order, for the picture at the top. */
+export interface PathsBundle {
+  horizon: number;
+  floor: number;
+  lines: PathLine[];
+}
+
 /** Arguments of each request kind. `january` uses the plan's January fields for year 0. */
 export interface EngineRequests {
   simulate: { plan: Plan; january: boolean };
   replay: { plan: Plan; january: boolean; startYear: number };
+  paths: { plan: Plan; january: boolean };
   compare: { plan: Plan; january: boolean; options?: CompareRequestOptions };
   safeFloor: { plan: Plan; january: boolean };
   portfolioForFloor: { plan: Plan; january: boolean; floor: number };
@@ -123,6 +150,7 @@ export interface EngineResponses {
   simulate: SimBundle;
   /** null when the start year is outside the data. */
   replay: PathResult | null;
+  paths: PathsBundle;
   compare: CompareBundle;
   safeFloor: SolverResult;
   portfolioForFloor: PortfolioForFloorBundle;

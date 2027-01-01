@@ -5,19 +5,13 @@
   import PlansMenu from './lib/header/PlansMenu.svelte';
   import Footer from './lib/Footer.svelte';
   import Hero from './lib/hero/Hero.svelte';
+  import Dials from './lib/bench/Dials.svelte';
+  import Stage from './lib/bench/Stage.svelte';
+  import Panels from './lib/bench/Panels.svelte';
+  import { openSection } from './lib/sections/parts/shared.svelte';
   import JanuaryPanel from './lib/january/JanuaryPanel.svelte';
   import Assumptions from './lib/assumptions/Assumptions.svelte';
   import Notice from './lib/ui/Notice.svelte';
-  import Working from './lib/sections/Working.svelte';
-  import Projection from './lib/sections/Projection.svelte';
-  import Balance from './lib/sections/Balance.svelte';
-  import Risk from './lib/sections/Risk.svelte';
-  import Replay from './lib/sections/Replay.svelte';
-  import Compare from './lib/sections/Compare.svelte';
-  import FloorSolver from './lib/sections/FloorSolver.svelte';
-  import Sensitivity from './lib/sections/Sensitivity.svelte';
-  import TakeAway from './lib/sections/TakeAway.svelte';
-  import Limits from './lib/sections/Limits.svelte';
   import PrintSummary from './lib/print/PrintSummary.svelte';
 
   app.start();
@@ -33,7 +27,18 @@
       window.removeEventListener('afterprint', after);
     };
   });
+
+  /** A link to a section opens the panel it is in first. */
+  function followAnchor(e: MouseEvent): void {
+    const a = (e.target as Element | null)?.closest?.('a[href^="#"]');
+    const id = a?.getAttribute('href')?.slice(1);
+    if (!id || !document.getElementById(id)?.closest('[role="tabpanel"]')) return;
+    e.preventDefault();
+    void openSection(id);
+  }
 </script>
+
+<svelte:document onclick={followAnchor} />
 
 <a class="skip-link" href="#answer">Skip to the answer</a>
 
@@ -51,25 +56,16 @@
     </div>
   {/if}
 
-  <Hero />
-
-  {#if app.mode === 'january'}
-    <JanuaryPanel />
-  {/if}
-
-  <div class="layout">
-    <Assumptions />
-    <div class="results">
-      <Working />
-      <Projection />
-      <Balance />
-      <Risk />
-      <Replay />
-      <Compare />
-      <FloorSolver />
-      <Sensitivity />
-      <TakeAway />
-      <Limits />
+  <div class="bench">
+    <div class="rail">
+      <Dials />
+      <Assumptions />
+    </div>
+    <div class="work">
+      <Hero />
+      {#if app.mode === 'january'}<div class="january-slot"><JanuaryPanel /></div>{/if}
+      <Stage />
+      <Panels />
     </div>
   </div>
 </main>
@@ -83,5 +79,41 @@
 <style>
   .page-notices {
     padding-top: 16px;
+  }
+  /* Phones: the answer, the main controls, then the picture. */
+  .bench {
+    display: flex;
+    flex-direction: column;
+    padding-top: 14px;
+  }
+  .rail,
+  .work {
+    display: contents;
+  }
+  .work > :global(.answer) {
+    order: -1;
+  }
+  @media (min-width: 960px) {
+    .bench {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+      padding-top: 22px;
+    }
+    .rail {
+      display: block;
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      padding: 0 8px 24px 2px;
+    }
+    .work {
+      display: block;
+      min-width: 0;
+    }
   }
 </style>

@@ -226,35 +226,6 @@ hr {
   padding: 0 var(--gutter);
 }
 
-.layout {
-  display: block;
-}
-.layout > .assumptions {
-  margin: 0 0 2.5rem;
-}
-@media (min-width: 960px) {
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(300px, 368px) minmax(0, 1fr);
-    gap: 56px;
-    align-items: start;
-  }
-  .layout > .assumptions {
-    position: sticky;
-    top: 16px;
-    max-height: calc(100vh - 32px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    margin: 0;
-    padding: 0 6px 24px 2px;
-    scrollbar-width: thin;
-  }
-}
-
-.results {
-  min-width: 0;
-}
-
 /* ---------------------------------------------------------------------------------------- */
 /* Buttons and links that act                                                                */
 /* ---------------------------------------------------------------------------------------- */
