@@ -25,7 +25,7 @@
 </script>
 
 <fieldset class="outcomes">
-  <legend class="sr-only">Strategy to draw against base and bonus</legend>
+  <legend class="sr-only">Strategy to draw against Base & Bonus</legend>
   <div class="row header" aria-hidden="true">
     <span>Strategy</span><span>Average year</span><span>Lowest year</span><span>Largest cut</span><span>Left at the end</span>
   </div>

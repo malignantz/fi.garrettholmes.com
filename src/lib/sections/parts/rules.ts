@@ -21,10 +21,10 @@ export function ruleText(rule: RuleName, rate: number): RuleText {
   switch (rule) {
     case 'combined':
       return {
-        name: 'Base and bonus',
+        name: 'Base & Bonus',
         pick: 'Base & Bonus',
         line: 'Worked out again every year from what is left, with a floor under it.',
-        short: 'Base and bonus',
+        short: 'Base & Bonus',
         what: 'Each year, spending is worked out again from the portfolio, outside income and the years left, and never set below the floor while the money lasts. It is shown as a steadier base and a bonus on top; with the shock rule off the split names the parts and does not change the amount.',
         strength: 'Keeps a floor while spending more when markets allow.',
         weakness: 'Spending can drop sharply in one year when the balance falls.',

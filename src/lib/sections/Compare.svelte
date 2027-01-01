@@ -293,7 +293,7 @@
         </div>
         <Legend
           items={[
-            { kind: 'median', label: 'Base and bonus' },
+            { kind: 'median', label: 'Base & Bonus' },
             { kind: 'compare', label: short(view.rival) },
             { kind: 'context', label: 'The other three' },
           ]}
@@ -308,7 +308,7 @@
         <YearOutcomes {outcomes} {rate} rival={view.rival} onrival={(r) => {
             view.rival = r;
           }} />
-        <p class="small muted">Choose a strategy to draw it against base and bonus. {short(view.rival)}: {ruleText(view.rival, rate).what}</p>
+        <p class="small muted">Choose a strategy to draw it against Base & Bonus. {short(view.rival)}: {ruleText(view.rival, rate).what}</p>
         <p class="links"><button type="button" class="link-button" onclick={() => showReplay(year)}>Replay {year} year by year</button></p>
         <DataTable caption={`${word} by strategy for a plan started in ${year}, today’s dollars`} columns={ageCols} rows={ageRows} />
       {:else if view.view === 'strategy' && focused}
@@ -364,7 +364,7 @@
         <h3 class="sub">Every year’s spending, pooled over all start years</h3>
         <Legend
           items={[
-            { kind: 'median', label: 'Base and bonus' },
+            { kind: 'median', label: 'Base & Bonus' },
             { kind: 'compare', label: 'Comparison rules' },
             ...(floor > 0 ? [{ kind: 'floor' as const, label: `Floor ${money(floor)}` }] : []),
           ]}
@@ -383,8 +383,8 @@
       {/if}
 
       <p class="small muted caveat">
-        “Fell short” means a strategy could not pay what it set out to: the floor for base and bonus, and for the others the withdrawal the rule itself
-        scheduled. Only base and bonus has a floor, so for the others a very low year is not counted as falling short. In the past only:
+        “Fell short” means a strategy could not pay what it set out to: the floor for Base & Bonus, and for the others the withdrawal the rule itself
+        scheduled. Only Base & Bonus has a floor, so for the others a very low year is not counted as falling short. In the past only:
         {pastRecordWords(app.sim.data)}, only a handful of independent eras. Nobody retiring knew which kind of start year they had.
       </p>
       <div class="rate">
@@ -405,7 +405,7 @@
           {/each}
         </ul>
         <p class="small muted">
-          All five run on the same returns, fees, haircut and outside income, and spending includes that income. Base and bonus cannot go below its floor unless
+          All five run on the same returns, fees, haircut and outside income, and spending includes that income. Base & Bonus cannot go below its floor unless
           the money runs out. The fixed, Vanguard and Guyton-Klinger rules all start at the shared {rateWord(rate)}, not at each one’s customary rate. Each rule
           is defined, with its source, on the <a href="methodology/#comparison-rules">methodology page</a>.
         </p>

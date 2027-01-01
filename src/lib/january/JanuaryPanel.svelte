@@ -199,7 +199,7 @@
 
 <section class="january" aria-labelledby={`${uid}-title`}>
   <h2 id={`${uid}-title`}>January check-in</h2>
-  <p class="lead">Put this January’s balance in the sentence above and last year’s figures here. The figure above then carries on from last year.</p>
+  <p class="lead">Set Portfolio to this January’s balance, then fill in last year’s figures here.</p>
 
   {#snippet returnField()}
     <div class="field-col">

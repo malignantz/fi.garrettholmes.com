@@ -137,7 +137,7 @@
   {/if}
 
   {#if person === 2 || !couple}
-    <SsNotes level={couple ? 'h5' : 'h4'} />
+    <SsNotes />
   {/if}
 </section>
 

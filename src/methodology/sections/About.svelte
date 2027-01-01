@@ -12,7 +12,7 @@
   </p>
   <p>
     Four are standard rules, <a href="#comparison-rules">defined below</a>. The fifth,
-    <a href="../base-and-bonus/">base and bonus</a>, is this site’s own, and most of this page is about it. It works out the year’s spending again each January and never sets it below an optional
+    <a href="../base-and-bonus/">Base & Bonus</a>, is this site’s own, and most of this page is about it. It works out the year’s spending again each January and never sets it below an optional
     <strong>floor</strong>, the lowest yearly spending you would accept, for as long as the money lasts. The
     figure is shown in two parts: a <strong>base</strong>, the steadier part, and a <strong>bonus</strong>, the
     part most likely to shrink after a bad year. With the shock rule off (the default) the split does not change
