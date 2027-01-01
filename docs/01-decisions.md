@@ -157,3 +157,13 @@ changes are in `CHANGELOG.md`.
   about $100 of floor. With the shock rule on the order is unchanged: the limit acts first and does not
   stop the shock rule's cut (48.9% with `graduated`). Plans and links made under 1.0.0 open with the
   limit on and a one-time notice.
+- **D40. Results in five groups, one on screen at a time; explanation folded, caveats not.** The page
+  was one scroll of ten sections (about 13,700px and 4,500 words on a laptop) and the owner found it
+  busy. The sections are now grouped by what a reader asks: years ahead, past record, compare rules,
+  what moves it, working and limits. The address's hash chooses the group, so every old link to a
+  section still lands on it. The forward look comes first and the step-by-step working last, because
+  most readers ask the first question and few ask the second. "How to read this", secondary charts
+  and field hints are behind disclosures; the caveat on a past-record claim stays in view beside it.
+  Rejected: folding the ten sections in one long page (the headings alone still make a long list, and
+  two open sections bring the scroll back), and moving sections to separate pages (the answer and the
+  assumptions have to stay beside the result they change).

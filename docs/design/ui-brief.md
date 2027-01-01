@@ -60,7 +60,7 @@ Light and dark follow the system setting, with a manual switch remembered in loc
 
 ## Layout
 
-One long page. From the top:
+One page, with one group of results on screen at a time (D40). From the top:
 
 1. **Header strip.** Site name, a two-way switch (Explore / January check-in), the saved-plans menu,
    a link to the methodology page.
@@ -70,36 +70,53 @@ One long page. From the top:
    > **$46,400** this year.
    > $30,000 base + $16,400 bonus · $3,870 a month · withdraw $46,400, which is 4.6% of the portfolio
 
-   Under it: a single horizontal bar split pine/amber in proportion; the status line (normal year,
-   shock year, recovery year); the after-tax figure when a tax rate is set; and one sentence of
-   caution with a link to the limits. The hero figure is rounded to the nearest $100; exact dollars
-   are in the working below.
-3. **Assumptions** (left column from 960px wide, sticky; a stack under the answer on phones): the
-   closed groups. Each closed group reads as one line, "Label — current value", for example
-   "Social Security — $1,800 a month from 67, counted at 80%".
-4. **Results** (right column), each a section with a question as its heading:
-   - How was this worked out?
-   - What might spending look like over the years?
-   - What happens to the portfolio?
-   - How bad did it get in the past?
-   - Replay one start year
-   - How do the standard rules compare?
-   - What floor can this plan carry?
-   - What moves the answer?
-   - Take it with you
-   - What this page does not see
-5. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
+   Under it: a single horizontal bar split pine/amber in proportion, with one line that names the two
+   parts. Beside it (under it on phones): the status line (normal year, shock year, recovery year),
+   the after-tax figure when a tax rate is set, one sentence of caution with a link to the limits,
+   and one line on units. What could change the figure, and how to type into the sentence, are
+   behind one disclosure. The hero figure is rounded to the nearest $100; exact dollars are in the
+   working.
+3. **January check-in**, in that mode only: the fields that change this year's figure first, then
+   the yearly log, whose fields only record.
+4. **Assumptions** (left column from 960px wide, sticky; a stack under the answer on phones): the
+   closed groups. Each closed group is a label with its current value on the line under it, for
+   example "Social Security" and "$1,800 a month from 67, counted at 80%".
+5. **Results** (right column): a row of five links, and under it the chosen group. Each group answers
+   one thing a reader asks; each section in it has a question as its heading.
+
+   | Link | Sections | Ids |
+   | --- | --- | --- |
+   | Years ahead (shown first) | What might spending look like over the years? What happens to the portfolio? | `projection`, `balance` |
+   | Past record | How bad did it get in the past? Replay one start year | `risk`, `replay` |
+   | Compare rules | How do the standard rules compare? | `compare` |
+   | What moves it | What moves the answer? What floor can this plan carry? | `sensitivity`, `floor-solver` |
+   | Working and limits | How was this worked out? What this page does not see. Take it with you | `working`, `limits`, `take-away` |
+
+6. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
 On a phone the answer comes first, then the assumptions (closed, so about eight lines), then the
 results. A compact bar with the year's number stays pinned to the top once the answer scrolls away.
 
+Rules for the results:
+
+- **The address chooses the group.** The links are real links to a section's id. A link to any id
+  brings up the group it is in, opens the disclosures around it and lands on its heading, so links
+  from other pages, the back button and "replay this year" all work. To move a section, move its tag
+  in `src/App.svelte`; the list of groups is in `src/lib/views/views.svelte.ts`.
+- **Every group stays in the page** (`hidden="until-found"`), so find-in-page reaches it in browsers
+  that support that. Printing uses its own one-page summary.
+- **In a section, in this order:** the question, a sentence with the answer, the picture or figures,
+  one line of caveat, then closed disclosures for how to read it, detail and the table of the same
+  numbers. Anything a reader needs to avoid misreading a result stays outside the disclosures.
+- **The caveat is said in full once per group** that shows a past-record figure and in short beside
+  each "none of 81". It is never only behind a disclosure.
+
 ## Inputs
 
 - Money fields accept `1000000`, `1,000,000`, `$1m`, `1.2m`, `850k`; they format on blur and never
   move the cursor while typing. Percent fields accept `4` or `4%`. Age fields are whole numbers.
-- Every field has a visible label, a one-line explanation (always visible on wide screens, behind a
-  "?" disclosure on phones), a sensible `inputmode`, and a stated range. Out-of-range values are
+- Every field has a visible label, a one-line explanation behind a "?" disclosure, a sensible `inputmode`, and a stated range. Out-of-range values are
   clamped by the plan sanitiser and the field says what happened; nothing ever shows `NaN`.
 - Sliders (return override, haircut) always have a number field beside them.
 - Pre-filled market values (the two CAPEs, last year's inflation) show their as-of date and source,
