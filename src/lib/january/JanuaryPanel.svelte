@@ -6,10 +6,10 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { app } from '../state/app.svelte';
+  import Fold from '../ui/Fold.svelte';
   import MoneyField from '../ui/MoneyField.svelte';
   import PercentField from '../ui/PercentField.svelte';
-  import { money, moneyHero, percent, percentShort } from '../format';
-  import { statusSentence } from '../hero/status';
+  import { money, percent, percentShort } from '../format';
   import { saveTextFile } from '../persist/file';
   import type { LogEntry } from '../persist/storage';
   import { logCsv } from '../takeaway/csv';
@@ -71,7 +71,6 @@
 
   const r = $derived(app.thisYear.result);
   const shockOn = $derived(app.plan.shock.on && app.plan.floorOn && app.floor > 0);
-  const status = $derived(statusSentence(r, app.plan, 'january', app.floor));
   const carried = $derived(carriedBase(j.lastYearBase, j.lastYearInflation));
   const inflShown = $derived(published !== null && j.lastYearInflation !== null && Math.abs(j.lastYearInflation - published.value) < 1e-9);
 
@@ -200,11 +199,21 @@
 
 <section class="january" aria-labelledby={`${uid}-title`}>
   <h2 id={`${uid}-title`}>January check-in</h2>
-  <p class="lead">
-    Explore starts the plan fresh, as if this were its first year. The January check-in carries last year’s base forward
-    with last year’s inflation{shockOn ? ', so the base paid in a shock year keeps growing, and reads last year’s return for the shock rule' : ', so the split into base and bonus carries on (with the shock rule off it does not change the amount)'}{limitOn ? `. It also carries last year’s planned spending forward, so the limit on cuts can keep this year’s from falling more than ${percentShort(app.plan.cutLimit.maxCut, 0)} below it` : ''};
-    enter this January’s balance as the portfolio above.
-  </p>
+  <p class="lead">Put this January’s balance in the sentence above and last year’s figures here. The figure above then carries on from last year.</p>
+
+  {#snippet returnField()}
+    <div class="field-col">
+      <PercentField
+        label={`Portfolio return in ${lastYear}`}
+        bind:value={app.plan.january.lastYearReturn}
+        nullable
+        allowNegative
+        min={-0.99}
+        max={10}
+        hint="As your statement shows it: before inflation, after fees, for the whole year. A fall is negative, for example −25%."
+      />
+    </div>
+  {/snippet}
 
   <div class="fields">
     <div class="field-col">
@@ -223,6 +232,30 @@
         <p class="field-note">
           In today’s dollars: {money(carried)}{#if j.lastYearInflation !== null}, after {percentShort(j.lastYearInflation, 2)} inflation{/if}.
           This year’s base is {money(r.base)}.
+        </p>
+      {/if}
+    </div>
+
+    <div class="field-col">
+      <MoneyField
+        label={`Last year’s planned spending (${lastYear} dollars)`}
+        bind:value={app.plan.january.lastYearPlanned}
+        nullable
+        min={0}
+        max={1e9}
+        hint="The figure this page gave you to spend last year (base plus the bonus paid), in last year’s dollars. The limit on cuts compares with it. Leave it empty in a plan’s first year."
+      />
+      {#if plannedIsFromLog && filledBaseYear !== null}
+        <p class="field-note">Filled in from your {filledBaseYear} check-in in this plan’s log.{#if fromLog && fromLog.gap > 0} That was {fromLog.gap + 1} years ago, so last year’s inflation should cover every year since.{/if}</p>
+      {/if}
+      {#if !limitOn}
+        <p class="field-note">The limit on cuts is off, so this does not change this year’s figure.</p>
+      {:else if plannedCarried === null}
+        <p class="field-note warn">Left empty, the limit on cuts cannot apply this year: nothing stops this year’s spending falling more than {percentShort(app.plan.cutLimit.maxCut, 0)} below last year’s.</p>
+      {:else}
+        <p class="field-note">
+          In today’s dollars: {money(plannedCarried)}{#if j.lastYearInflation !== null}, after {percentShort(j.lastYearInflation, 2)} inflation{/if}.
+          The limit on cuts keeps this year’s spending at or above {money(plannedCarried * (1 - app.plan.cutLimit.maxCut))} while the portfolio holds that much{#if r.cutLimit.bound}; this year it applies{/if}.
         </p>
       {/if}
     </div>
@@ -256,55 +289,7 @@
       {/if}
     </div>
 
-    <div class="field-col">
-      <PercentField
-        label={`Portfolio return in ${lastYear}`}
-        bind:value={app.plan.january.lastYearReturn}
-        nullable
-        allowNegative
-        min={-0.99}
-        max={10}
-        hint="As your statement shows it: before inflation, after fees, for the whole year. A fall is negative, for example −25%."
-      />
-      {#if !shockOn}
-        <p class="field-note">The shock rule is off, so this is only recorded in the log; it does not change this year’s spending.</p>
-      {/if}
-    </div>
-
-    <div class="field-col">
-      <MoneyField
-        label={`Last year’s planned spending (${lastYear} dollars)`}
-        bind:value={app.plan.january.lastYearPlanned}
-        nullable
-        min={0}
-        max={1e9}
-        hint="The figure this page gave you to spend last year (base plus the bonus paid), in last year’s dollars. The limit on cuts compares with it. Leave it empty in a plan’s first year."
-      />
-      {#if plannedIsFromLog && filledBaseYear !== null}
-        <p class="field-note">Filled in from your {filledBaseYear} check-in in this plan’s log.{#if fromLog && fromLog.gap > 0} That was {fromLog.gap + 1} years ago, so last year’s inflation should cover every year since.{/if}</p>
-      {/if}
-      {#if !limitOn}
-        <p class="field-note">The limit on cuts is off, so this does not change this year’s figure.</p>
-      {:else if plannedCarried === null}
-        <p class="field-note warn">Left empty, the limit on cuts cannot apply this year: nothing stops this year’s spending falling more than {percentShort(app.plan.cutLimit.maxCut, 0)} below last year’s.</p>
-      {:else}
-        <p class="field-note">
-          In today’s dollars: {money(plannedCarried)}{#if j.lastYearInflation !== null}, after {percentShort(j.lastYearInflation, 2)} inflation{/if}.
-          The limit on cuts keeps this year’s spending at or above {money(plannedCarried * (1 - app.plan.cutLimit.maxCut))} while the portfolio holds that much{#if r.cutLimit.bound}; this year it applies{/if}.
-        </p>
-      {/if}
-    </div>
-
-    <div class="field-col">
-      <MoneyField
-        label={`What you actually spent in ${lastYear} (optional)`}
-        bind:value={app.plan.january.lastYearSpend}
-        nullable
-        min={0}
-        max={1e9}
-        hint="For the log only, in last year’s dollars. It does not change the figure; the limit on cuts uses last year’s planned spending."
-      />
-    </div>
+    {#if shockOn}{@render returnField()}{/if}
   </div>
 
   {#if shockOn}
@@ -322,18 +307,38 @@
     </details>
   {/if}
 
-  <div class={['status', { alert: r.status !== 'normal' }]}>
-    <p><strong>{status.title}</strong> {status.body}</p>
-    <p class="tabular">This year: {moneyHero(r.spend)} = {moneyHero(r.base)} base + {moneyHero(Math.max(r.spend - r.base, 0))} bonus.</p>
-  </div>
+  <Fold summary="What the check-in does">
+    <p>
+    Explore starts the plan fresh, as if this were its first year. The January check-in carries last year’s base forward
+    with last year’s inflation{shockOn ? ', so the base paid in a shock year keeps growing, and reads last year’s return for the shock rule' : ', so the split into base and bonus carries on (with the shock rule off it does not change the amount)'}{limitOn ? `. It also carries last year’s planned spending forward, so the limit on cuts can keep this year’s from falling more than ${percentShort(app.plan.cutLimit.maxCut, 0)} below it` : ''}.
+    </p>
+  </Fold>
 
   <div class="log">
     <h3>Yearly log</h3>
+    <p class="small muted">Keep this year’s figures for next January. What you enter here is only recorded: it does not change this year’s figure.</p>
     {#if !app.active.id}
       <p class="small muted">The log belongs to a saved plan. Recording this year saves the plan first.</p>
     {/if}
-    <label class="small" for={`${uid}-note`}>Note for {app.year} (optional)</label>
-    <input id={`${uid}-note`} class="text-input" type="text" maxlength="500" bind:value={note} placeholder="For example, sold the rental in March" />
+    <div class="fields">
+      {#if !shockOn}{@render returnField()}{/if}
+      <div class="field-col">
+        <MoneyField
+          label={`What you actually spent in ${lastYear} (optional)`}
+          bind:value={app.plan.january.lastYearSpend}
+          nullable
+          min={0}
+          max={1e9}
+          hint="For the log only, in last year’s dollars. It does not change the figure; the limit on cuts uses last year’s planned spending."
+        />
+      </div>
+      <div class="field-col">
+        <div class="field">
+          <div class="field-head"><label for={`${uid}-note`}>Note for {app.year} (optional)</label></div>
+          <input id={`${uid}-note`} class="text-input" type="text" maxlength="500" bind:value={note} placeholder="For example, sold the rental in March" />
+        </div>
+      </div>
+    </div>
     <div class="row">
       <button type="button" class="button primary" onclick={recordYear}>
         {thisYearEntry ? `Record ${app.year} again (replaces the entry)` : `Record ${app.year}`}
@@ -384,6 +389,7 @@
           </svg>
         </figure>
       {/if}
+      <Fold summary={`Every check-in (${log.length})`}>
       <div class="table-scroll">
         <table>
           <caption>Check-ins for “{app.active.name}”, each in its own year’s dollars</caption>
@@ -436,6 +442,7 @@
           </tbody>
         </table>
       </div>
+      </Fold>
     {:else if app.active.id}
       <p class="small muted">No check-ins recorded for this plan yet.</p>
     {/if}
@@ -464,6 +471,11 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+  @media (min-width: 960px) {
+    .fields {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+  }
   .field-col {
     margin-bottom: 0.5rem;
   }
@@ -483,21 +495,8 @@
     text-decoration-color: var(--line);
     text-underline-offset: 0.18em;
   }
-  .status {
-    margin: 1rem 0 1.5rem;
-    padding: 10px 14px;
-    border-left: 3px solid var(--base);
-    background: var(--base-wash);
-  }
-  .status.alert {
-    border-left-color: var(--bad);
-    background: var(--bad-wash);
-  }
-  .status p:last-child {
-    margin-bottom: 0;
-  }
   h3 {
-    margin: 0 0 0.5rem;
+    margin: 1.25rem 0 0.5rem;
   }
   .row {
     display: flex;
