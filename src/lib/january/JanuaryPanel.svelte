@@ -473,7 +473,7 @@
   }
   @media (min-width: 960px) {
     .fields {
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     }
   }
   .field-col {
