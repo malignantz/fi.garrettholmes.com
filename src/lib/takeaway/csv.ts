@@ -44,13 +44,20 @@ export function workingCsv(plan: Plan, r: ThisYearResult, floor: number): string
   add('Payment factor', r.factor, 'decimal of wealth');
   add('Tilt', plan.tilt, 'multiplier');
   add('Target', cents(r.target), "today's dollars a year");
-  add('Total', cents(r.total), "today's dollars a year");
+  const cl = r.cutLimit;
+  add('Limit on cuts', cl.on ? cl.maxCut : null, cl.on ? 'decimal' : '', cl.on ? 'largest cut below last year’s planned spending' : 'off');
+  if (cl.on) {
+    add("Last year's planned spending", cl.spendPrev === null ? null : cents(cl.spendPrev), "today's dollars a year", cl.spendPrev === null ? 'none: the limit cannot apply this year' : '');
+    if (cl.lowest !== null) add('Lowest total the limit allows', cents(Math.min(cl.lowest, cl.available)), "today's dollars a year", cl.available < cl.lowest ? 'stopped at the money available' : '');
+  }
+  add('Total', cents(r.total), "today's dollars a year", cl.bound ? 'target limited by the limit on cuts' : '');
   add('Floor', cents(floor), "today's dollars a year");
   add('Base', cents(r.base), "today's dollars a year");
   add('Bonus', cents(r.bonus), "today's dollars a year");
   add('Status', null, '', r.status);
   add('Share of bonus paid', r.bonusShare, 'decimal');
   add('Planned spending', cents(r.spend), "today's dollars a year");
+  if (cl.held >= 0.005) add('Held up by the limit on cuts', cents(cl.held), "today's dollars a year", `planned spending minus ${cents(cl.spendWithoutLimit)}, the same year with the limit off`);
   add('Outside income this year', cents(r.income), "today's dollars");
   add('One-offs this year', cents(r.oneOff), "today's dollars");
   add('Portfolio withdrawal', cents(r.withdrawal), "today's dollars");

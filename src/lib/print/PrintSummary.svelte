@@ -49,6 +49,7 @@
       ['Fees', `${percentShort(p.fee, 2)} a year`],
       ['Floor', p.floorOn ? `${money(t.floor)} a year` : 'off'],
       ['Tilt; base growth', `${percentShort(p.tilt, 0)}; ${percentShort(p.baseGrowth, 1)} a year`],
+      ['Limit on cuts', p.cutLimit.on ? `at most ${percentShort(p.cutLimit.maxCut, 0)} a year below last year’s planned spending; no cap on rises` : 'off'],
       ['Shock rule', shockWords(p)],
       ['Social Security', ss],
     ];
@@ -59,6 +60,7 @@
     if (app.mode === 'january') {
       const j = p.january;
       rows.push(['Last year’s base', j.lastYearBase === null ? 'not entered' : `${money(j.lastYearBase)} (${app.year - 1} dollars)`]);
+      rows.push(['Last year’s planned spending', j.lastYearPlanned === null ? 'not entered: the limit on cuts does not apply this year' : `${money(j.lastYearPlanned)} (${app.year - 1} dollars)`]);
       rows.push(['Last year’s inflation; return', `${j.lastYearInflation === null ? '—' : percent(j.lastYearInflation, 1)}; ${j.lastYearReturn === null ? '—' : percent(j.lastYearReturn, 1)}`]);
     }
     return rows;
@@ -71,9 +73,14 @@
     ['Outside money, present value', money(r.pv)],
     ['Total wealth', money(r.wealth)],
     ['Payment factor', percent(r.factor, 3)],
+    ['Target', money(r.target)],
+    ...(r.cutLimit.bound && r.cutLimit.spendPrev !== null && r.cutLimit.maxCut !== null
+      ? ([['Limit on cuts', `target ${money(r.target)}, limited to ${percentShort(1 - r.cutLimit.maxCut, 0)} of last year’s ${money(r.cutLimit.spendPrev)} = ${money(r.total)}`]] as [string, string][])
+      : []),
     ['Total for the year', money(r.total)],
     ['Base', money(r.base)],
     ['Bonus', `${money(r.bonus)}${r.bonusShare < 1 ? `, ${percentShort(r.bonusShare, 0)} paid` : ''}`],
+    ...(r.cutLimit.held >= 0.005 ? ([['Held up by the limit on cuts', money(r.cutLimit.held)]] as [string, string][]) : []),
     ['Withdrawal', `${money(r.withdrawal)} (${percent(r.withdrawalShare, 1)})`],
   ]);
 

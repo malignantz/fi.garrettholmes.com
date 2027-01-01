@@ -25,6 +25,14 @@ export function shockWords(rows: readonly Row[], i: number, basis: 'nominal' | '
   return `paid ${share}, a recovery year${prev2?.year != null ? ` after the fall in ${prev2.year}` : ''}`;
 }
 
+/**
+ * True when the limit on cuts held this year's planned spending up: it raised the total above the
+ * year's target and planned spending is above both the target and the floor (spec section 6).
+ */
+export function limitHeld(r: Row, floor: number): boolean {
+  return r.total > r.target + 0.005 && r.spend > Math.max(r.target, floor) + 0.005;
+}
+
 export function replaySummary(p: PathResult, floor: number): string {
   const rows = p.rows;
   if (rows.length === 0) return '';
@@ -50,6 +58,11 @@ export function replaySummary(p: PathResult, floor: number): string {
     bits.push(`the floor could not be paid in ${plural(failed.length, 'year')}${ys.length ? ` (${yearRuns(ys)})` : ''}`);
   }
   if (atFloor > 0) bits.push(`spending sat at the floor in ${plural(atFloor, 'year')}`);
+  const held = rows.filter((r) => limitHeld(r, floor));
+  if (held.length > 0) {
+    const ys = held.map((r) => r.year).filter((y): y is number => y !== null);
+    bits.push(`the limit on cuts held spending up in ${plural(held.length, 'year')}${ys.length ? ` (${yearRuns(ys)})` : ''}`);
+  }
   const shocks = rows.filter((r) => r.status === 'shock').length;
   if (shocks > 0) bits.push(`${plural(shocks, 'shock year')} paid less of the bonus after a fall`);
   const end = last.endBalance;

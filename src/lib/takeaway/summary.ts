@@ -27,9 +27,18 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
   } else if (r.status === 'recovery') {
     first += `: a ${moneyHero(r.base)} base, plus ${moneyHero(bonusPaid)}, which is ${percentShort(r.bonusShare, 0)} of a ${moneyHero(r.bonus)} bonus, because the portfolio fell sharply the year before last.`;
   } else {
-    first += `: a ${moneyHero(r.base)} base and a ${moneyHero(bonusPaid)} bonus. The whole figure can fall after a bad year; only the ${moneyHero(t.floor)} floor holds, and only as long as the money lasts.`;
+    const lim = plan.cutLimit.on ? `, though the limit on cuts keeps a fall from one year to the next to ${percentShort(plan.cutLimit.maxCut, 0)} or less while the money lasts` : '';
+    first += `: a ${moneyHero(r.base)} base and a ${moneyHero(bonusPaid)} bonus. The whole figure can fall after a bad year${lim}; only the ${moneyHero(t.floor)} floor holds, and only as long as the money lasts.`;
   }
   parts.push(first);
+  const c = r.cutLimit;
+  if (c.bound && c.held >= 0.005 && c.spendPrev !== null && c.maxCut !== null) {
+    parts.push(
+      `This year the limit on cuts holds spending at ${percentShort(1 - c.maxCut, 0)} of last year’s ${moneyHero(c.spendPrev)} where the rule alone would pay ${moneyHero(c.spendWithoutLimit)}; the ${moneyHero(c.held)} held up comes out of later years.`,
+    );
+  } else if (c.on && c.spendPrev === null && plan.january.lastYearBase !== null) {
+    parts.push('Last year’s planned spending is not entered, so the limit on cuts does not apply this year.');
+  }
 
   let second = `That is about ${money(r.spend / 12, 10)} a month`;
   if (r.withdrawal > 0.5) second += `; the portfolio would supply ${moneyHero(r.withdrawal)} of it, ${percent(r.withdrawalShare, 1)} of the balance.`;
@@ -60,6 +69,10 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
       const failed = risk.failed.length;
       hist += `, spending would have fallen to the ${moneyHero(t.floor)} floor in ${count(touched, 'start year', 'start years')}`;
       hist += failed === 0 ? ' and the floor would always have been paid' : `, and the floor could not have been paid in ${failed}`;
+    }
+    if (risk.largestCut) {
+      const where = risk.largestCut.startYear !== null ? ` (the ${risk.largestCut.startYear} start, at age ${risk.largestCut.age})` : '';
+      hist += `; the largest one-year cut would have been ${percent(risk.largestCut.share, 0)}${where}`;
     }
     if (risk.lowestSpend) {
       const where = risk.lowestSpend.startYear !== null ? ` (the ${risk.lowestSpend.startYear} start, at age ${risk.lowestSpend.age})` : '';

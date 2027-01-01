@@ -15,7 +15,7 @@
   import ReplayBars from './parts/ReplayBars.svelte';
   import SlotNote from './parts/SlotNote.svelte';
   import { results } from './parts/shared.svelte';
-  import { replaySummary, shockWords } from './parts/replaySummary';
+  import { limitHeld, replaySummary, shockWords } from './parts/replaySummary';
   import { money, percent, percentShort } from '../format';
   import { plural } from '../charts/scale';
 
@@ -69,8 +69,10 @@
     if (r.status === 'shock') return `shock: ${percentShort(r.bonusShare, 0)} of the bonus`;
     if (r.status === 'recovery') return `recovery: ${percentShort(r.bonusShare, 0)} of the bonus`;
     if (floor > 0 && r.spendActual <= floor + 0.005) return 'at the floor';
+    if (limitHeld(r, floor)) return `limit on cuts: ${money(r.spend)}, not ${money(Math.max(r.target, floor))}`;
     return 'normal';
   };
+  const limitYears = $derived(rows.filter((r) => limitHeld(r, floor)));
   const bonusPaid = (r: YearRow) => Math.max(0, r.spendActual - Math.min(r.base, r.spendActual));
 
   const shockYears = $derived(rows.filter((r) => r.status === 'shock').map((r) => r.year).filter((y): y is number => y !== null));
@@ -188,6 +190,12 @@
           No shock years in this start year.
         {:else}
           The shock rule is off, so every year pays the full bonus the rule works out.
+        {/if}
+        {#if limitYears.length}
+          The limit on cuts held spending up in {limitYears.map((r) => r.year ?? `age ${r.age}`).join(', ')}: those years spent more than the rule’s
+          own figure, and the years after paid for it.
+        {:else if app.plan.cutLimit.on}
+          The limit on cuts ({percentShort(app.plan.cutLimit.maxCut, 0)}) never raised spending in this start year.
         {/if}
       </p>
 

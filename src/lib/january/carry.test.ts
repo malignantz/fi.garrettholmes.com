@@ -60,3 +60,26 @@ describe('log entry', () => {
     expect(makeLogEntry(defaultPlan(2027), r, 2027, new Date())).not.toHaveProperty('note');
   });
 });
+
+describe('last year’s planned spending (limit on cuts, rule 1.1.0)', () => {
+  it('is carried with last year’s inflation and read as spendPrev; empty means the limit cannot apply', async () => {
+    const { carriedPlanned } = await import('./carry');
+    expect(carriedPlanned(52000, 0.03)).toBeCloseTo(53560, 6);
+    expect(carriedPlanned(null, 0.03)).toBeNull();
+    const plan = defaultPlan(2027);
+    plan.portfolio = 600_000;
+    plan.floorFollowsPortfolio = false;
+    plan.january = { ...plan.january, lastYearBase: 31000, lastYearInflation: 0.03, lastYearPlanned: 52000 };
+    const r = planThisYear(plan, { january: true }).result;
+    expect(r.cutLimit.spendPrev).toBeCloseTo(53560, 6);
+    expect(r.cutLimit.bound).toBe(true);
+    expect(r.spend).toBeCloseTo(0.75 * 53560, 6);
+    expect(r.cutLimit.held).toBeCloseTo(r.spend - r.cutLimit.spendWithoutLimit, 9);
+    const none = planThisYear({ ...plan, january: { ...plan.january, lastYearPlanned: null } }, { january: true }).result;
+    expect(none.cutLimit.spendPrev).toBeNull();
+    expect(none.cutLimit.bound).toBe(false);
+    expect(none.spend).toBeCloseTo(none.cutLimit.spendWithoutLimit, 9);
+    // Explore mode has no last year: the limit never binds on "this year".
+    expect(planThisYear(plan, { january: false }).result.cutLimit.bound).toBe(false);
+  });
+});

@@ -11,7 +11,7 @@
   import StartYearStrip from './parts/StartYearStrip.svelte';
   import { results, showReplay } from './parts/shared.svelte';
   import { stripClass, STRIP_BINS } from './parts/strip';
-  import { money, percent } from '../format';
+  import { money, percent, percentShort } from '../format';
   import { pastCaveat } from '../caveat';
   import { median, plural, yearRuns } from '../charts/scale';
   import type { StartYearSummary } from '../worker/protocol';
@@ -29,6 +29,7 @@
   const ranOut = $derived(risk?.ranOut ?? []);
   const cut = $derived(risk?.largestCut ?? null);
   const cutYear = $derived(cut && cut.startYear !== null ? cut.startYear + cut.k : null);
+  const limitAtCut = $derived(!!cut && app.plan.cutLimit.on && Math.abs(cut.share - app.plan.cutLimit.maxCut) < 1e-6);
   const shockCounts = $derived(risk ? risk.shocks.map((s) => s.shock) : []);
   const shockTypical = $derived(median(shockCounts));
   const shockMost = $derived.by(() => {
@@ -142,7 +143,7 @@
           {#if cut}
             <dd class="v">{percent(cut.share, 0)}</dd>
             <dd class="note">
-              {money(cut.from, 100)} to {money(cut.to, 100)}{cutYear ? ` in ${cutYear}` : ''}, at age {cut.age}, in the {cut.startYear} start year.{#if !shockOn}{' '}The shock rule is off: the cut comes from the balance falling and the spending being worked out again from it.{/if}
+              {money(cut.from, 100)} to {money(cut.to, 100)}{cutYear ? ` in ${cutYear}` : ''}, at age {cut.age}, in the {cut.startYear} start year.{#if limitAtCut}{' '}That is the limit on cuts at work: spending was held at {percentShort(1 - app.plan.cutLimit.maxCut, 0)} of the year before, and where several years tie, the earliest start year is shown. Without the limit the cut would have been larger.{:else if !shockOn}{' '}The shock rule is off: the cut comes from the balance falling and the spending being worked out again from it.{/if}{#if app.plan.cutLimit.on && shockOn}{' '}The limit on cuts does not stop the shock rule’s own cut.{/if}
             </dd>
           {:else}
             <dd class="v">None</dd>

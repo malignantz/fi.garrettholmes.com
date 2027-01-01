@@ -134,17 +134,34 @@
       <strong>Spending can be cut hard in a single year.</strong>
       {#if cut}
         For this plan, the largest one-year cut in the past would have been {percent(cut.share, 0)}, from {money(cut.from, 100)} to
-        {money(cut.to, 100)}{cut.startYear !== null ? `, for a ${cut.startYear} start at age ${cut.age}` : ''}, with the shock rule {shockOn ? 'on' : 'off'}.
+        {money(cut.to, 100)}{cut.startYear !== null ? `, for a ${cut.startYear} start at age ${cut.age}` : ''}, with the shock rule {shockOn ? 'on' : 'off'}
+        and {p.cutLimit.on ? `the limit on cuts at ${percentShort(p.cutLimit.maxCut, 0)}` : 'no limit on cuts'}.
       {:else if sim}
         For this plan, spending never fell from one year to the next in the past record.
       {:else}
         The figure for this plan appears here once the past record has been worked out.
       {/if}
-      {shockOn
-        ? 'The shock rule makes such cuts larger: after a bad year it holds back some or all of the bonus.'
-        : 'That happens even with the shock rule off, because the total is worked out again from a balance that has just fallen; with the shock rule on, cuts can be larger still.'}
+      {#if p.cutLimit.on}
+        The limit on cuts keeps a year’s planned spending from falling more than {percentShort(p.cutLimit.maxCut, 0)} below last year’s, but
+        not when the money runs out{shockOn ? ', and not the shock rule’s own cut: the shock rule acts after the limit and can hold back the whole bonus' : ''}.
+      {:else}
+        {shockOn
+          ? 'The shock rule makes such cuts larger: after a bad year it holds back some or all of the bonus.'
+          : 'That happens even with the shock rule off, because the total is worked out again from a balance that has just fallen; with the shock rule on, cuts can be larger still.'}
+        Without the limit on cuts the default plan’s largest cut was 39%; with it, 25%.
+      {/if}
       Plan for a year like that.
     </li>
+    {#if p.cutLimit.on}
+      <li>
+        <strong>A limit on cuts does not create money.</strong>
+        What it holds up in a bad year is spent from later years, through a smaller balance. At 25% this cost nothing that could be measured
+        in the past, because cuts that deep were rare: in the default plan with Social Security it acted in 50 of the 4,860 simulated years and
+        never held spending more than about a quarter above the rule’s own figure, and the failures and highest floor stayed the same. A long
+        slide without a rebound, which is not in the record, would make it cost more. Tighter limits did cost: in the default plan a 5% limit
+        made 12 of the 81 start years fail.
+      </li>
+    {/if}
     <li>
       <strong>Bad sequences.</strong>
       Losses in the first years of a retirement do the most damage, because withdrawals lock them in. The worst start years in the record

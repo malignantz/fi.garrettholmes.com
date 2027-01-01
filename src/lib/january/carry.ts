@@ -1,5 +1,5 @@
 // Pure helpers for the January check-in: which published inflation figure fits "last year",
-// pre-filling last year's base from the yearly log, and the log entry.
+// pre-filling last year's base and planned spending from the yearly log, and the log entry.
 import type { Plan } from '../../engine/plan';
 import type { ThisYearResult } from '../../engine/types';
 import type { LogEntry } from '../persist/storage';
@@ -90,6 +90,14 @@ export function baseFromLog(log: readonly LogEntry[], appYear: number): LogBase 
 export function carriedBase(lastYearBase: number | null, inflation: number | null): number | null {
   if (lastYearBase === null) return null;
   return lastYearBase * (1 + (inflation ?? 0));
+}
+
+/**
+ * Last year's planned spending carried into today's dollars, as the engine does it for the limit on
+ * cuts (spec section 10): the same conversion as the base.
+ */
+export function carriedPlanned(lastYearPlanned: number | null, inflation: number | null): number | null {
+  return carriedBase(lastYearPlanned, inflation);
 }
 
 /** This year's check-in as a log entry (amounts in this year's dollars). */

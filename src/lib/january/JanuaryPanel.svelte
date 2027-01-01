@@ -13,7 +13,7 @@
   import { saveTextFile } from '../persist/file';
   import type { LogEntry } from '../persist/storage';
   import { logCsv } from '../takeaway/csv';
-  import { baseFromLog, carriedBase, inflationForLastYear, makeLogEntry } from './carry';
+  import { baseFromLog, carriedBase, carriedPlanned, inflationForLastYear, makeLogEntry } from './carry';
   import defaultsJson from '../../data/defaults.json';
 
   const uid = $props.id();
@@ -32,7 +32,8 @@
   const log = $derived<LogEntry[]>(record?.log ?? []);
   const fromLog = $derived(baseFromLog(log, app.year));
 
-  // Pre-fill once per plan: last year's base from the log, last year's inflation from the data.
+  // Pre-fill once per plan: last year's base and planned spending from the log, last year's
+  // inflation from the data.
   let filledBaseFor = $state<string | null>(null);
   let filledBaseYear = $state<number | null>(null);
   let filledInflFor = new Set<string>();
@@ -43,9 +44,11 @@
     // supplies does not mark the plan "not saved".
     if (fl && filledBaseFor !== key) {
       const v = Math.round(fl.entry.base * 100) / 100;
+      const sp = Math.round(fl.entry.spend * 100) / 100;
       untrack(() =>
         app.prefill((p) => {
           if (p.january.lastYearBase === null) p.january.lastYearBase = v;
+          if (p.january.lastYearPlanned === null) p.january.lastYearPlanned = sp;
         }),
       );
       filledBaseFor = key;
@@ -62,6 +65,9 @@
     }
   });
   const baseIsFromLog = $derived(filledBaseYear !== null && fromLog !== null && j.lastYearBase !== null && Math.abs(j.lastYearBase - fromLog.entry.base) < 0.01);
+  const plannedIsFromLog = $derived(filledBaseYear !== null && fromLog !== null && j.lastYearPlanned !== null && Math.abs(j.lastYearPlanned - fromLog.entry.spend) < 0.01);
+  const plannedCarried = $derived(carriedPlanned(j.lastYearPlanned, j.lastYearInflation));
+  const limitOn = $derived(app.plan.cutLimit.on);
 
   const r = $derived(app.thisYear.result);
   const shockOn = $derived(app.plan.shock.on && app.plan.floorOn && app.floor > 0);
@@ -196,7 +202,7 @@
   <h2 id={`${uid}-title`}>January check-in</h2>
   <p class="lead">
     Explore starts the plan fresh, as if this were its first year. The January check-in carries last year’s base forward
-    with last year’s inflation{shockOn ? ', so the base paid in a shock year keeps growing, and reads last year’s return for the shock rule' : ', so the split into base and bonus carries on (with the shock rule off it does not change the amount)'};
+    with last year’s inflation{shockOn ? ', so the base paid in a shock year keeps growing, and reads last year’s return for the shock rule' : ', so the split into base and bonus carries on (with the shock rule off it does not change the amount)'}{limitOn ? `. It also carries last year’s planned spending forward, so the limit on cuts can keep this year’s from falling more than ${percentShort(app.plan.cutLimit.maxCut, 0)} below it` : ''};
     enter this January’s balance as the portfolio above.
   </p>
 
@@ -267,12 +273,36 @@
 
     <div class="field-col">
       <MoneyField
+        label={`Last year’s planned spending (${lastYear} dollars)`}
+        bind:value={app.plan.january.lastYearPlanned}
+        nullable
+        min={0}
+        max={1e9}
+        hint="The figure this page gave you to spend last year (base plus the bonus paid), in last year’s dollars. The limit on cuts compares with it. Leave it empty in a plan’s first year."
+      />
+      {#if plannedIsFromLog && filledBaseYear !== null}
+        <p class="field-note">Filled in from your {filledBaseYear} check-in in this plan’s log.{#if fromLog && fromLog.gap > 0} That was {fromLog.gap + 1} years ago, so last year’s inflation should cover every year since.{/if}</p>
+      {/if}
+      {#if !limitOn}
+        <p class="field-note">The limit on cuts is off, so this does not change this year’s figure.</p>
+      {:else if plannedCarried === null}
+        <p class="field-note warn">Left empty, the limit on cuts cannot apply this year: nothing stops this year’s spending falling more than {percentShort(app.plan.cutLimit.maxCut, 0)} below last year’s.</p>
+      {:else}
+        <p class="field-note">
+          In today’s dollars: {money(plannedCarried)}{#if j.lastYearInflation !== null}, after {percentShort(j.lastYearInflation, 2)} inflation{/if}.
+          The limit on cuts keeps this year’s spending at or above {money(plannedCarried * (1 - app.plan.cutLimit.maxCut))} while the portfolio holds that much{#if r.cutLimit.bound}; this year it applies{/if}.
+        </p>
+      {/if}
+    </div>
+
+    <div class="field-col">
+      <MoneyField
         label={`What you actually spent in ${lastYear} (optional)`}
         bind:value={app.plan.january.lastYearSpend}
         nullable
         min={0}
         max={1e9}
-        hint="For the log only, in last year’s dollars. It does not change the figure."
+        hint="For the log only, in last year’s dollars. It does not change the figure; the limit on cuts uses last year’s planned spending."
       />
     </div>
   </div>
