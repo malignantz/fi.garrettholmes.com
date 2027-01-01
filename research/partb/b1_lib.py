@@ -120,7 +120,7 @@ VARIANTS = {v["name"]: v for v in variants()}
 
 def plan_for(sit: dict, variant: dict, floor: float | None = None) -> dict:
     shock = {**R.default_plan()["shock"], **variant["shock"]}
-    return Hn.make_plan(age=sit["age"], ss=sit["ss"], fee=sit.get("fee", 0.001), haircut=sit["haircut"],
+    return Hn.make_plan_100(age=sit["age"], ss=sit["ss"], fee=sit.get("fee", 0.001), haircut=sit["haircut"],
                         floor=floor, shock=shock)
 
 

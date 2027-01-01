@@ -30,7 +30,8 @@ tests/reference/this-year.json  {"generated", "ruleVersion", "cases": [case]}
             "expectedExtra": {T (target after collar and guardrails), bonusShare, ey, rVal}}
 
 tests/reference/summary-default.json   the default plan (fee 0.10%, Social Security on) over all
-    81 sixty-year start years, shock rule off (the rule 1.0.0 default):
+    81 sixty-year start years, shock rule off and the limit on cuts on at 25% (the rule 1.1.0
+    defaults):
     {"generated", "ruleVersion", "inputs", "windows", "startYears": [...],
      "byAge": [{"age", "spend": {"p10","p50","p90"}, "balance": {"p10","p50","p90"}}],
      "risk": {"touchedFloor": [{"startYear","years"}], "failed": [{"startYear","years","firstAge"}],
@@ -64,11 +65,14 @@ ROOT = HERE.parent
 REF = ROOT / "tests" / "reference"
 TODAY = dt.date.today().isoformat()
 ON = {"enabled": True}  # shock rule switched on; the variant then defaults to graduated (nominal)
+COLLAR_OFF = {"enabled": False}  # rule 1.0.0: no limit on cuts
+COLLAR_3_5 = {"enabled": True, "maxCut": 0.03, "maxRaise": 0.05}  # the two-sided sandbox collar (B5: not for use)
 
 
 def base(**kw) -> dict:
     """The reference default plan: $1,000,000, age 40, horizon 60, floor 30,000, fee 0.001,
-    Social Security 17,280 a year from index 27 (age 67) for life, shock rule off (rule 1.0.0)."""
+    Social Security 17,280 a year from index 27 (age 67) for life, shock rule off, limit on cuts
+    of 25% with no cap on rises (rule 1.1.0)."""
     age = kw.pop("age", 40)
     horizon = kw.pop("horizon", 60)
     ss = kw.pop("ss", True)
@@ -131,10 +135,22 @@ def path_cases(data) -> list[dict]:
     cases.append(hist("oneoffs-1966", base(oneOff=one), 1966, data))
     inc = R.add_arrays(R.social_security(40, 70), R.income_stream(40, 70, 24_000.0, 40, 55))
     cases.append(hist("income-ends-1937", base(income=inc), 1937, data))
-    cases.append(hist("collar-1966", base(collar={"enabled": True}), 1966, data))
-    for y in (1929, 1966):  # guardrails alone compare with last year's spending (rule 1.0.0)
-        cases.append(hist(f"guardrails-{y}", base(guardrails={"enabled": True}), y, data))
-    cases.append(hist("collar-guardrails-1929", base(collar={"enabled": True}, guardrails={"enabled": True}), 1929, data))
+    # Limit on cuts (rule 1.1.0, on by default): 1951 is the start year of 1.0.0's largest cut (39.0%
+    # in 2009); the limit holds 2009 at 75% of 2008. Off, the same year reproduces rule 1.0.0.
+    cases.append(hist("default-1951", base(), 1951, data))
+    cases.append(hist("limit-off-1951", base(collar=COLLAR_OFF), 1951, data))
+    cases.append(hist("limit-off-1929", base(collar=COLLAR_OFF), 1929, data))
+    cases.append(hist("limit15-1966", base(collar={"maxCut": 0.15}), 1966, data))
+    # A tight limit (5%, which B5 found fails) runs the money down: the limit stops at the money
+    # available, then the floor cannot be paid. No Social Security, so nothing catches it.
+    cases.append(hist("limit05-no-ss-1906", base(ss=False, collar={"maxCut": 0.05}), 1906, data))
+    cases.append(hist("limit05-floor-off-1929", base(floor=0.0, collar={"maxCut": 0.05}), 1929, data))
+    cases.append(hist("limit-shock-on-graduated-1929", base(shock=ON), 1929, data))
+    cases.append(hist("collar-3-5-1966", base(collar=COLLAR_3_5), 1966, data))
+    cases.append(hist("collar-up-only-5-1966", base(collar={"enabled": True, "maxCut": None, "maxRaise": 0.05}), 1966, data))
+    for y in (1929, 1966):  # guardrails alone compare with last year's spending (rule 1.0.0 question 1)
+        cases.append(hist(f"guardrails-{y}", base(collar=COLLAR_OFF, guardrails={"enabled": True}), y, data))
+    cases.append(hist("collar-guardrails-1929", base(collar=COLLAR_3_5, guardrails={"enabled": True}), 1929, data))
     cases.append(hist("age92-h10-1973", base(age=92, horizon=10), 1973, data))
     cases.append(hist("age85-h15-1929", base(age=85, horizon=15), 1929, data))
     for y in (1929, 1966):
@@ -223,16 +239,39 @@ def this_year_cases() -> list[dict]:
     c.append(ty("two-person-horizon-52", age=45, horizon=52))
     c.append(ty("horizon-below-minimum", age=94, horizon=6))
     c.append(ty("age65-ss-now-soon", age=65, horizon=35))
-    c.append(ty("collar-raise-capped", collar={"enabled": True}, basePrev=30_000.0, spendPrev=40_000.0, retPrev=0.2,
+    # Limit on cuts (rule 1.1.0 default: 25%, no cap on rises).
+    c.append(ty("limit-binds", portfolio=600_000.0, basePrev=31_000.0, spendPrev=52_000.0, retPrev=-0.3,
+                age=45, horizon=55))                      # target below 39,000: held at 75% of 52,000
+    c.append(ty("limit-not-binding", portfolio=800_000.0, basePrev=31_000.0, spendPrev=46_000.0, retPrev=-0.1,
+                age=45, horizon=55))                      # a cut of less than 25%: the plain target
+    c.append(ty("limit-meets-floor", portfolio=450_000.0, basePrev=30_000.0, spendPrev=36_000.0, retPrev=-0.3,
+                age=45, horizon=55))                      # 75% of 36,000 = 27,000: the floor wins
+    c.append(ty("limit-stops-at-money", portfolio=20_000.0, floor=0.0, basePrev=0.0, spendPrev=60_000.0,
+                retPrev=-0.5, age=45, horizon=55))        # 45,000 asked, 20,000 there: spends 20,000
+    c.append(ty("limit-stops-at-money-with-income", portfolio=10_000.0, floor=0.0, basePrev=0.0, spendPrev=60_000.0,
+                retPrev=-0.5, age=70, horizon=30))        # 10,000 plus this year's Social Security
+    c.append(ty("limit-ran-out-floor", portfolio=20_000.0, basePrev=30_000.0, spendPrev=60_000.0, retPrev=-0.5,
+                age=45, horizon=55))                      # the floor asks for more than there is
+    c.append(ty("limit-rise-not-capped", portfolio=1_600_000.0, basePrev=30_000.0, spendPrev=35_000.0, retPrev=0.3,
+                age=41, horizon=59))
+    c.append(ty("limit-off", collar=COLLAR_OFF, portfolio=600_000.0, basePrev=31_000.0, spendPrev=52_000.0,
+                retPrev=-0.3, age=45, horizon=55))
+    c.append(ty("limit-10pct", collar={"maxCut": 0.10}, portfolio=600_000.0, basePrev=31_000.0, spendPrev=52_000.0,
+                retPrev=-0.3, age=45, horizon=55))
+    c.append(ty("limit-shock-graduated", shock=ON, portfolio=600_000.0, basePrev=31_000.0, spendPrev=52_000.0,
+                retPrev=-0.35, age=45, horizon=55))       # the shock rule's cut is not stopped by the limit
+    c.append(ty("limit-shock-graduated-partial", shock=ON, portfolio=600_000.0, basePrev=31_000.0, spendPrev=52_000.0,
+                retPrev=-0.2, age=45, horizon=55))
+    c.append(ty("collar-raise-capped", collar=COLLAR_3_5, basePrev=30_000.0, spendPrev=40_000.0, retPrev=0.2,
                 portfolio=1_200_000.0, age=41, horizon=59))
-    c.append(ty("collar-cut-capped", collar={"enabled": True}, basePrev=30_000.0, spendPrev=52_000.0, retPrev=-0.1,
+    c.append(ty("collar-cut-capped", collar=COLLAR_3_5, basePrev=30_000.0, spendPrev=52_000.0, retPrev=-0.1,
                 portfolio=900_000.0, age=41, horizon=59))
     for name, sp in (("cut", 60_000.0), ("hold", 45_000.0), ("raise", 30_000.0)):  # collar off: c = spendPrev
-        c.append(ty(f"guardrails-only-{name}", guardrails={"enabled": True}, basePrev=30_000.0, spendPrev=sp,
-                    retPrev=-0.1, portfolio=900_000.0, age=41, horizon=59))
-    c.append(ty("collar-guardrails-cut", collar={"enabled": True}, guardrails={"enabled": True}, basePrev=30_000.0,
+        c.append(ty(f"guardrails-only-{name}", collar=COLLAR_OFF, guardrails={"enabled": True}, basePrev=30_000.0,
+                    spendPrev=sp, retPrev=-0.1, portfolio=900_000.0, age=41, horizon=59))
+    c.append(ty("collar-guardrails-cut", collar=COLLAR_3_5, guardrails={"enabled": True}, basePrev=30_000.0,
                 spendPrev=60_000.0, retPrev=-0.1, portfolio=900_000.0, age=41, horizon=59))
-    c.append(ty("collar-guardrails-raise", collar={"enabled": True}, guardrails={"enabled": True}, basePrev=30_000.0,
+    c.append(ty("collar-guardrails-raise", collar=COLLAR_3_5, guardrails={"enabled": True}, basePrev=30_000.0,
                 spendPrev=35_000.0, retPrev=0.3, portfolio=1_600_000.0, age=41, horizon=59))
     c.append(ty("tilt-110", tilt=1.10))
     c.append(ty("graduated-20pct", shock=ON, portfolio=800_000.0, basePrev=31_000.0,

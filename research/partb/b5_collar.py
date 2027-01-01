@@ -348,7 +348,8 @@ class Report:
 # ---------------------------------------------------------------------------------------------
 
 def plan_default(ss=True, **kw) -> dict:
-    return Hn.make_plan(age=kw.pop("age", 40), plan_to=kw.pop("plan_to", 100), ss=ss, **kw)
+    # Rule 1.0.0's defaults: B5 replaces the collar step itself and was run before rule 1.1.0.
+    return Hn.make_plan_100(age=kw.pop("age", 40), plan_to=kw.pop("plan_to", 100), ss=ss, **kw)
 
 
 def section_check(rep: Report):
@@ -360,8 +361,10 @@ def section_check(rep: Report):
             ys = R.start_years(DATA, plan["horizon"])[::4] + [1906, 1929, 1951, 1966]
             cells = [(d, u) for d in DOWNS for u in UPS]
             for d, u in cells:
+                # limitToAvailable False: the collar as B5 tested it (rule 1.1.0 also stops the limit
+                # at the money available, which changes only planned amounts in years it ran out)
                 eng = R.clone(plan, collar={"enabled": True, "maxCut": 1.0 if d is None else d,
-                                            "maxRaise": 1e18 if u is None else u})
+                                            "maxRaise": 1e18 if u is None else u, "limitToAvailable": False})
                 sm = sm_collar(d, u)
                 for y in ys:
                     a = R.simulate_combined(eng, market(y, plan["horizon"]))

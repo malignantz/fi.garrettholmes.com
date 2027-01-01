@@ -194,7 +194,7 @@ def test_shock_variants():
     assert R.shock_status({**SHOCK, "variant": "off"}, 1, -0.5, -0.5) == ("normal", 1.0)
 
 
-def test_shock_defaults_rule_1_0_0():
+def test_shock_defaults_rule_1_1_0():
     # Off by default; switched on, the variant is graduated on the nominal basis (spec section 8).
     sh = R.default_plan()["shock"]
     assert sh["enabled"] is False and sh["variant"] == "graduated" and sh["basis"] == "nominal"
@@ -204,12 +204,13 @@ def test_shock_defaults_rule_1_0_0():
     assert R.shock_status(on, 30_000, -0.35, None) == ("shock", 0.0)
     assert R.shock_status(on, 30_000, 0.10, -0.35) == ("recovery", 0.5)
     assert R.shock_status({k: v for k, v in on.items() if k != "variant"}, 30_000, -0.25, None)[1] == pytest.approx(0.25)
-    assert R.RULE_VERSION == "1.0.0"
+    assert R.RULE_VERSION == "1.1.0"
 
 
 # --- section 6: collar and guardrails ---------------------------------------------------------
 
 def test_collar():
+    # The two-sided collar (sandbox constants 3% / 5%).
     c = {"enabled": True, "maxRaise": 0.05, "maxCut": 0.03}
     assert R.apply_collar(50_000, None, c) == 50_000
     assert R.apply_collar(50_000, 40_000, c) == pytest.approx(42_000)
@@ -217,55 +218,112 @@ def test_collar():
     assert R.apply_collar(40_500, 40_000, c) == 40_500
 
 
+def test_limit_on_cuts_rule_1_1_0():
+    """Section 6, rule 1.1.0: on by default, 25% limit on cuts, no cap on rises; the limit never
+    holds spending above the money available this year, A."""
+    c = R.default_plan()["collar"]
+    assert c == {"enabled": True, "maxCut": 0.25, "maxRaise": None}
+    assert R.apply_collar(30_000, None, c) == 30_000                     # first year: the plain target
+    assert R.apply_collar(30_000, 48_000, c) == pytest.approx(36_000)    # held at 75% of last year
+    assert R.apply_collar(37_000, 48_000, c) == 37_000                   # a cut of less than 25%: not touched
+    assert R.apply_collar(500_000, 48_000, c) == 500_000                 # rises are never capped
+    assert R.apply_collar(30_000, 48_000, c, available=33_000) == 33_000  # stopped at what there is
+    assert R.apply_collar(30_000, 48_000, c, available=20_000) == 30_000  # never below the target
+    assert R.apply_collar(30_000, 48_000, {**c, "limitToAvailable": False}, available=20_000) == pytest.approx(36_000)
+    assert R.apply_collar(30_000, 48_000, {**c, "enabled": False}) == 30_000
+    assert R.apply_collar(30_000, 48_000, {**c, "maxCut": None}) == 30_000  # no limit on either side
+    up = {"enabled": True, "maxCut": None, "maxRaise": 0.05}
+    assert R.apply_collar(60_000, 48_000, up) == pytest.approx(50_400) and R.apply_collar(1_000, 48_000, up) == 1_000
+    # Through decide(): spending = max(target, floor, 75% of last year), the floor still wins upward.
+    plan = R.default_plan(portfolio=600_000.0, age=45, horizon=55, basePrev=31_000.0, spendPrev=52_000.0)
+    d = R.this_year(plan)
+    assert d["target"] < 39_000 and d["T"] == pytest.approx(39_000) and d["spend"] == pytest.approx(39_000)
+    low = R.this_year(R.clone(plan, spendPrev=36_000.0))  # 75% of 36,000 = 27,000 < floor 30,000
+    assert low["target"] < 27_000 and low["spend"] == 30_000
+    off = R.this_year(R.clone(plan, collar={"enabled": False}))
+    assert off["spend"] == pytest.approx(max(off["target"], 30_000))
+    # With the shock rule on, the limit acts on the total before the shock rule withholds the bonus:
+    # the shock rule's cut is not stopped by the limit (spec section 8).
+    sh = R.this_year(R.clone(plan, shock={"enabled": True}, retPrev=-0.35))
+    assert sh["T"] == pytest.approx(39_000) and sh["status"] == "shock" and sh["spend"] == pytest.approx(sh["base"])
+    assert sh["spend"] < 0.75 * 52_000
+
+
 def _path(rets):
     return [{"year": 2000 + i, "rUS": r, "rEx": r, "rBond": 0.0, "inflation": 0.0, "capeUS": 20.0,
              "capeEx": 20.0} for i, r in enumerate(rets)]
+
+
+def _check_collar_path(plan, rets, d, u):
+    """Every year of a simulated path against section 6 to 9 written out by hand."""
+    rows = R.simulate(plan, _path(rets))
+    F = plan["floor"]
+    assert rows[0]["spend"] == pytest.approx(max(rows[0]["target"], F))  # first year: no collar
+    seen = set()
+    basePrev = rows[0]["base"]
+    for k in range(1, len(rows)):
+        t, sp = rows[k]["target"], rows[k - 1]["spend"]
+        A = max(rows[k]["balance"] + rows[k]["income"] + rows[k]["oneOff"], 0.0)
+        lo = min(sp * (1 - d), A) if d is not None else -math.inf
+        col = max(t, lo)
+        if u is not None:
+            col = min(col, sp * (1 + u))
+        assert rows[k]["spend"] == pytest.approx(max(col, F), abs=1e-9)
+        assert rows[k]["base"] == pytest.approx(R.base_and_bonus(col, F, basePrev)[0], abs=1e-9)
+        basePrev = rows[k]["base"]
+        if d is not None and t < col and col == pytest.approx(sp * (1 - d)):
+            seen.add("down")
+        if d is not None and t < col and A < sp * (1 - d):
+            seen.add("money")
+        if u is not None and col == pytest.approx(sp * (1 + u)) and t > col:
+            seen.add("up")
+        if col < F:
+            seen.add("floor")
+        if rows[k]["ranOut"]:
+            seen.add("ranOut")
+    return rows, seen
 
 
 def test_collar_in_simulation_floor_first_year_and_ran_out():
     """Spec sections 6, 7 and 9 with the collar on (shock off): the collar acts on the target, the
     base and bonus are worked out from the collared value, so planned spending is
     max(collar(target), F); the first year is the plain target; spendPrev is last year's planned
-    spending, also after the money has run out."""
+    spending; the limit on cuts stops at the money available (rule 1.1.0), so once the portfolio is
+    empty only the floor can make planned spending exceed what is there."""
     c = {"enabled": True, "maxRaise": 0.05, "maxCut": 0.03}
-
-    def check(plan, rets):
-        rows = R.simulate(plan, _path(rets))
-        F = plan["floor"]
-        assert rows[0]["spend"] == pytest.approx(max(rows[0]["target"], F))  # first year: no collar
-        seen = set()
-        basePrev = rows[0]["base"]
-        for k in range(1, len(rows)):
-            t, sp = rows[k]["target"], rows[k - 1]["spend"]
-            col = min(max(t, sp * 0.97), sp * 1.05)
-            assert rows[k]["spend"] == pytest.approx(max(col, F), abs=1e-9)
-            assert rows[k]["base"] == pytest.approx(R.base_and_bonus(col, F, basePrev)[0], abs=1e-9)
-            basePrev = rows[k]["base"]
-            if col == pytest.approx(sp * 0.97) and t < col:
-                seen.add("down")
-            if col == pytest.approx(sp * 1.05) and t > col:
-                seen.add("up")
-            if col < F:
-                seen.add("floor")
-            if rows[k]["ranOut"]:
-                seen.add("ranOut")
-        return rows, seen
 
     # A crash with the down limit holding spending above a falling target until the money runs out.
     plan = R.default_plan(horizon=15, age=70, portfolio=600_000.0, floor=30_000.0, fee=0.0, collar=c)
-    rows, seen = check(plan, [-0.5, -0.3, 0.0, 0.6, 0.6, 0.6, 0.0, -0.6, -0.6, -0.6, 0, 0, 0, 0, 0])
-    assert {"down", "ranOut"} <= seen
+    rows, seen = _check_collar_path(plan, [-0.5, -0.3, 0.0, 0.6, 0.6, 0.6, 0.0, -0.6, -0.6, -0.6, 0, 0, 0, 0, 0], 0.03, 0.05)
+    assert {"down", "money", "ranOut"} <= seen
     assert rows[1]["spend"] == pytest.approx(0.97 * rows[0]["spend"])  # target 25,422; spending 51,475
     k = next(i for i, r in enumerate(rows) if r["failed"])
-    assert rows[k]["balance"] == 0 and rows[k]["spendActual"] == 0  # planned stays collared, actual is 0
-    assert rows[k + 1]["spend"] == pytest.approx(0.97 * rows[k]["spend"])
+    assert rows[k]["balance"] == 0 and rows[k]["spendActual"] == 0
+    assert rows[k]["spend"] == 30_000 and rows[k + 1]["spend"] == 30_000  # the floor, not 97% of last year
+    j = max(i for i in range(k) if rows[i]["balance"] > 0)                # the year the money ran down
+    assert rows[j]["spend"] == pytest.approx(rows[j]["balance"]) and not rows[j]["ranOut"]
     # Target below the floor: the floor holds spending at F (the collar would allow 0.97 F); then a
     # large gain is capped at 5% above last year's spending, which was the floor.
     plan = R.default_plan(horizon=15, age=70, portfolio=300_000.0, floor=30_000.0, fee=0.0, collar=c)
-    rows, seen = check(plan, [-0.2, 1.5, 0.0, 0.0, 0.0])
+    rows, seen = _check_collar_path(plan, [-0.2, 1.5, 0.0, 0.0, 0.0], 0.03, 0.05)
     assert {"floor", "up"} <= seen
     assert rows[1]["spend"] == 30_000 and rows[1]["target"] < 30_000
     assert rows[2]["spend"] == pytest.approx(31_500) and rows[2]["target"] > 31_500
+
+
+def test_limit_on_cuts_in_simulation():
+    """Rule 1.1.0 defaults (25% down, no cap up) on hand-made paths: binding, meeting the floor,
+    running down to the money available, and never capping a rise."""
+    plan = R.default_plan(horizon=15, age=70, portfolio=800_000.0, floor=30_000.0, fee=0.0)
+    rows, seen = _check_collar_path(plan, [-0.6, 0.0, 3.0, -0.7, -0.7, -0.7, -0.7, 0, 0, 0, 0, 0], 0.25, None)
+    assert {"down", "floor", "ranOut"} <= seen
+    assert rows[1]["spend"] == pytest.approx(0.75 * rows[0]["spend"]) and rows[1]["target"] < rows[1]["spend"]
+    assert rows[3]["spend"] == pytest.approx(rows[3]["target"]) and rows[3]["spend"] > 1.25 * rows[2]["spend"]
+    # Floor off: the limit runs the portfolio down to nothing and stops there; no year runs out.
+    plan = R.default_plan(horizon=15, age=70, portfolio=500_000.0, floor=0.0, fee=0.0)
+    rows, seen = _check_collar_path(plan, [-0.9, -0.9, -0.9, 0, 0, 0], 0.25, None)
+    assert "money" in seen and "ranOut" not in seen
+    assert all(r["spendActual"] == pytest.approx(r["spend"]) for r in rows)
 
 
 def test_guardrails():
@@ -293,7 +351,8 @@ def test_guardrails_with_collar_off_compare_last_years_spending():
     # 40,000 < 0.8 * 55,000: raise to min(0.8 target, 1.15 spendPrev)
     assert R.apply_guardrails(55_000, R.guardrail_input(55_000, 55_000, 40_000, off), 40_000, g) == pytest.approx(44_000)
     # Through decide(): guardrails alone now change spending.
-    plan = R.default_plan(portfolio=900_000.0, age=41, horizon=59, basePrev=30_000.0, spendPrev=60_000.0)
+    plan = R.default_plan(portfolio=900_000.0, age=41, horizon=59, basePrev=30_000.0, spendPrev=60_000.0,
+                          collar={"enabled": False})
     plain = R.this_year(plan)
     guarded = R.this_year(R.clone(plan, guardrails={"enabled": True}))
     assert guarded["T"] == pytest.approx(max(plain["target"], 54_000))

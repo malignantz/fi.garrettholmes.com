@@ -11,7 +11,8 @@ Set-up (brief): fee 0, haircut 0, age 40, plan to 100 (60 years), $1,000,000, 60
 shock rule cliff on a nominal and on a real basis (harness.make_brief_plan). Headline numbers are then
 repeated with fee 0.10%. A last block gives the default case under the frozen rule 1.0.0 defaults
 (shock rule off; and, for comparison, switched on as `graduated`), fee 0.10%, with and without
-Social Security: claims-check.md, "After the rule was frozen".
+Social Security: claims-check.md, "After the rule was frozen". The very last block repeats it under
+the rule 1.1.0 defaults (limit on cuts of 25%): claims-check.md, "Rule 1.1.0".
 """
 
 from __future__ import annotations
@@ -187,16 +188,19 @@ def worst_paid_cut(paths):
     return best
 
 
-def frozen_block(data):
-    """The default case under the rule 1.0.0 defaults (shock off), fee 0.10%, SS on and off."""
-    say("\n== After the rule was frozen (rule %s defaults, fee 0.10%%, haircut 0, CAPE 39.8/21.5) ==" % R.RULE_VERSION)
+def frozen_block(data, version="1.0.0"):
+    """The default case under the rule 1.0.0 defaults (shock off, no limit on cuts) or, with
+    version="1.1.0", the 1.1.0 defaults (limit on cuts of 25%), fee 0.10%, SS on and off."""
+    say("\n== %s (rule %s defaults, fee 0.10%%, haircut 0, CAPE 39.8/21.5) =="
+        % ("After the rule was frozen" if version == "1.0.0" else "Rule 1.1.0: limit on cuts", version))
+    make = Hn.make_plan_100 if version == "1.0.0" else Hn.make_plan
     out = []
     for shock_label, shock in (("shock rule off (default)", None), ("shock rule on, graduated", {"enabled": True})):
         for ss in (True, False):
             kw = {"fee": 0.001, "haircut": 0.0, "ss": ss}
             if shock:
                 kw["shock"] = shock
-            plan = Hn.make_plan(**kw)
+            plan = make(**kw)
             res = Hn.run(plan, data)
             m, s = res["measures"], res["summary"]
             hf = R.highest_floor(plan, data)
@@ -270,6 +274,7 @@ def main() -> int:
     result["sensitivity"] = sens
 
     result["frozen"] = frozen_block(data)
+    result["v110"] = frozen_block(data, "1.1.0")
 
     (OUT / "claims-check.json").write_text(json.dumps(result, indent=1, default=str) + "\n")
     (OUT / "claims-check.txt").write_text("\n".join(LINES) + "\n")

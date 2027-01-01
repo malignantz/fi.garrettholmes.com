@@ -16,14 +16,18 @@ Command line (prints the Part B measures for one variant):
     research/.venv/bin/python -I research/harness.py --glide 60:1,75:0.7
     research/.venv/bin/python -I research/harness.py --rule gk --json
 
-`make_plan` builds the brief's common set-up with the rule-v1.0.0 defaults: $1,000,000, plan to age
+`make_plan` builds the brief's common set-up with the rule-v1.1.0 defaults: $1,000,000, plan to age
 100, 60/40 US/ex-US, 100% stocks, floor 3% of the portfolio, Social Security $1,800/month at 67
 counted at 80% (when ss=True), fee 0.10% (override with fee=0.0 for the plan's own no-fee runs),
-shock rule off (`graduated` on the nominal basis when switched on).
+shock rule off (`graduated` on the nominal basis when switched on), limit on cuts on at 25% with no
+cap on rises (spec section 6).
 
-`make_brief_plan` is the same with the shock rule the research brief assumed: `cliff` on the nominal
-basis, switched on. The claims check and the Part B scripts (B2-B4) use it, so their published
-figures reproduce unchanged after the shock default changed.
+`make_plan_100` is the same with rule 1.0.0's defaults (no limit on cuts). B1 and B5 use it, so
+their published figures reproduce unchanged.
+
+`make_brief_plan` is `make_plan_100` with the shock rule the research brief assumed: `cliff` on the
+nominal basis, switched on. The claims check and the Part B scripts (B2-B4) use it, so their
+published figures reproduce unchanged after the shock and collar defaults changed.
 """
 
 from __future__ import annotations
@@ -50,14 +54,23 @@ def make_plan(age: int = 40, plan_to: int = 100, portfolio: float = 1_000_000.0,
     return R.clone(plan, **overrides)
 
 
+RULE_100_COLLAR = {"enabled": False}  # rule 1.0.0: the collar was off and not offered
+
+
+def make_plan_100(**kw) -> dict:
+    """make_plan with rule 1.0.0's defaults: no limit on cuts. A `collar` override is merged on top."""
+    collar = {**RULE_100_COLLAR, **(kw.pop("collar", None) or {})}
+    return make_plan(collar=collar, **kw)
+
+
 BRIEF_SHOCK = {"enabled": True, "variant": "cliff", "basis": "nominal"}
 
 
 def make_brief_plan(**kw) -> dict:
-    """make_plan with the research brief's shock rule (cliff, nominal, on). A `shock` override is
+    """make_plan_100 with the research brief's shock rule (cliff, nominal, on). A `shock` override is
     merged on top, so shock={"basis": "real"} gives cliff on the real basis."""
     shock = {**BRIEF_SHOCK, **(kw.pop("shock", None) or {})}
-    return make_plan(shock=shock, **kw)
+    return make_plan_100(shock=shock, **kw)
 
 
 def measures(paths: dict[int, list[dict]], plan: dict) -> dict:
@@ -141,7 +154,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--stock-share", type=float, default=1.0)
     ap.add_argument("--glide", default=None, help="age:share points, e.g. 60:1,75:0.7")
     ap.add_argument("--signal", default="us", choices=["us", "blended", "none"])
-    ap.add_argument("--collar", action="store_true")
+    ap.add_argument("--collar", default="on", choices=["on", "off"],
+                    help="limit on cuts (rule 1.1.0 default on, 25%%); off gives rule 1.0.0")
+    ap.add_argument("--max-cut", type=float, default=0.25, help="limit on cuts (decimal), default 0.25")
     ap.add_argument("--guardrails", action="store_true")
     ap.add_argument("--rule", default="combined", choices=["combined", "fixed", "vanguard", "gk", "vpw"])
     ap.add_argument("--json", action="store_true")
@@ -150,7 +165,7 @@ def main(argv: list[str]) -> int:
                      fee=a.fee, haircut=a.haircut, tilt=a.tilt, returnOverride=a.override,
                      shock={"variant": a.shock, "basis": a.basis, "enabled": a.shock != "off"},
                      stockShare=a.stock_share, valuationSignal=a.signal, rule=a.rule,
-                     collar={"enabled": a.collar}, guardrails={"enabled": a.guardrails})
+                     collar={"enabled": a.collar == "on", "maxCut": a.max_cut}, guardrails={"enabled": a.guardrails})
     if a.glide:
         pts = [(int(p.split(":")[0]), float(p.split(":")[1])) for p in a.glide.split(",")]
         plan["stockShare"] = R.glide(plan["age"], plan["horizon"], pts)

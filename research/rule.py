@@ -9,7 +9,7 @@ so both implementations see identical numbers.
 
 Plan inputs use the key names of docs/spec/data-format.md (`inputs` of a reference case). See
 `default_plan()` for every key and its default. Keys this module adds beyond data-format.md, all
-optional and all defaulting to the spec's behaviour (rule version 1.0.0):
+optional and all defaulting to the spec's behaviour (rule version 1.1.0):
     shock.variant         "graduated" (default when shock.enabled) | "cliff" | "half" | "cliff-drawdown" | "off"
     shock.gradStart       graduated: fall at which the bonus starts to shrink (0.10)
     shock.halfShare       half: share of the bonus paid after a fall >= bunker (0.5)
@@ -18,6 +18,9 @@ optional and all defaulting to the spec's behaviour (rule version 1.0.0):
     january               {"basePrev", "retPrev", "retPrev2", "spendPrev", "peak"}: last-year values
                           for year 0 (January mode, section 10)
     youngerAge            VPW only: the younger person's age now when there are two people (default `age`)
+    collar.limitToAvailable  True (spec 1.1.0): the limit on cuts never holds spending above the money
+                          available this year (P + income + one-off). False gives the collar as research
+                          B5 tested it (rule 1.0.0's text); research use only, the engine has no such switch
 """
 
 from __future__ import annotations
@@ -30,7 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RETURNS_JSON = ROOT / "src" / "data" / "returns.json"
 
-RULE_VERSION = "1.0.0"  # docs/spec/rule-v1.md; must equal RULE_VERSION in src/engine/VERSION.ts
+RULE_VERSION = "1.1.0"  # docs/spec/rule-v1.md; must equal RULE_VERSION in src/engine/VERSION.ts
 
 MONEY_EPS = 0.005  # half a cent, sections 9 and 12
 R_EPS = 1e-9       # section 3: |r| < 1e-9 is the r = 0 limit
@@ -60,7 +63,8 @@ def load_returns(path: str | Path = RETURNS_JSON) -> dict:
 
 def default_plan(**overrides) -> dict:
     """The site's default plan (rule-v1.md section 16: fee 0.10%, shock rule off and `graduated`
-    when switched on), with no Social Security and the reference CAPE values 39.8 / 21.5.
+    when switched on, limit on cuts on at 25% with no cap on rises), with no Social Security and the
+    reference CAPE values 39.8 / 21.5. Rule 1.0.0's defaults are the same with collar={"enabled": False}.
 
     Pass keyword overrides; nested dicts (shock, collar, guardrails) are merged key by key.
     `income` and `oneOff` default to zero arrays of length horizon + 10.
@@ -87,7 +91,8 @@ def default_plan(**overrides) -> dict:
         "baseCapShare": 2.0 / 3.0,
         "shock": {"enabled": False, "bunker": 0.2, "deep": 0.3, "recoveryShare": 0.5,
                   "basis": "nominal", "variant": "graduated"},
-        "collar": {"enabled": False, "maxRaise": 0.05, "maxCut": 0.03},
+        # Section 6 (rule 1.1.0): a limit on cuts of 25%, no cap on rises (None = no limit that side).
+        "collar": {"enabled": True, "maxCut": 0.25, "maxRaise": None},
         "guardrails": {"enabled": False, "upper": 1.25, "lower": 0.8, "cut": 0.1, "raise": 0.15},
     }
     for k, v in overrides.items():
@@ -206,11 +211,29 @@ def present_value(r: float, H: int, income: list[float], oneOff: list[float], k:
     return pv
 
 
-def apply_collar(target: float, spendPrev: float | None, collar: dict) -> float:
-    """Section 6, collar c."""
+def collar_floor(spendPrev: float | None, collar: dict, available: float | None = None) -> float | None:
+    """Section 6: the lowest total the limit on cuts allows, min(spendPrev * (1 - maxCut), A), or None
+    when the collar is off, has no limit on cuts, or there is no last year."""
+    if not collar.get("enabled") or spendPrev is None or collar.get("maxCut") is None:
+        return None
+    lo = spendPrev * (1.0 - collar["maxCut"])
+    if available is not None and collar.get("limitToAvailable", True):
+        lo = min(lo, available)
+    return lo
+
+
+def apply_collar(target: float, spendPrev: float | None, collar: dict, available: float | None = None) -> float:
+    """Section 6, collar c = min(max(target, min(spendPrev (1 - maxCut), A)), spendPrev (1 + maxRaise)).
+    maxCut or maxRaise None: no limit on that side. `available` is A = max(P + income[k] + oneOff[k], 0)."""
     if not collar.get("enabled") or spendPrev is None:
         return target
-    return min(max(target, spendPrev * (1.0 - collar["maxCut"])), spendPrev * (1.0 + collar["maxRaise"]))
+    c = target
+    lo = collar_floor(spendPrev, collar, available)
+    if lo is not None:
+        c = max(c, lo)
+    if collar.get("maxRaise") is not None:
+        c = min(c, spendPrev * (1.0 + collar["maxRaise"]))
+    return c
 
 
 def guardrail_input(target: float, c: float, spendPrev: float | None, collar: dict) -> float:
@@ -312,7 +335,8 @@ def decide(ctx: dict) -> dict:
     factor = annuity_factor(r, H)
     target = W * factor * ctx["tilt"]
     spendPrev = ctx.get("spendPrev")
-    c = apply_collar(target, spendPrev, ctx["collar"])
+    available = max(ctx["P"] + at(ctx["income"], ctx["k"]) + at(ctx["oneOff"], ctx["k"]), 0.0)
+    c = apply_collar(target, spendPrev, ctx["collar"], available)
     g = ctx["guardrails"]
     T = apply_guardrails(target, guardrail_input(target, c, spendPrev, ctx["collar"]), spendPrev, g) if g.get("enabled") else c
     F = ctx["F"]
