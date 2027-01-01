@@ -62,9 +62,9 @@
       </g>
       <g class={{ dimmed: sel !== null }}>
         {#each { length: horizon } as _, i (i)}
-          {@const paid = i < n ? Math.max(0, line.spend[i]) : 0}
-          {@const shown = Math.min(paid, top)}
-          {@const low = Math.min(line.base[i] ?? 0, shown)}
+          {const paid = $derived(i < n ? Math.max(0, line.spend[i]) : 0)}
+          {const shown = $derived(Math.min(paid, top))}
+          {const low = $derived(Math.min(line.base[i] ?? 0, shown))}
           <g class={{ on: sel === i }}>
             <rect class={['bar', failed.has(i) ? 'b-bad' : 'b-base']} x={cx[i] - bw / 2} width={bw} y={y(low)} height={y(0) - y(low)} style:y={`${y(low)}px`} style:height={`${y(0) - y(low)}px`} />
             <rect class="bar b-bonus" x={cx[i] - bw / 2} width={bw} y={y(shown)} height={y(low) - y(shown)} style:y={`${y(shown)}px`} style:height={`${y(low) - y(shown)}px`} />
@@ -78,7 +78,6 @@
       {/if}
       {#if floor > 0}
         <line class="floor" x1={m.l} x2={w - m.r} y1={y(floor)} y2={y(floor)} />
-        <text class="floor-label" x={m.l + 4} y={y(floor) - 5}>Floor {moneyCompact(floor)}</text>
       {/if}
       {#if sel !== null}<rect class="sel" x={cx[sel] - slot / 2} y={m.t - 4} width={slot} height={height - m.b - m.t + 4} />{/if}
     </svg>
@@ -142,15 +141,6 @@
     stroke: var(--ink);
     stroke-width: 1.5;
     stroke-dasharray: 6 4;
-  }
-  .floor-label {
-    font-size: 12px;
-    font-weight: 600;
-    fill: var(--ink);
-    paint-order: stroke;
-    stroke: var(--paper);
-    stroke-width: 4px;
-    stroke-linejoin: round;
   }
   .sel {
     fill: none;

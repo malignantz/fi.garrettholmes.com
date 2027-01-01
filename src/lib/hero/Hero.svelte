@@ -7,6 +7,8 @@
   import { app } from '../state/app.svelte';
   import { money, moneyHero, percent, percentShort } from '../format';
   import { statusSentence } from './status';
+  import MiniPath from '../bench/MiniPath.svelte';
+  import { results } from '../sections/parts/shared.svelte';
   import FutureMoneyNote from './FutureMoneyNote.svelte';
 
   const r = $derived(app.thisYear.result);
@@ -20,6 +22,10 @@
   const shockOnHero = $derived(app.plan.shock.on && app.plan.floorOn && app.floor > 0);
   const alert = $derived(r.status !== 'normal' || (r.cutLimit.bound && r.cutLimit.held >= 0.005));
   const basePct = $derived(spend > 0 ? Math.min(100, Math.max(0, (base / spend) * 100)) : 0);
+
+  // A floor that past markets could not have paid belongs beside the figure, not only under the picture.
+  const counted = $derived((app.paths.data?.lines ?? []).filter((l) => !l.partial));
+  const unpaid = $derived(counted.filter((l) => l.failed.length > 0).length);
 
   // What screen readers hear: the new figure, once the reader pauses typing.
   let announced = $state('');
@@ -71,6 +77,7 @@
 
   {#if r.withdrawal < -0.5}<p class="hero-status">Income covers the year, with {moneyHero(-r.withdrawal)} left to add to the portfolio.</p>{/if}
   {#if alert}<p class="hero-status hero-status-alert"><strong>{status.title}</strong> {status.body}</p>{/if}
+  {#if unpaid > 0}<p class="hero-status hero-status-alert"><strong>In the past, this floor would have gone unpaid in {unpaid} of {counted.length} start years.</strong> Lower the floor and watch the red below shrink.</p>{/if}
   <FutureMoneyNote />
 
   <p class="hero-caution">
@@ -93,7 +100,9 @@
 <div class={['pinned', 'no-print', { visible: pinned }]} aria-hidden="true">
   <div class="pinned-inner page">
     <span class="pinned-number tabular">{moneyHero(spend)}</span>
-    <span class="pinned-rest tabular">this year · <span class="swatch swatch-base"></span> {moneyHero(base)} + <span class="swatch swatch-bonus"></span> {moneyHero(bonusPaid)}</span>
+    <span class="pinned-rest">this year</span>
+    <span class="pinned-path"><MiniPath /></span>
+    <span class="pinned-rest tabular">{results.replayYear}</span>
   </div>
 </div>
 
@@ -200,7 +209,7 @@
   }
   .pinned-inner {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 10px;
     padding-top: 8px;
     padding-bottom: 8px;
@@ -210,8 +219,12 @@
     font-size: 1.5rem;
     font-weight: 600;
   }
+  .pinned-path {
+    flex: 1;
+    min-width: 0;
+  }
   .pinned-rest {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: var(--muted);
   }
   @media (min-width: 960px) {

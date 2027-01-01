@@ -7,7 +7,7 @@ are the contract; this page says how they are met.
 
 1. Answer one question first: **how much can I spend this year?** The number is the largest thing on
    the page, with base and bonus under it.
-2. Be useful after two edits (portfolio and age). Everything else is pre-filled and sits in labelled
+2. Be useful after two edits (portfolio and age), made by dragging or typing. Everything else is pre-filled and sits in labelled
    groups that are closed by default and show their current value while closed.
 3. Recalculate as the reader types. No run button, no results page.
 4. Explain every term in one line, next to the term.
@@ -25,7 +25,8 @@ exact, calm, nothing that sells.
 ## Look
 
 A worksheet printed on good paper, not a dashboard. Warm paper background, dark ink, thin rules,
-generous type, very little chrome. No gradients, no drop-shadow cards, no icons used as decoration.
+generous type, very little chrome. But a worksheet that answers the hand: the controls and the
+picture are on the same screen and the picture moves while a slider does. No gradients, no drop-shadow cards, no icons used as decoration.
 
 Colour carries meaning and is used for nothing else:
 
@@ -60,39 +61,31 @@ Light and dark follow the system setting, with a manual switch remembered in loc
 
 ## Layout
 
-One long page. From the top:
+A workbench (D39): what the reader changes, the answer and a picture of it share one screen, and the
+detail sits in panels underneath. From the top:
 
 1. **Header strip.** Site name, a two-way switch (Explore / January check-in), the saved-plans menu,
    a link to the methodology page.
-2. **The answer.** A sentence with the two inputs inside it, then the number:
-
-   > With **[$1,000,000]** at age **[40]**, you could spend
-   > **$46,400** this year.
-   > $30,000 base + $16,400 bonus · $3,870 a month · withdraw $46,400, which is 4.6% of the portfolio
-
-   Under it: a single horizontal bar split pine/amber in proportion; the status line (normal year,
-   shock year, recovery year); the after-tax figure when a tax rate is set; and one sentence of
-   caution with a link to the limits. The hero figure is rounded to the nearest $100; exact dollars
-   are in the working below.
-3. **Assumptions** (left column from 960px wide, sticky; a stack under the answer on phones): the
-   closed groups. Each closed group reads as one line, "Label — current value", for example
-   "Social Security — $1,800 a month from 67, counted at 80%".
-4. **Results** (right column), each a section with a question as its heading:
-   - How was this worked out?
-   - What might spending look like over the years?
-   - What happens to the portfolio?
-   - How bad did it get in the past?
-   - Replay one start year
-   - How do the standard rules compare?
-   - What floor can this plan carry?
-   - What moves the answer?
-   - Take it with you
-   - What this page does not see
-5. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
+2. **The controls** (left column from 960px wide, sticky). Portfolio, age and floor, each a slider
+   with a number field. Under them "More assumptions": the closed groups, each reading as one line,
+   "Label — current value". Open on wide screens, closed on phones.
+3. **The answer.** The number, base, bonus, a month and the withdrawal as short facts, and one
+   bar split pine/amber in proportion. A status line appears only when something is unusual (a shock
+   year, a limited cut, a floor that past start years could not pay). One sentence of caution with a
+   link to the limits. What base and bonus mean is one tap away. Rounded to the nearest $100.
+4. **The picture.** Yearly spending had the plan started in a past year: base under bonus, the floor
+   dashed, failures in brick with a cross. Under it, history as a slider: one small bar per start
+   year, as tall as that start year's leanest year. Dragging either a control or the history bar
+   moves the bars at once. The count over all full start years, with its caveat, sits below.
+5. **Panels**, one open at a time: Ranges, Bad years, Compare rules, What if, The working, Limits,
+   Save and share. Each holds the former page sections, still with a question as heading and their
+   own address (`#limits` opens its panel).
+6. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
-On a phone the answer comes first, then the assumptions (closed, so about eight lines), then the
-results. A compact bar with the year's number stays pinned to the top once the answer scrolls away.
+On a phone: the answer, the controls, the picture, the panels. Once the answer scrolls away, a bar
+pinned to the top keeps the year's number and a small copy of the picture, so a dragged slider always
+has something visible to move.
 
 ## Inputs
 

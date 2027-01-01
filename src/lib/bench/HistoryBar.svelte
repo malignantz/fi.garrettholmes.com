@@ -81,7 +81,7 @@
         <rect class="partial" x={slot * firstPartial} y={TOP} width={w - slot * firstPartial} height={BASE - TOP} />
       {/if}
       {#each lines as l, i (l.startYear)}
-        {@const o = outcome(l, floor)}
+        {const o = $derived(outcome(l, floor))}
         {#if o === 'fail'}<rect class="fail-wash" x={slot * i} y={TOP} width={slot} height={BASE - TOP} />{/if}
         <rect class={['h', o, { faint: l.partial }]} x={slot * i} y={BASE - tall(l)} width={Math.max(1, slot - (slot > 3 ? 1 : 0.5))} height={tall(l)} />
       {/each}

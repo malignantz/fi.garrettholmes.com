@@ -12,7 +12,7 @@
   import SlotNote from '../sections/parts/SlotNote.svelte';
   import PathChart from './PathChart.svelte';
   import HistoryBar from './HistoryBar.svelte';
-  import { axisTop, lowestAt, worstStart } from './stage';
+  import { axisTop, leanest, lowestAt, worstStart } from './stage';
 
   const bundle = $derived(app.paths.data);
   const lines = $derived(bundle?.lines ?? []);
@@ -27,6 +27,7 @@
 
   const full = $derived(lines.filter((l) => !l.partial));
   const worst = $derived(worstStart(lines));
+  const lean = $derived(leanest(lines));
   const unpaid = $derived(full.filter((l) => l.failed.length > 0).length);
   const record = $derived({ windows: full.length, firstStartYear: full[0]?.startYear ?? null, lastStartYear: full[full.length - 1]?.startYear ?? null });
 
@@ -81,7 +82,7 @@
       items={[
         { kind: 'base', label: 'Base' },
         { kind: 'bonus', label: 'Bonus' },
-        ...(floor > 0 ? [{ kind: 'floor' as const, label: 'Floor' }] : []),
+        ...(floor > 0 ? [{ kind: 'floor' as const, label: `Floor ${money(floor)}` }] : []),
         ...(line?.failed.length ? [{ kind: 'bad' as const, label: '× Floor not paid' }] : []),
       ]}
     />
@@ -106,14 +107,14 @@
     <div class="picker">
       <div class="picker-head">
         <span class="picker-title">Drag through history <span class="muted">· taller = a better leanest year</span></span>
+      </div>
+      <HistoryBar {lines} {floor} {reference} year={results.replayYear} onpick={pick} />
+      <div class="quick">
         <span class="controls">
           <button type="button" class="button square" aria-label="Previous start year" onclick={() => step(-1)}>‹</button>
           <button type="button" class="button square" aria-label="Next start year" onclick={() => step(1)}>›</button>
           <button type="button" class="button play" onclick={play}>{playing ? 'Pause' : 'Play'}</button>
         </span>
-      </div>
-      <HistoryBar {lines} {floor} {reference} year={results.replayYear} onpick={pick} />
-      <div class="quick">
         {#each quick as q (q.year)}
           <button type="button" class="button" aria-pressed={results.replayYear === q.year} onclick={() => pick(q.year)}>{q.label}</button>
         {/each}
@@ -121,12 +122,12 @@
       </div>
     </div>
 
-    {#if full.length && worst}
+    {#if lean}
       <p class="count">
         {#if floor > 0}
           The floor would have been paid in full in <strong>{full.length - unpaid} of {full.length}</strong> start years.
         {/if}
-        The leanest single year of them all: <strong>{money(worst.lowestSpend, 100)}</strong>, starting in {worst.startYear}.
+        The leanest single year of them all: <strong>{money(lean.spend, 100)}</strong>, {lean.years.length === 1 ? `starting in ${lean.years[0]}` : `reached from ${lean.years.length} start years`}.
         <span class="muted">{pastCaveat(record, app.plan)} The future could be worse.</span>
       </p>
     {/if}
@@ -135,8 +136,8 @@
 
 <style>
   .stage {
-    margin: 14px 0 28px;
-    padding-top: 14px;
+    margin: 10px 0 28px;
+    padding-top: 12px;
     border-top: 1px solid var(--line);
   }
   .stage-head {
@@ -168,7 +169,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px 16px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     font-size: 0.9rem;
   }
   .picker-title {
@@ -191,9 +192,11 @@
   .square {
     min-width: 44px;
     padding-inline: 0;
+    justify-content: center;
   }
   .play {
     min-width: 5em;
+    justify-content: center;
   }
   .quick .button[aria-pressed='true'] {
     background: var(--ink);

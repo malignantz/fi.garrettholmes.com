@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PathLine } from '../worker/protocol';
 import { AGE_STOPS, floorStops, nearestStop, PORTFOLIO_STOPS } from './steps';
-import { axisTop, worstStart } from './stage';
+import { axisTop, leanest, worstStart } from './stage';
 
 const line = (startYear: number, spend: number[], over: Partial<PathLine> = {}): PathLine => ({
   startYear,
@@ -39,6 +39,11 @@ describe('the picture', () => {
     expect(axisTop(lines.map((l) => line(l.startYear, l.spend.map((s) => s * 1.1))), 0, top)).toBe(top);
     expect(axisTop(lines.map((l) => line(l.startYear, l.spend.map((s) => s * 3))), 0, top)).toBeGreaterThan(top);
     expect(axisTop(lines.map((l) => line(l.startYear, l.spend.map((s) => s / 5))), 0, top)).toBeLessThan(top);
+  });
+  it('the leanest year counts ties and is not taken from the start with most failures', () => {
+    const all = [...lines, line(1902, [45, 45], { failed: [0, 1] }), line(1903, [40.2, 80]), line(1990, [1], { partial: true })];
+    expect(leanest(all)).toEqual({ spend: 40, years: [1901, 1903] });
+    expect(leanest([])).toBeNull();
   });
   it('the worst start puts failures first and leaves out partial ones', () => {
     expect(worstStart(lines)?.startYear).toBe(1901);

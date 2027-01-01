@@ -48,7 +48,7 @@
 
 <style>
   .dial {
-    padding: 10px 0 12px;
+    padding: 8px 0 10px;
   }
   .dial-head {
     display: flex;
@@ -60,8 +60,13 @@
     font-weight: 700;
   }
   .dial-head :global(.dial-field) {
+    position: relative;
     margin: 0;
+    padding: 0;
     width: 8.5em;
+  }
+  .dial-head :global(.dial-field .field-head) {
+    position: absolute;
   }
   .dial-head :global(.dial-field .text-input) {
     margin: 0;
@@ -73,7 +78,7 @@
     appearance: none;
     display: block;
     width: 100%;
-    height: 44px;
+    height: 40px;
     margin: 0;
     background: none;
     cursor: pointer;

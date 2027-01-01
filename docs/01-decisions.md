@@ -157,3 +157,14 @@ changes are in `CHANGELOG.md`.
   about $100 of floor. With the shock rule on the order is unchanged: the limit acts first and does not
   stop the shock rule's cut (48.9% with `graduated`). Plans and links made under 1.0.0 open with the
   limit on and a one-time notice.
+
+## 2026-12-31: workbench layout (proposed, branch `design/workbench`)
+
+- **D39. The page is a workbench, not an article** (changes the brief's "one long page"). On the
+  first version only two text boxes and three closed or plain controls were on the first screen, the
+  first chart was 2,270px down on a laptop (3,926px on a phone), and choosing a start year scrolled
+  the grid off the screen, so a change and its effect were never seen together. Now the three main
+  inputs are sliders, every past start year is worked out in the worker and drawn live, and the ten
+  sections sit in seven panels. Paper, palette and type are unchanged, and no rule or figure changes.
+  Cost: fewer readers will meet the later sections by scrolling, so the main caution, the limits link
+  and the count of failed start years stay outside the panels.
