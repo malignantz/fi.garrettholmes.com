@@ -1,14 +1,17 @@
 # The combined rule: engine specification
 
-Status: **version 1.0.0, frozen 2026-12-31** (`RULE_VERSION` in `src/engine/VERSION.ts`). The Python
+Status: **version 1.1.0, 2026-12-31** (`RULE_VERSION` in `src/engine/VERSION.ts`). Version 1.0.0 was
+frozen the same day; 1.1.0 switches on a limit on year-to-year cuts in spending (section 6, decision
+D38, research B5). Everything else is unchanged. The Python
 reference (`research/`) and the TypeScript engine (`src/engine/`) are both written from this page and
 must agree to the cent on every reference path. A change to anything below that can move a number is
 a new rule version: change this page first, then both implementations, then regenerate
 `tests/reference/`, bump `RULE_VERSION` and add a `CHANGELOG.md` entry.
 
 The research that set the version 1 values is in `docs/research/` (B1 shock rule, B2 bonds, B3
-valuation signal, B4 cash buffer, the claims check). The 23 questions raised while the two
-implementations were written are answered in the sections below; section 17 is the index.
+valuation signal, B4 cash buffer, the claims check); B5 (the collar) set the 1.1.0 limit on cuts. The
+23 questions raised while the two implementations were written, and three raised by the limit on
+cuts, are answered in the sections below; section 17 is the index.
 
 ## 1. Conventions
 
@@ -34,7 +37,7 @@ implementations were written are answered in the sections below; section 17 is t
 | `F` | Floor: the lowest total yearly spending the plan accepts. `0` when the floor switch is off |
 | `tilt` | Lifetime tilt, default 1.00 (options 1.05, 1.10) |
 | `basePrev` | Last year's base in today's dollars; absent in the first year |
-| `spendPrev` | Last year's planned spending in today's dollars; absent in the first year (collar and guardrails only) |
+| `spendPrev` | Last year's planned spending in today's dollars; absent in the first year (read by the limit on cuts and the sandbox guardrails) |
 | `retPrev` | Last calendar year's portfolio return (basis in section 8); absent in the first year |
 | `retPrev2` | The return of the year before that; absent in the first two years |
 
@@ -114,11 +117,71 @@ factor = r / ((1 - (1 + r)^-H) * (1 + r))        start-of-year annuity payment
 target = W * factor * tilt
 ```
 
-Optional components, both off in version 1 and not offered on the page (kept for the version 2
-sandbox). When on, they adjust `target` before section 7, using `spendPrev`:
+### The limit on cuts (collar)
+
+A collar limits how far this year's total may move from last year's planned spending, in real terms
+(today's dollars). It has a limit on cuts `d` and a cap on rises `u`; either may be absent. **Version
+1.1.0 defaults: the limit on cuts is on at `d = 0.25`, and there is no cap on rises.** The page offers
+the limit on cuts (on or off, 5% to 50%) and never a cap on rises; the engine keeps `u` for the
+version 2 sandbox.
 
 ```
-collar      c  = spendPrev absent ? target : min(max(target, spendPrev * (1 - 0.03)), spendPrev * (1 + 0.05))
+A     = max(P + income[k] + oneOff[k], 0)                  the money available this year
+low   = min(spendPrev * (1 - d), A)                        (d absent: no lower limit)
+c     = spendPrev absent ? target
+      : min(max(target, low), spendPrev * (1 + u))         (u absent: no upper limit)
+```
+
+- **What it compares with.** `spendPrev` is last year's *planned* spending (section 9: `spend`, not
+  the amount actually paid), in today's dollars. In a simulation it is the previous simulated year's
+  `spend`; in January mode it is what the reader planned last year, carried forward with last year's
+  inflation (section 10).
+- **First year.** With no last year the limit does nothing and the plain target is used. In
+  Explore mode "this year" is always a first year, so the limit never binds on the page's figure
+  there; the projection, the risk summary and the replay apply it in every later simulated year.
+- **Only upward, and only as far as the money.** The limit can only raise the total above the
+  target, and never above `A`, what the portfolio and this year's outside money hold. So the limit
+  on its own never plans spending the portfolio cannot pay, and never by itself makes a year "run
+  out of money" (section 9). If `A` is below 75% of last year's spending the limit holds spending
+  at `A` and the portfolio is emptied that year; the year after, the target is worked out from what
+  is left (outside income only) and the limit applies to this year's planned spending as usual.
+  (The collar as research B5 tested it had no `A`; with it, the same 81 start years and 16
+  situations give the same actual spending, failures and balances in every year, and differ only in
+  planned amounts in years the money ran out, which occurred only with limits of 5% or less.)
+- **The floor still wins.** The floor acts after the collar (section 7), so spending is never below
+  the floor while money lasts, whatever the limit says. With the shock rule off:
+
+  ```
+  spend = max(target, F, min(0.75 * spendPrev, A))    for d = 0.25, when spendPrev is present
+  ```
+
+  and then section 9 pays at most what the portfolio and outside money hold: if the floor alone asks
+  for more than `A`, the year fails and runs out of money exactly as in version 1.0.0.
+- **The amount the limit adds.** The page reports `held = spend - spendWithoutLimit`, where
+  `spendWithoutLimit` is the same year worked out with the collar off (same `basePrev`, returns and
+  floor). It is shown as its own line, "held up by the limit on cuts", between the target and the
+  base and bonus, and the base and bonus are then split from the limited total `T` as usual. It is
+  not labelled as part of the bonus because it can also raise the base: when the limited total stays
+  at or above last year's base, the base keeps growing under section 7 instead of being cut (question
+  25).
+
+Why 25% and why no cap (research B5, default plan, 81 sixty-year start years 1881-1961): a 25%
+limit left the failing start years and the highest floor that never failed unchanged in all 16
+situations tested ($31,500 with Social Security, $28,300 and the 1906 and 1907 failures without it)
+and lowered the largest one-year cut from 39.0% to 25.0%. It binds rarely: in 50 of the 4,860
+simulated years with Social Security counted, never holding spending more than 1.23 times what the
+rule alone would pay. Tight limits fail with this rule, because its target is already the most the
+balance can pay to the end of the plan and there is no slack to absorb spending held above it: a 5%
+limit failed 12 start years, 3% with a 5% cap 34, and nothing tighter than 7.5% was free of
+failures. A cap on rises held back spending in 57% of years (5% cap) to raise the highest floor by
+$100 in most situations; most of what it withheld was spent after 90 or left unspent.
+
+### Guardrails (sandbox)
+
+Off in version 1 and not offered on the page (kept for the version 2 sandbox). When on, they adjust
+the collar's value, using `spendPrev`:
+
+```
 guardrails  g  = spendPrev absent ? target
                : c > 1.25 * target ? max(target, spendPrev * (1 - 0.10))
                : c < 0.80 * target ? min(0.80 * target, spendPrev * (1 + 0.15))
@@ -129,8 +192,8 @@ With the collar off and guardrails on, `c = spendPrev` in the guardrail test: la
 is compared with this year's target. Inside the band spending stays at last year's level; above it
 spending is cut by 10% (never below the target); below it spending is raised by up to 15% (never
 above 80% of the target). (Before version 1.0 the text said `c = target`, which made guardrails on
-their own a no-op; question 1.) `T` below is the value after these components (`T = target` when
-both are off).
+their own a no-op; question 1.) `T` below is the value after the collar and guardrails (`T = target`
+when both are off).
 
 ## 7. Base and bonus
 
@@ -212,7 +275,9 @@ accordingly (question 17).
 
 **Why off by default (research B1).** On the shipped data a portfolio year of -20% or worse
 (nominal) happened in five calendar years, 1920, 1930, 1931, 1937 and 2008, and those five carry the
-whole effect. For the default plan (age 40, Social Security on, no haircut, fee 0.10%):
+whole effect. For the default plan (age 40, Social Security on, no haircut, fee 0.10%; rule 1.0.0,
+so without the limit on cuts, which brings the "off" column's largest cut to 25.0% and leaves the
+other figures in the first two rows unchanged):
 
 | | off | `cliff` | `graduated` |
 | --- | --- | --- | --- |
@@ -229,6 +294,15 @@ about what asking for a floor a few hundred dollars lower buys. The largest cut 
 small gains come from the rebounds after 1931 and 2008 and mostly disappear once later spending is
 discounted. Read literally, the brief's decision rule picks `graduated`, so that is the variant
 offered when the switch is on; `cliff` stays as the plan's original all-or-nothing form.
+
+**With the limit on cuts (version 1.1.0; question 24).** The order of operations is unchanged: the
+limit acts on the total (section 6), the base and bonus are split from the limited total (section
+7), and then the shock rule withholds part or all of the bonus. So the shock rule's reduction is
+**not** stopped by the limit: after a fall of 30% or more a shock year can still pay the base only,
+more than 25% below last year. In the default plan with `graduated` on, the largest one-year cut is
+48.9% with or without the 25% limit (research B5). The limit was not made to act after the shock
+rule, because that would change the shock rule too and was not tested. The page says so next to the
+shock switch.
 
 **`cliff-drawdown` is not offered on the page.** With a non-negative withdrawal, a fall of 20% or
 more from last year's start balance always leaves this year's balance at least 20% below that
@@ -260,7 +334,10 @@ P_next      = (P - withdrawal) * (1 + realReturn)
   one-off cost larger than the portfolio made `spendActual` negative and "failed" a plan with no
   floor; question 16.)
 - After a failed year the path continues (balance 0, spending = outside income).
-- `spendPrev` for next year's collar/guardrails is `spend` (planned), in real terms.
+- `spendPrev` for next year's limit on cuts (and the sandbox guardrails) is `spend`, the planned
+  spending, in real terms, also after a year that ran out of money. Because the limit never holds
+  spending above `A` (section 6), a planned amount the portfolio could not pay comes only from the
+  floor or from a target that counts future income, as in version 1.0.0.
 
 ## 10. Simulations
 
@@ -294,7 +371,12 @@ real bond series in the data file.
 **January mode.** A returning reader enters last year's base and spending in last year's dollars,
 last year's and the year before's returns as a statement shows them (nominal), and last year's
 inflation. Last year's base and spending are converted to today's dollars with last year's
-inflation (`basePrev = lastYearBase * (1 + lastYearInflation)`). On the `real` basis, last year's
+inflation (`basePrev = lastYearBase * (1 + lastYearInflation)`). Last year's planned spending (plan
+field `january.lastYearPlanned`, in last year's dollars) is carried the same way,
+`spendPrev = lastYearPlanned * (1 + lastYearInflation)`; the page pre-fills it from the yearly log's
+planned spending for last year when there is one. When it is blank there is no `spendPrev`, the
+limit on cuts cannot apply this year, and the page says so. The optional "what you actually spent"
+field (`january.lastYearSpend`) is kept for the log only and is not read by the rule. On the `real` basis, last year's
 return is converted with last year's inflation and the year before's with that year's inflation
 (plan field `inflationYearBefore`; last year's inflation is used, with a note, when it is blank)
 (question 22).
@@ -399,7 +481,9 @@ The page's default plan (`defaultPlan` in `src/engine/plan.ts`):
 | Tilt | 100% |
 | Base growth | 4% a year in real terms, capped at two-thirds of the total |
 | Shock rule | off; when on, `graduated` on the nominal basis (gradStart 0.10, deep 0.30, recovery share 0.5) |
-| Collar, guardrails | off, not offered |
+| Limit on cuts | on, 25% (version 1.1.0); the page allows 5% to 50% and warns below 10% |
+| Cap on rises | none, not offered |
+| Guardrails | off, not offered |
 | Social Security | $1,800 a month from 67, counted at 80% |
 | Haircut | 0 |
 
@@ -409,7 +493,7 @@ except where a reference case sets its own values (CAPE 39.8 / 21.5, `rBond` 0.0
 ## 17. The spec questions and where they are answered
 
 `docs/research/spec-questions.md` lists 23 questions raised while the two implementations were
-written. Each is answered above:
+written; questions 24 to 26 came with the limit on cuts (version 1.1.0). Each is answered above:
 
 | Question | Section | Answer in short |
 | --- | --- | --- |
@@ -436,3 +520,6 @@ written. Each is answered above:
 | 21. Valuation signals `none` and `blended` | 3 | sandbox only; `valuationEx` not shipped |
 | 22. January mode, real basis | 10 | conversions defined |
 | 23. Representative bad start year | 12 | nearest the 10th percentile of lifetime averages |
+| 24. Limit on cuts and the shock rule | 8 | limit first, shock rule after; the shock rule's cut is not stopped (48.9% with `graduated`) |
+| 25. How the amount the limit adds is shown | 6 | its own line, `spend` minus the same year with the limit off; not part of the bonus |
+| 26. Limit on cuts when the money runs low | 6, 9 | never above `A`, the money available; the floor still wins upward |
