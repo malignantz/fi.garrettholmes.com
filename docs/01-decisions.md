@@ -158,7 +158,7 @@ changes are in `CHANGELOG.md`.
   stop the shock rule's cut (48.9% with `graduated`). Plans and links made under 1.0.0 open with the
   limit on and a one-time notice.
 
-## 2026-12-31: workbench layout (proposed, branch `design/workbench`)
+## 2026-12-31: workbench layout
 
 - **D39. The page is a workbench, not an article** (changes the brief's "one long page"). On the
   first version only two text boxes and three closed or plain controls were on the first screen, the
