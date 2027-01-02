@@ -702,6 +702,8 @@
     align-items: center;
     gap: 10px;
     min-height: 44px;
+    margin-bottom: 10px;
+    line-height: 1.35;
     cursor: pointer;
   }
   .check input {

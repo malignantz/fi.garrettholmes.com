@@ -261,7 +261,16 @@
   .hero-status-alert {
     border-color: var(--bad);
   }
-  @media (max-width: 359px) {
+  @media (max-width: 409px) {
+    /* VISTA's wording is the longest; its room is kept, so changing strategy moves nothing. */
+    .test {
+      min-height: 4.35em;
+    }
+    .detail {
+      min-height: 5lh;
+    }
+  }
+  @media (max-width: 379px) {
     /* The count and the failures take two lines here. */
     .verdict {
       min-height: 2lh;

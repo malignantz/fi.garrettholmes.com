@@ -101,7 +101,7 @@
     --cap: #3b5449;
     --cap-hi: #435e52;
     --cap-hover: #547365;
-  --cap-side: #14201b;
+    --cap-side: #14201b;
     --on: #cfe6da;
     --on-side: #7f9c8e;
     --on-ink: #10201a;
@@ -456,8 +456,33 @@ select option {
   background: var(--window);
   color: var(--ink);
 }
+/* A tick box is a small window; ticked, it is filled like any other key that is on. */
 input[type='checkbox'] {
-  accent-color: var(--on);
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--window);
+  box-shadow: var(--recess);
+  cursor: pointer;
+}
+input[type='checkbox']:checked {
+  background: var(--on);
+}
+input[type='checkbox']:checked::before {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid var(--on-ink);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+input[type='checkbox']:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .text-input:disabled {
   opacity: 0.6;
@@ -471,8 +496,14 @@ input[type='checkbox'] {
 .field-msg:empty {
   display: none;
 }
+.field:has(+ :is(.field-note, .dated)) {
+  margin-bottom: 0.25rem;
+}
+.field-note:has(+ .field-note) {
+  margin-bottom: 0;
+}
 .field-note {
-  margin: 4px 0 0;
+  margin: 4px 0 1rem;
   font-size: 0.85rem;
   color: var(--muted);
 }
@@ -663,6 +694,11 @@ input[type='checkbox'] {
 .segmented.small .seg-option {
   font-size: 0.875rem;
 }
+@media (max-width: 719px) {
+  .seg-option {
+    min-height: 44px;
+  }
+}
 
 /* A fader: the cap rides in a groove, and the line across it points at the scale. */
 input[type='range'] {
@@ -780,7 +816,7 @@ input[type='range']:focus-visible {
 
 /* Dated market values */
 .dated {
-  margin: 4px 0 0;
+  margin: 0 0 1rem;
   font-size: 0.85rem;
   color: var(--muted);
   line-height: 1.45;

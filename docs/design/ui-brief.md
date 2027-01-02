@@ -24,38 +24,63 @@ exact, calm, nothing that sells.
 
 ## Look
 
-A worksheet printed on good paper, not a dashboard. Warm paper background, dark ink, thin rules,
-generous type, very little chrome. But a worksheet that answers the hand: the controls and the
-picture are on the same screen and the picture moves while a slider does. No gradients, no drop-shadow cards, no icons used as decoration.
+The page is the faceplate of one well-made instrument: an enamelled case in pale blue-green, with
+keys, faders, a tuning scale and recessed windows set into it. It is flat and calm until you operate
+it, and then every part answers the hand.
 
-Colour carries meaning and is used for nothing else:
+**One light, from above, and one rule: raised things can be pressed, recessed things show a value.**
+Nothing else may have a shadow. Headings, sentences and captions are printed straight on the case.
+No wood, leather, screws, chrome, glass blur or texture, and no raised card that cannot be pressed
+(the plates that hold the assumptions, the January check-in and the menu are the lid of something
+that opens).
+
+| Part | How it is made |
+| --- | --- |
+| Key (buttons, strategies, tabs) | Pale cap with a lit top edge and a 3px side wall. Hover: brighter, and it gives 1px. Pressed: down 3px, in shade. Disabled: flush with the case, outline only. |
+| The strategy chosen | Its key stays down and turns dark (in the dark theme, pale and lit). Weight never changes, so widths never move. |
+| Fader (sliders) | A cap with a centre line, in a dark groove, over engraved graduations at real values (`steps.ts`). |
+| Start-year history | A tuning scale: graduations under the bars, a clear cursor with a hairline, and a grip that carries the year. Worst and Best are small flag keys above it. |
+| Window (answers, charts, inputs, tables) | Cut into the case: shade along the inner top edge, light on the lower lip. |
+| Tabs | The window of the open panel runs up into its tab; the other tabs stay raised. |
+| Two- or three-way choice | One cap in a slot, over the option chosen. |
+| Colours switch | A small three-position knob. |
+| Tick box | A small window; ticked, it is filled like a key that is on. |
+
+Keyboard focus is a 3px blue ring on every control. Movement takes 0.2s at most and is switched off for
+`prefers-reduced-motion`. Shadows are built only from the tokens `--raised`, `--raised-hover`,
+`--raised-low`, `--down` and `--recess` in `src/app.css`; do not write new ones in a component.
+
+Dark is the same instrument with the lights down, not an inversion: the case goes deep green, the
+windows go nearly black, the light from above dims, and a key that is on is lit.
+
+Colour carries meaning in everything that shows a figure:
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Paper (page background) | `#f8f5ee` | `#131715` |
-| Surface (inputs, tables) | `#fffdf8` | `#1a201d` |
-| Ink | `#1c2320` | `#ebe7df` |
-| Muted ink | `#5a635e` | `#a3aba5` |
-| Rule lines | `#e2dcd0` | `#2c3430` |
-| **Base** (the steadier part; only the floor and the limit on cuts hold) | pine `#1f5d4c` | `#5dbb9d` |
-| **Bonus** (the part that flexes) | amber `#bc8017` (was `#c2841a`, 2.9:1 on paper; darkened to reach 3:1 for graphics) | `#e4b351` |
+| Case (page background) | `#b3cbbe` | `#24372f` |
+| Plate (assumptions, check-in, menu) | `#c6d9ce` | `#2c4239` |
+| Window | `#f2f6f1` | `#111c18` |
+| Key cap | `#e0ebe4` | `#3b5449` |
+| Key that is on | `#17382d` | `#cfe6da` |
+| Ink | `#11241c` | `#eaf3ee` |
+| Muted ink | `#384d43` | `#b3c6bc` |
+| Edges of controls | `#54695f` | `#7f978b` |
+| **Base** (the steadier part; only the floor and the limit on cuts hold) | petrol blue `#14597f` | `#64b0d8` |
+| **Bonus** (the part that flexes) | orange `#c86a10` | `#f0a14c` |
 | Floor line | ink, dashed | ink, dashed |
-| Bad case, warnings, failures | brick `#a5412d` | `#e58a73` |
-| Comparison rules (4% rule and others) | slate `#56697f` | `#9db0c7` |
-| Focus ring | `#1b6fd0` | `#7db4ff` |
+| Bad case, warnings, failures | crimson `#9e1434` | `#ff8d9c` |
+| Comparison rules (4% rule and others) | graphite `#69766f` | `#a3b0aa` |
+| Focus ring | `#0a4fc4` | `#9ccbff` |
 
-Base is always pine and bonus is always amber, everywhere: the hero bar, the replay bars, the legend
-swatches, the print page. A reader who learns the two colours at the top can read every chart.
-Every colour pair used for text must pass WCAG AA (4.5:1); never rely on colour alone (the floor is
-dashed, failures are marked with a symbol and a word).
+Base is always blue and bonus is always orange, everywhere: the split meter, the replay bars, the
+legend swatches, the print page. A reader who learns the two colours at the top can read every chart.
+Text passes 4.5:1 and control edges and chart marks 3:1, in both themes. Never rely on colour alone:
+the floor is dashed, and failures carry a cross and a word.
 
-Type: two families, both served from this site (bundled with the build; no font service).
-
-- **Fraunces** (variable) for the hero number and headings.
-- **A plain humanist sans** with tabular lining figures for everything else. First choice
-  Atkinson Hyperlegible Next (variable); if its tabular figures are missing, IBM Plex Sans.
-- All numbers in tables, inputs and charts use `font-variant-numeric: tabular-nums lining-nums`.
-- Body text 17px on phones and 18px from 720px wide; line length at most about 70 characters.
+Type: **Barlow** (400, 500, 600) for everything, bundled with the build; no font service. Its plain
+engineered figures suit a scale and a readout. Size and weight make the order; there is no second
+family and no capitals with wide tracking. Numbers in tables, inputs and charts use
+`font-variant-numeric: tabular-nums lining-nums`. Line length is at most about 70 characters.
 
 Light and dark follow the system setting, with a manual switch remembered in local storage.
 
@@ -87,8 +112,8 @@ the top:
 7. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
-Base and bonus, and the pine/amber split, appear only when that strategy is chosen; the others are
-drawn in slate. What the strategy is and how it compares is on its own page, `/vista/`.
+Base and bonus, and the blue/orange split, appear only when that strategy is chosen; the others are
+drawn in graphite. What the strategy is and how it compares is on its own page, `/vista/`.
 
 On a phone the order is the same. While the answer is out of sight, a bar pinned to the bottom keeps
 the year's number and a small copy of the picture, so a dragged slider always moves something visible.
@@ -118,7 +143,7 @@ Hand-built SVG, no chart library. Shared rules:
 - Bands are the 10th to 90th percentile of the historical start years, with the median as a line.
   The legend says "10th percentile (9 in 10 start years did better)" in those words.
 - The floor is a dashed ink line, labelled on the chart. The "returns equal the assumed rate" path
-  is a thin pine line. The 4% rule is a slate line.
+  is a thin blue line. The 4% rule is a graphite line.
 - Charts must stay readable at 340px wide.
 
 ## Words
