@@ -10,6 +10,7 @@
   import ReplayBars from '../lib/sections/parts/ReplayBars.svelte';
   import { ruleText } from '../lib/sections/parts/rules';
   import { pastCaveat } from '../lib/caveat';
+  import { repoFile } from '../methodology/toc';
   import { money, moneyCompact, moneyHero, percentShort } from '../lib/format';
   import { REPLAY_YEAR, showcase } from './showcase';
 
@@ -22,6 +23,8 @@
   const lowest = rows.reduce((a, r) => (r.spendActual < a.spendActual ? r : a), rows[0]);
   const highest = Math.max(...s.rows.map((r) => r.average));
   const shock = p.shock.on;
+  const by = Object.fromEntries(s.rows.map((r) => [r.rule, r.steps]));
+  const change = (x: { change: number }) => percentShort(x.change, 0);
 </script>
 
 <a class="skip-link" href="#main">Skip to the content</a>
@@ -99,9 +102,28 @@
     </p>
   </section>
 
+  <section aria-labelledby="why">
+    <h2 id="why">Why spend this way</h2>
+    <p>
+      I wanted the same savings to buy more enjoyment, not the biggest lifetime total. So I checked VISTA
+      against studies of spending, age and happiness. They support it in part.
+    </p>
+    <ul>
+      <li><details class="fold"><summary>More of the money comes while you can use it.</summary><p>VISTA would typically have spent {moneyCompact(by.combined.early)} by age 70, against {moneyCompact(by.vanguard.early)} for Vanguard and {moneyCompact(by.gk.early)} for Guyton-Klinger. Of people alive at 40 in the US, about 57% reach 80. In <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6890525" rel="noopener">a 17-year Swedish study</a>, leisure activity of every kind fell faster after about 70.</p></details></li>
+      <li><details class="fold"><summary>A bad year matters more than a great one.</summary><p>Each extra dollar adds less than the one before (<a href="https://eprints.lse.ac.uk/19745" rel="noopener">surveys from many countries</a>). So VISTA gives up some of the highest years for a higher worst year.</p></details></li>
+      <li><details class="fold"><summary>Counting stock prices makes it steadier.</summary><p>When prices drop, the return it assumes goes up, which softens the cut. Spending would have moved {change(by.combined)} in an average year, against {change(s.noPrices)} with one fixed assumption. It barely changed how much was spent by 70, and it did not prevent failures. Spending early comes from spreading the money over the years left.</p></details></li>
+      <li><details class="fold"><summary>Did it add up to more enjoyment?</summary>
+        <p>I think so, for one person retiring at 40. On a common scale of how much each extra dollar adds, with each year weighed by the odds of being alive, you could have spent about 9% less every year with VISTA and done as well as with Vanguard, or 12% less and done as well as with Guyton-Klinger. For a couple it was about 7% and 9%.</p>
+        <p>VPW came out about level, but with a far lower worst year. If every year to 100 counts the same, VISTA’s lead over Vanguard and Guyton-Klinger is gone. Nothing is counted for money left to others. <a href={repoFile('docs/research/b9-smoothness.md')} rel="noopener">The study</a> has the details.</p>
+      </details></li>
+    </ul>
+  </section>
+
   <section aria-labelledby="weak">
     <h2 id="weak">Where it is weak</h2>
     <ul class="weak">
+      <li><details class="fold"><summary>It is bumpier than Vanguard or Guyton-Klinger.</summary><p>Spending would have moved {change(by.combined)} in an average year, against {change(by.vanguard)} for Vanguard and {change(by.gk)} for Guyton-Klinger. A typical retirement would have had {by.combined.bigCuts} cuts of more than 10%, against {by.vanguard.bigCuts} and {by.gk.bigCuts}. People feel a fall in income <a href="https://www.stir.ac.uk/research/hub/file/670973" rel="noopener">about twice as strongly as an equal rise</a>. If cuts upset you more than that, or you are slow to get used to them, Vanguard may suit you better.</p></details></li>
+      <li><details class="fold"><summary>It leaves less for late care or heirs.</summary><p>The plan is to spend the money, so the balance at the end is usually the smallest of the five.</p></details></li>
       <li><details class="fold"><summary>It spends ahead of future money.</summary><p>Social Security counts from the first year, long before it is paid, as far as the portfolio can carry it. If it came smaller or later, the portfolio would already have paid for it.</p></details></li>
       <li><details class="fold"><summary>Spending can still fall {maxCut} in a year, and again the year after.</summary><p>The limit on cuts slows a fall. It does not stop one.</p></details></li>
       <li><details class="fold"><summary>The base has no margin.</summary><p>It is the edge of what the past allowed. A worse future than the record can empty the account, and the base would then go unpaid.</p></details></li>

@@ -29,7 +29,7 @@ data, what was tested and what did not hold up.
 | `docs/spec/rule-v1.md` | The rule, exactly. Code follows this page. |
 | `docs/01-decisions.md` | Numbered decisions and their reasons. |
 | `docs/plans/` | The original build plan and the assessment of it. |
-| `docs/research/` | Data construction, the check of the plan's claims, and the six research backtests (B1 to B6). |
+| `docs/research/` | Data construction, the check of the plan's claims, and the research studies (B1 to B9). |
 | `docs/design/ui-brief.md` | Interface rules. |
 | `src/engine/` | The calculation engine in TypeScript (pure functions; `README.md` inside). |
 | `src/engine/ss/` | Social Security benefit calculation. |

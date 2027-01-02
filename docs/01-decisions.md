@@ -285,3 +285,9 @@ changes are in `CHANGELOG.md`.
   age is where a 17-year study found leisure activity of every kind falling faster; travel spending
   falls most after 75, so 70 is the start of the slowdown and not a cliff. The column is left out when
   a plan starts at 70 or later. Study: `docs/research/b8-strategy-utility.md`. No rule changed.
+- **D59. The VISTA page says why it spends this way** (drafted 2027-01-02, for Garrett to review). Garrett
+  asked for the justification, with the loss of smoothness listed as a drawback. Tested first: VISTA is
+  bumpier than Vanguard and Guyton-Klinger; CAPE makes it steadier than the same rule without CAPE but is
+  not why it spends sooner. The page says both, gives the enjoyment result with its conditions, and says
+  the studies were used to check the strategy, not to derive it. Study:
+  `docs/research/b9-smoothness.md`. No rule changed.
