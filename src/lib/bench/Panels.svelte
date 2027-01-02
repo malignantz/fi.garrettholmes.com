@@ -79,6 +79,10 @@
 
 <style>
   /* Seven sheets, one behind the other; the open one comes to the front and joins its page. */
+  /* A short panel still fills the screen, so changing tabs never pulls the page up. */
+  .panels {
+    min-height: 100vh;
+  }
   .tabs {
     position: relative;
     z-index: 1;
@@ -131,11 +135,9 @@
     outline: 3px solid var(--focus);
     outline-offset: -5px;
   }
-  /* A short panel still fills the screen, so changing tabs never pulls the page up. */
   .panel:not([hidden]) {
     --paper: var(--surface);
-    min-height: 100vh;
-    padding: 0 16px 8px;
+    padding: 0 16px 20px;
     border-radius: 22px;
     background: var(--surface);
     box-shadow: var(--lift-sheet);

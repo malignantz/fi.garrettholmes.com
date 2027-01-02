@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PathLine } from '../worker/protocol';
 import { AGE_STOPS, nearestStop, PORTFOLIO_STOPS } from './steps';
-import { axisTop, inOrder, leanest, marketRank, placePair, shortfall } from './stage';
+import { axisTop, inOrder, leanest, marketRank, placePair, sceneTop, shortfall } from './stage';
 
 const line = (startYear: number, spend: number[], over: Partial<PathLine> = {}): PathLine => ({
   startYear,
@@ -38,6 +38,13 @@ describe('the picture', () => {
     expect(axisTop(lines.map((l) => line(l.startYear, l.spend.map((s) => s * 1.1))), 0, top)).toBe(top);
     expect(axisTop(lines.map((l) => line(l.startYear, l.spend.map((s) => s * 3))), 0, top)).toBeGreaterThan(top);
     expect(axisTop(lines.map((l) => line(l.startYear, l.spend.map((s) => s / 5))), 0, top)).toBeLessThan(top);
+  });
+
+  it('gives the large picture room for the highest ridge, and keeps its axis too', () => {
+    const top = sceneTop(lines, 0, 228_000, null);
+    expect(top).toBe(250_000);
+    expect(sceneTop(lines, 0, 200_000, top)).toBe(top);
+    expect(sceneTop(lines, 0, 0, null)).toBe(axisTop(lines, 0, null));
   });
   it('the leanest year counts ties and is not taken from the start with most failures', () => {
     const all = [...lines, line(1902, [45, 45], { failed: [0, 1] }), line(1903, [40.2, 80]), line(1990, [1], { partial: true })];

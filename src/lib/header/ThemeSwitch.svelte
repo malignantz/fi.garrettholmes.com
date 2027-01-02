@@ -21,15 +21,15 @@
 </button>
 
 <style>
-  .theme-switch {
+  button.theme-switch.header-button {
     background: linear-gradient(var(--stone-top), var(--stone));
     border-color: var(--line);
     box-shadow: var(--lift-stone);
   }
-  .theme-switch:hover {
+  button.theme-switch.header-button:hover {
     box-shadow: var(--lift-high);
   }
-  .theme-switch:active {
+  button.theme-switch.header-button:active {
     background: var(--well);
     box-shadow: var(--sink);
   }

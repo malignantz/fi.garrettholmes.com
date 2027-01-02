@@ -48,10 +48,10 @@
   --stone: #e6eff3;
   --well: #e3ecf0;
   /* Hills: the range of all start years, paler the further off. */
-  --hill-far: #d6e3ea;
-  --hill-mid: #bed0da;
-  --hill-near: #a2b9c5;
-  --crest: #64808f;
+  --hill-far: #c8d9e3;
+  --hill-mid: #aec5d1;
+  --hill-near: #8dabba;
+  --crest: #4b6878;
   --base: #17587a;
   --bonus: #7c8b12;
   --bad: #b2352c;
@@ -100,10 +100,10 @@
     --stone-top: #456073;
     --stone: #344c5c;
     --well: #182834;
-    --hill-far: #2e4657;
-    --hill-mid: #263b4a;
+    --hill-far: #375365;
+    --hill-mid: #294252;
     --hill-near: #172733;
-    --crest: #7e99a8;
+    --crest: #8ba7b6;
     --base: #6cb9dc;
     --bonus: #c9cf62;
     --bad: #f5988a;
@@ -141,10 +141,10 @@
   --stone-top: #456073;
   --stone: #344c5c;
   --well: #182834;
-  --hill-far: #2e4657;
-  --hill-mid: #263b4a;
+  --hill-far: #375365;
+  --hill-mid: #294252;
   --hill-near: #172733;
-  --crest: #7e99a8;
+  --crest: #8ba7b6;
   --base: #6cb9dc;
   --bonus: #c9cf62;
   --bad: #f5988a;

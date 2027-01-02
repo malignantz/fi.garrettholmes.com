@@ -16,6 +16,16 @@ export function axisTop(lines: readonly PathLine[], floor: number, previous: num
   return Math.ceil((need * 1.1) / step) * step;
 }
 
+/** The same for the large picture, which also holds the highest ridge behind the bars. */
+export function sceneTop(lines: readonly PathLine[], floor: number, ridge: number, previous: number | null): number {
+  const bars = axisTop(lines, floor, null);
+  if (ridge <= bars && (previous === null || previous < bars)) return bars;
+  const need = Math.max(ridge * 1.03, bars * 0.9);
+  if (previous !== null && need <= previous && need >= previous * 0.5) return previous;
+  const step = niceStep(need / 5);
+  return Math.ceil(need / step) * step;
+}
+
 /** How a start year went, for the history bars: failed, touched the floor, or stayed above it. */
 export const outcome = (l: PathLine, floor: number): 'fail' | 'floor' | 'above' =>
   l.failed.length > 0 ? 'fail' : floor > 0 && l.floorYears > 0 ? 'floor' : 'above';

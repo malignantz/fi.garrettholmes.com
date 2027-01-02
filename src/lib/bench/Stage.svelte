@@ -14,7 +14,7 @@
   import PathChart from './PathChart.svelte';
   import HistoryBar from './HistoryBar.svelte';
   import Segmented from '../ui/Segmented.svelte';
-  import { axisTop, inOrder, lowestAt, marketRank, type StartOrder } from './stage';
+  import { sceneTop, inOrder, lowestAt, marketRank, type StartOrder } from './stage';
 
   const bundle = $derived(app.paths.data);
   const lines = $derived(bundle?.lines ?? []);
@@ -24,17 +24,17 @@
   const split = $derived(bundle?.rule === 'combined');
   const startAge = $derived(app.plan.person1.age);
 
-  // The last axis is remembered, so it changes only when the bars no longer suit it.
-  let lastTop: number | null = null;
-  const top = $derived((lastTop = axisTop(lines, floor, lastTop)));
-
   /** What all full start years spent at each age, from the same run as the bars in front of them. */
   const hills = $derived.by(() => {
     const full = lines.filter((l) => !l.partial);
     if (!bundle || !full.length) return null;
     const byAge = Array.from({ length: bundle.horizon }, (_, i) => full.map((l) => l.spend[i] ?? 0).sort((a, b) => a - b));
-    return { far: byAge.map((v) => percentileSorted(v, 0.9)), mid: byAge.map((v) => percentileSorted(v, 0.5)), near: byAge.map((v) => percentileSorted(v, 0.1)) };
+    return { far: byAge.map((v) => percentileSorted(v, 90)), mid: byAge.map((v) => percentileSorted(v, 50)), near: byAge.map((v) => percentileSorted(v, 10)) };
   });
+
+  // The last axis is remembered, so it changes only when the bars no longer suit it.
+  let lastTop: number | null = null;
+  const top = $derived((lastTop = sceneTop(lines, floor, Math.max(0, ...(hills?.far ?? [])), lastTop)));
 
   const ranked = $derived(inOrder(lines, 'market'));
   let chosen = $state<StartOrder>('time');
@@ -91,6 +91,13 @@
 <section class="stage" aria-labelledby="stage-title">
   <div class="stage-head">
     <h2 id="stage-title">If your plan had started in <span class="tabular">{results.replayYear}</span></h2>
+    {#if line}<IncomeNote link />{/if}
+  </div>
+
+  <SlotNote status={app.paths.status} error={app.paths.error} hasData={!!bundle} what="past start years" />
+
+  {#if line && bundle}
+    <PathChart {line} horizon={bundle.horizon} {startAge} {floor} {split} {top} {hills} {label} bind:index describedby="stage-readout" />
     <Legend
       items={[
         ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus' }] : []),
@@ -99,13 +106,6 @@
         { kind: 'hills' as const, label: 'Behind: all start years, 90th, 50th and 10th percentile' },
       ]}
     />
-  </div>
-
-  <SlotNote status={app.paths.status} error={app.paths.error} hasData={!!bundle} what="past start years" />
-
-  {#if line && bundle}
-    <IncomeNote link />
-    <PathChart {line} horizon={bundle.horizon} {startAge} {floor} {split} {top} {hills} {label} bind:index describedby="stage-readout" />
     <p class="readout" id="stage-readout" aria-live={playing ? 'off' : 'polite'}>
       {#if sel !== null}
         <strong>Age {startAge + sel}</strong> ({line.startYear + sel}): would have spent <strong>{money(line.spend[sel], 100)}</strong>{#if split}, {money(line.base[sel], 100)} base and
@@ -136,15 +136,15 @@
         {/if}
       </div>
       <HistoryBar {lines} {order} {floor} {split} year={results.replayYear} onpick={pick} />
-        <ul class="key">
-          {#each outcomes as o (o)}<li><span class={['swatch', o, { plain: !split }]}></span>{outcomeWord[o]}</li>{/each}
-        </ul>
       <div class="controls">
         <button type="button" class="button square" aria-label="Previous start year" disabled={at <= 0} onclick={() => step(-1)}>‹</button>
         <button type="button" class="button square" aria-label="Next start year" disabled={at >= shown.length - 1} onclick={() => step(1)}>›</button>
         <button type="button" class="button play" onclick={play}>{playing ? 'Pause' : 'Play'}</button>
         <span class="place"><strong>{results.replayYear}</strong> {line.partial ? 'data end early, not ranked' : marketRank(ranked.indexOf(line), ranked.length)}</span>
         <button type="button" class="link-button" onclick={() => { playing = false; showReplay(results.replayYear); }}>Year by year ↓</button>
+        <ul class="key">
+          {#each outcomes as o (o)}<li><span class={['swatch', o, { plain: !split }]}></span>{outcomeWord[o]}</li>{/each}
+        </ul>
       </div>
     </div>
   {/if}
@@ -152,7 +152,7 @@
 
 <style>
   .stage {
-    margin: 22px 0 34px;
+    margin: 14px 0 34px;
   }
   .stage-head {
     display: flex;
@@ -209,7 +209,7 @@
   }
   .key {
     list-style: none;
-    margin: 2px 0 0;
+    margin: 0 0 0 auto;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -262,13 +262,14 @@
   }
   @media (max-width: 719px) {
     .stage-head {
-      min-height: 104px;
+      min-height: 58px;
       align-content: flex-start;
     }
     .readout {
       min-height: 3lh;
     }
     .key {
+      width: 100%;
       min-height: 46px;
       align-content: flex-start;
     }

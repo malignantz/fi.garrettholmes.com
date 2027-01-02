@@ -143,7 +143,7 @@
 
 <style>
   .answer {
-    padding-top: 26px;
+    padding-top: 20px;
   }
   .answers {
     display: grid;
@@ -168,8 +168,10 @@
     font-size: clamp(2.3rem, 1.8rem + 2vw, 3.3rem);
     font-weight: 720;
     font-stretch: 114%;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.03em;
     line-height: 1.12;
+    /* The tabular zero of this face has a slash, which is too busy at this size. */
+    font-variant-numeric: lining-nums proportional-nums;
     white-space: nowrap;
   }
   .tested .big {
@@ -177,6 +179,7 @@
     line-height: 1;
   }
   .tested .big small {
+    margin-left: 0.35em;
     font-size: 0.3em;
     font-stretch: 100%;
     font-weight: 620;
@@ -240,7 +243,7 @@
     background: var(--bonus);
   }
   .detail {
-    margin: 14px 0 6px;
+    margin: 10px 0 4px;
     /* Room for the longer wording, when some start years failed. */
     min-height: 4lh;
   }
