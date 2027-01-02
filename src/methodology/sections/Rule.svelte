@@ -46,8 +46,8 @@
   <h3 id="rule-default-plan">The default plan used in the examples</h3>
   <p>
     {money(p.portfolio)} in a portfolio, age {p.person1.age}, planning to age {p.person1.planToAge}. All in
-    stocks ({pct(p.usShare, 0)} US, {pct(wEx, 0)} outside the US). A fee of {pct(p.fee, 2)} a year. A floor of
-    {money(ex.floor)} ({pct(p.floorShare, 0)} of the portfolio). Tilt {pct(p.tilt, 0)}. Social Security of
+    stocks ({pct(p.usShare, 0)} US, {pct(wEx, 0)} outside the US). A fee of {pct(p.fee, 2)} a year. Fixed costs (the floor)
+    of {money(ex.floor)}, worked out as the most that was paid in every past start year. Tilt {pct(p.tilt, 0)}. Social Security of
     {money(ss.monthlyBenefitAtClaim)} a month from age {ss.claimAge}, counted at {pct(ss.countedShare, 0)}.
     No other income, no one-off amounts, no tax rate.
   </p>
@@ -149,15 +149,16 @@ T = max(target, min(0.75 × last year’s planned spending, A))     no last year
   </p>
 
   <h3 id="rule-base-bonus">5. Base, bonus and the floor</h3>
-  <p>In the first year the base is the floor. In later years:</p>
-  <pre class="formula"><code>if T &lt; last year’s base:  base = max(F, T)                              the base is cut
-otherwise:                base = max(last base, min(last base × 1.04, ⅔ × T))
+  <p>
+    The floor <code>F</code> is the reader’s fixed costs. Unless a figure is typed, the page works it out: the largest
+    amount, level after inflation, that this plan would have paid in every past start year, to the nearest $100. The
+    base is the floor, every year (rule 1.2.0; before it, the base grew 4% a year up to two-thirds of the total).
+  </p>
+  <pre class="formula"><code>base  = F
 bonus = max(T − base, 0)</code></pre>
   <p>
-    <code>T</code> is the year’s total and <code>F</code> the floor. In words: the base grows 4% a year after
-    inflation, but never past two-thirds of the total, and it never falls unless the total drops below it.
-    If the total falls below the floor, spending is the floor and the bonus is zero; the portfolio then pays
-    more than the rule would like, which is what a floor means. With the floor switched off, the base stays at
+    <code>T</code> is the year’s total and <code>F</code> the floor. If the total falls below the floor, spending is the floor and the bonus is zero; the portfolio then pays
+    more than the rule would like, which is what a floor means. With the floor switched off, the base is
     zero and the rule is plain amortisation.
   </p>
   <pre class="formula"><code>base  = F = {money(ex.floor)}
@@ -167,13 +168,12 @@ spend = {cents(t.spend)} this year, {cents(t.monthly.spend)} a month</code></pre
     <p>
       <strong>What the split does and does not do.</strong> With the shock rule off, as in the default plan, the
       year’s spending is exactly the larger of the total <code>T</code> (after the limit on cuts) and the floor
-      <code>F</code>: <code>spend = base + bonus = max(T, F) = max(target, F, min(0.75 × last year’s, A))</code>. The
-      base, its 4% growth and the two-thirds cap change no number; they only name the parts. So the base does not hold
-      spending up. What holds is the floor, while the money lasts, and the limit on cuts, which keeps a year’s fall to
+      <code>F</code>: <code>spend = base + bonus = max(T, F) = max(target, F, min(0.75 × last year’s, A))</code>. So
+      splitting the figure in two changes no spending. What holds is the base, while the money lasts, and the limit on cuts, which keeps a year’s fall to
       25%: without it, in the default plan’s worst start year (1951, in 2009) spending followed the total down 39%.
       The base matters to the amount only with the shock rule on, where it is the part still paid when the bonus is
-      held back. It is still worth reading: the base is the steadier part and a natural limit for fixed costs, and
-      the bonus is the part most likely to shrink. This property is checked in the test suite
+      held back. It is still worth reading: the base is a limit for fixed costs, with no margin in it, and
+      the bonus can fall to nothing. This property is checked in the test suite
       (<code>tests/properties.test.ts</code>).
     </p>
   </div>

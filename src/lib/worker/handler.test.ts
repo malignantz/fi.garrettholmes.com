@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultPlan, planSimulate } from '../../engine/plan';
+import { defaultPlan, planSafeFloor, planSimulate, resolveFloor, withFloor } from '../../engine/plan';
 import type { ReturnsData } from '../../engine/types';
 import { createEngineClient } from './client';
 import { createHandler, MIN_PARTIAL_YEARS } from './handler';
@@ -13,7 +13,7 @@ const handle = createHandler(data);
 describe('engine worker handler', () => {
   it('simulate returns the aggregates without per-path rows, plus one line per start year', () => {
     const b = handle('simulate', { plan, january: false });
-    const full = planSimulate(plan, data);
+    const full = planSimulate(resolveFloor(plan, data, { january: false }), data);
     expect(b.windows).toBe(full.historical.windows);
     expect(b.percentiles).toEqual(full.percentiles);
     expect(b.risk).toEqual(full.risk);
@@ -27,6 +27,29 @@ describe('engine worker handler', () => {
     expect(b.replayRange).toEqual({ first: 1881, fullLast: b.lastStartYear, partialLast: data.lastYear, dataLastYear: data.lastYear });
     expect(JSON.stringify(b).length).toBeLessThan(80_000);
     expect(JSON.stringify(b)).not.toMatch(/NaN|Infinity/);
+  });
+
+  it('works the floor out, and says so, unless the reader typed one', () => {
+    const most = planSafeFloor(plan, data).value!;
+    const b = handle('simulate', { plan, january: false });
+    expect(b.workedOut).toBe(true);
+    expect(b.floor).toBe(most);
+    expect(b.risk.failed.length).toBe(0);
+    expect(handle('paths', { plan, january: false }).floor).toBe(most);
+    const own = handle('simulate', { plan: withFloor(plan, most + 2000), january: false });
+    expect(own.workedOut).toBe(false);
+    expect(own.floor).toBe(most + 2000);
+    expect(own.risk.failed.length).toBeGreaterThan(0);
+    const fixed = handle('paths', { plan, january: false, rule: 'fixed', rate: 0.04 });
+    expect(fixed.workedOut).toBe(false);
+    expect(handle('simulate', { plan: { ...plan, floorOn: false }, january: false }).workedOut).toBe(false);
+  });
+
+  it('fixedCosts looks again with every return a point lower', () => {
+    const f = handle('fixedCosts', { plan, january: false });
+    expect(f.margin).toBe(0.01);
+    expect(f.withMargin).toBe(planSafeFloor({ ...plan, haircut: 0.01 }, data).value ?? 0);
+    expect(f.withMargin).toBeLessThan(planSafeFloor(plan, data).value!);
   });
 
   it('floor years and failed years agree with the risk summary', () => {

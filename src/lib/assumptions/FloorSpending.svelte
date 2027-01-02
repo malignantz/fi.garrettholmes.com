@@ -28,31 +28,31 @@
   const tight = $derived(p.cutLimit.on && p.cutLimit.maxCut < 0.1 - 1e-9);
 </script>
 
-<Group label="Floor and spending shape" summary={floorSummary(p)}>
+<Group label="Fixed costs and spending shape" summary={floorSummary(app.resolved, app.floorSource, app.floorKnown)}>
   <Switch
-    label="Keep a floor under spending"
+    label="Set aside fixed costs"
     checked={p.floorOn}
     onchange={(on) => (app.plan.floorOn = on)}
-    hint="The floor is the lowest yearly spending the plan accepts. A year in which it could not be paid counts as a failure."
+    hint="Fixed costs are the base, and the floor under spending: what you must pay every year. A year in which they could not be paid counts as a failure."
   />
 
   {#if p.floorOn}
     <MoneyField
-      label="Floor"
+      label="Fixed costs"
       unit="a year"
-      value={app.floor}
+      value={app.floorKnown ? app.floor : null}
       oncommit={(v) => v !== null && app.setFloor(v)}
       min={PLAN_LIMITS.floor[0]}
       max={PLAN_LIMITS.floor[1]}
-      hint="The base starts here. With Social Security counted, 3% of the portfolio never failed in the past start years tested; without it, it would have failed. That is thin evidence: see the limits."
+      hint="Worked out as the most that was paid in every past start year. It has no margin. Type your own figure to test that instead. The figure rises with prices for life, so it understates what you could carry if part of it is a fixed-rate mortgage, which gets easier as prices rise, and ends."
     />
     {#if p.floorFollowsPortfolio}
-      <p class="field-note">Set to {percentShort(p.floorShare, 1)} of the portfolio and follows it until you type a floor.</p>
+      <p class="field-note">{#if app.floorSource === 'carried'}Last year’s base, carried into today’s dollars by the January check-in.{:else}Worked out again whenever the plan changes, until you type a figure.{/if}</p>
     {:else}
       <p class="field-note">
         You set {money(p.floor)}.
         <button type="button" class="link-button" onclick={() => app.floorBackToDefault()}>
-          Back to {percentShort(p.floorShare, 1)} of the portfolio ({money(p.floorShare * p.portfolio, 100)})
+          Work out the most instead
         </button>
       </p>
     {/if}
@@ -63,17 +63,7 @@
     options={tilts}
     value={tiltValue}
     onchange={(v) => (app.plan.tilt = v)}
-    hint="Above 100% spends a little more now and a little less later. With the default settings and Social Security, 100% held a 3% floor in every past start year tested; 105% failed in one and 110% in five."
-  />
-
-  <PercentField
-    label="Base growth"
-    unit="a year, after inflation"
-    bind:value={app.plan.baseGrowth}
-    min={PLAN_LIMITS.baseGrowth[0]}
-    max={PLAN_LIMITS.baseGrowth[1]}
-    digits={1}
-    hint="How fast the base may rise each year, while it stays under two-thirds of the year’s total. It falls only if the total falls below it."
+    hint="Above 100% spends a little more now and a little less later. It leaves less for fixed costs: in the default plan the most that never failed in the past is $31,500 at 100%, $29,800 at 105% and $27,500 at 110%."
   />
 
   <Switch
@@ -101,7 +91,7 @@
       </p>
     {/if}
     {#if p.shock.on && p.floorOn}
-      <p class="field-note">The limit acts on the year’s total before the shock rule, so it does not stop the shock rule’s own cut: with Gradual on, the default plan’s worst one-year cut was 49% with or without the limit.</p>
+      <p class="field-note">The limit acts on the year’s total before the shock rule, so it does not stop the shock rule’s own cut: with Gradual on, the default plan’s worst one-year cut was 83% with or without the limit.</p>
     {/if}
   {/if}
 
@@ -120,7 +110,7 @@
       options={shockVariants}
       value={p.shock.variant}
       onchange={(v) => (app.plan.shock.variant = v)}
-      hint={`Gradual: after a fall of more than ${percentShort(gradStart, 0)}, less of the bonus is paid, down to none after a fall of ${percentShort(p.shock.deep, 0)}. All-or-nothing: after a fall of ${percentShort(p.shock.bunker, 0)} or more, the base only. After a fall of ${percentShort(p.shock.deep, 0)} or more, both pay half the bonus the year after. In the default plan the worst one-year cut in the past was 25% with this off (39% with the limit on cuts off too), 49% with Gradual and 65% with All-or-nothing; the limit on cuts does not stop these.`}
+      hint={`Gradual: after a fall of more than ${percentShort(gradStart, 0)}, less of the bonus is paid, down to none after a fall of ${percentShort(p.shock.deep, 0)}. All-or-nothing: after a fall of ${percentShort(p.shock.bunker, 0)} or more, the base only. After a fall of ${percentShort(p.shock.deep, 0)} or more, both pay half the bonus the year after. In the default plan the worst one-year cut in the past was 25% with this off (39% with the limit on cuts off too), 83% with Gradual and 82% with All-or-nothing; the limit on cuts does not stop these.`}
     />
     <p class="field-note">
       {#if p.shock.variant === 'cliff'}

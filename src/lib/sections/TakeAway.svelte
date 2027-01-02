@@ -67,7 +67,7 @@
 
   const csvType = 'text/csv;charset=utf-8';
   function csvWorking(): void {
-    download(`withdrawal-${slug}-${stamp}-working.csv`, workingCsv(app.plan, app.thisYear.result, app.thisYear.floor), csvType, 'this year’s working');
+    download(`withdrawal-${slug}-${stamp}-working.csv`, workingCsv(app.resolved, app.thisYear.result, app.thisYear.floor), csvType, 'this year’s working');
   }
   function csvPercentiles(): void {
     if (!sim) return;

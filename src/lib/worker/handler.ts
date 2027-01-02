@@ -1,12 +1,24 @@
 // The worker's request handler as a plain function, so tests (and the main-thread fallback) can
 // call it without a Worker.
 import { CENT_TOLERANCE } from '../../engine/defaults';
-import { planCompare, planPortfolioForFloor, planReplay, planSafeFloor, planSimulate, planToEngine, rateParams, sanitizePlan } from '../../engine/plan';
+import {
+  floorSource,
+  planCompare,
+  planPortfolioForFloor,
+  planReplay,
+  planSafeFloor,
+  planSimulate,
+  planToEngine,
+  rateParams,
+  resolveFloor,
+  sanitizePlan,
+} from '../../engine/plan';
 import { levelWithdrawalRate, percentileSorted } from '../../engine/aggregates';
 import { ruleFor } from '../../engine/rules';
 import type { Plan } from '../../engine/plan';
 import { firstUsableYear, replayStartYear, simulateFixed } from '../../engine/simulate';
-import type { HistoricalRun, PathResult, ReturnsData } from '../../engine/types';
+import type { HistoricalRun, PathResult, ReturnsData, RuleName } from '../../engine/types';
+import { FIXED_COST_MARGIN } from './protocol';
 import type { CompareBundle, CompareBundleEntry, EngineKind, EngineRequests, EngineResponses, PathLine, PathsBundle, ReplayRange, SimBundle, StartYearSummary } from './protocol';
 
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -92,11 +104,30 @@ function clean(plan: Plan): Plan {
 
 export type Handler = <K extends EngineKind>(kind: K, args: EngineRequests[K]) => EngineResponses[K];
 
+/** How many plans' worked-out floors are remembered: enough for one edit's requests and a second plan beside it. */
+const REMEMBERED = 8;
+
 /** A handler bound to one returns data set. */
 export function createHandler(data: ReturnsData): Handler {
+  const resolved = new Map<string, Plan>();
+  /** The plan, cleaned, with its floor filled in. Each request of one edit asks again, so the last few answers are kept. */
+  function resolve(raw: Plan, january: boolean): Plan {
+    const plan = clean(raw);
+    if (floorSource(plan, { january }) !== 'worked-out') return resolveFloor(plan, data, { january });
+    const key = `${january}${JSON.stringify(plan)}`;
+    const known = resolved.get(key) ?? resolveFloor(plan, data, { january });
+    resolved.delete(key);
+    resolved.set(key, known);
+    if (resolved.size > REMEMBERED) resolved.delete(resolved.keys().next().value!);
+    return known;
+  }
+  /** Only base and bonus has a floor, so the other strategies skip the search for it. */
+  const forRule = (plan: Plan, january: boolean, rule: RuleName): Plan => (rule === 'combined' ? resolve(plan, january) : clean(plan));
+  const workedOut = (plan: Plan, january: boolean, rule: RuleName): boolean => rule === 'combined' && floorSource(clean(plan), { january }) === 'worked-out';
+
   const handlers: { [K in EngineKind]: (args: EngineRequests[K]) => EngineResponses[K] } = {
     simulate({ plan, january, rule = 'combined', rate }): SimBundle {
-      const sim = planSimulate(clean(plan), data, { january, rule, rate });
+      const sim = planSimulate(forRule(plan, january, rule), data, { january, rule, rate });
       const h = sim.historical;
       return {
         rule,
@@ -106,6 +137,7 @@ export function createHandler(data: ReturnsData): Handler {
         lastStartYear: h.lastStartYear,
         fewWindows: h.fewWindows,
         floor: sim.inputs.floor,
+        workedOut: workedOut(plan, january, rule),
         percentiles: sim.percentiles,
         decades: sim.decades,
         risk: sim.risk,
@@ -116,11 +148,11 @@ export function createHandler(data: ReturnsData): Handler {
         replayRange: replayRange(data, h.lastStartYear),
       };
     },
-    replay({ plan, january, startYear, rule, rate }) {
-      return planReplay(clean(plan), data, startYear, { january, rule, rate });
+    replay({ plan, january, startYear, rule = 'combined', rate }) {
+      return planReplay(forRule(plan, january, rule), data, startYear, { january, rule, rate });
     },
     paths({ plan, january, rule = 'combined', rate }): PathsBundle {
-      const { inputs } = planToEngine(clean(plan), { january, rule, rate });
+      const { inputs } = planToEngine(forRule(plan, january, rule), { january, rule, rate });
       const first = firstUsableYear(data, 'us');
       const lines: PathLine[] = [];
       let horizon = 0;
@@ -130,11 +162,11 @@ export function createHandler(data: ReturnsData): Handler {
         horizon = p.horizon;
         lines.push(pathLine(p, inputs.floor));
       }
-      return { rule, horizon, floor: inputs.floor, lines };
+      return { rule, horizon, floor: inputs.floor, workedOut: workedOut(plan, january, rule), lines };
     },
     compare({ plan, january, options }): CompareBundle {
       const rate = options?.rate ?? 0.04;
-      const p = clean(plan);
+      const p = resolve(plan, january);
       const entries = planCompare(p, data, { january, rate, rules: options?.rules, keepRuns: true });
       const inputs = planToEngine(p, { january }).inputs;
       const fixed = entries.find((e) => e.rule === 'fixed');
@@ -159,6 +191,11 @@ export function createHandler(data: ReturnsData): Handler {
         ages: paths[0]?.rows.map((r) => r.age) ?? [],
         levelRates: paths.map((x) => levelWithdrawalRate(x.rows.map((r) => r.realReturn))),
       };
+    },
+    fixedCosts({ plan, january }) {
+      const p = clean(plan);
+      const withMargin = planSafeFloor({ ...p, haircut: p.haircut + FIXED_COST_MARGIN }, data, { january });
+      return { margin: FIXED_COST_MARGIN, withMargin: withMargin.value ?? 0 };
     },
     safeFloor({ plan, january }) {
       return planSafeFloor(clean(plan), data, { january });

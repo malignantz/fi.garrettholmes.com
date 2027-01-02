@@ -5,17 +5,14 @@
 <script lang="ts">
   import { app } from '../state/app.svelte';
   import Section from '../ui/Section.svelte';
-  import { planToEngine } from '../../engine/plan';
   import { RETURN_CONSTANTS } from '../../engine/defaults';
   import { decimal, money, percent, percentShort, years } from '../format';
 
-  const p = $derived(app.plan);
+  const p = $derived(app.resolved);
   const t = $derived(app.thisYear);
   const r = $derived(t.result);
   const ret = $derived(r.ret);
   const january = $derived(app.mode === 'january');
-  const inputs = $derived(planToEngine(p, { january }).inputs);
-  const basePrev = $derived(typeof inputs.basePrev === 'number' ? inputs.basePrev : null);
   const pct = (x: number) => percent(x, 2);
   const cl = $derived(r.cutLimit);
   const keep = $derived(cl.maxCut === null ? '' : percentShort(1 - cl.maxCut, 0));
@@ -46,16 +43,9 @@
 
   const baseWhy = $derived.by(() => {
     const F = t.floor;
-    if (F <= 0 && basePrev === null) return 'There is no floor, so the base is zero and all of the total is bonus.';
-    if (basePrev === null) return `First year of the plan: the base starts at the floor, ${money(F)}.`;
-    const grown = basePrev * (1 + p.baseGrowth);
-    const cap = (2 / 3) * r.total;
-    if (r.total < basePrev) {
-      return `The total, ${money(r.total)}, is below last year’s base of ${money(basePrev)} (in today’s dollars), so the base becomes the larger of the total and the floor.`;
-    }
-    if (grown <= cap) return `Last year’s base of ${money(basePrev)} in today’s dollars, grown by ${percentShort(p.baseGrowth, 1)}.`;
-    if (basePrev >= cap) return `Last year’s base of ${money(basePrev)} in today’s dollars is kept: it is already at or above two-thirds of the total, ${money(cap)}, so it does not grow.`;
-    return `Last year’s base of ${money(basePrev)} in today’s dollars would grow to ${money(grown)}, but is held at two-thirds of the total, ${money(cap)}.`;
+    if (F <= 0) return 'Nothing is set aside for fixed costs, so the base is zero and all of the total is bonus.';
+    const from = app.floorSource === 'worked-out' ? 'The most that was paid in every past start year' : app.floorSource === 'carried' ? 'Last year’s base in today’s dollars' : 'The fixed costs you entered';
+    return `${from}, ${money(F)}. It stays level after inflation.`;
   });
 
   const shareWhy = $derived.by(() => {

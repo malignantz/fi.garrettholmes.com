@@ -17,12 +17,6 @@ export const PORTFOLIO_STOPS: readonly number[] = (() => {
 
 export const AGE_STOPS: readonly number[] = Array.from({ length: 73 }, (_, i) => 18 + i);
 
-/** Floor stops: none to 7% of the portfolio, a tenth of a percent at a time. */
-export function floorStops(portfolio: number): number[] {
-  const p = Number.isFinite(portfolio) ? Math.max(0, portfolio) : 0;
-  return Array.from({ length: 71 }, (_, i) => Math.round((p * i) / 1000));
-}
-
 /** Starting rates: 2% to 10%, a tenth of a percent at a time. */
 export const RATE_STOPS: readonly number[] = Array.from({ length: 81 }, (_, i) => (20 + i) / 1000);
 

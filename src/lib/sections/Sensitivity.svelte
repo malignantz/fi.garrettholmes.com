@@ -13,7 +13,7 @@
   import { money, moneyCompact } from '../format';
   import { linear, stepIndex } from '../charts/scale';
 
-  const strip = $derived(sensitivityStrip(app.plan, app.mode === 'january'));
+  const strip = $derived(sensitivityStrip(app.resolved, app.mode === 'january'));
   const pairs = $derived(strip.pairs);
 
   const lead = $derived.by(() => {

@@ -37,7 +37,7 @@
   const canFail = $derived(floor > 0 || (bundle?.rule !== 'vpw' && !split));
   /** What the bar colours mean: every outcome the strategy allows, so the key keeps its size. */
   const outcomes = $derived<('above' | 'floor' | 'fail')[]>(floor > 0 ? ['above', 'floor', 'fail'] : canFail ? ['above', 'fail'] : ['above']);
-  const outcomeWord = $derived({ above: floor > 0 ? 'Stayed above the floor' : 'Paid in full', floor: 'Touched the floor', fail: floor > 0 ? 'Floor not paid' : 'Not paid in full' });
+  const outcomeWord = $derived({ above: floor > 0 ? 'Always had some bonus' : 'Paid in full', floor: 'Bonus fell to nothing', fail: floor > 0 ? 'Base not paid' : 'Not paid in full' });
 
   let index = $state<number | null>(null);
   const sel = $derived(line && index !== null && index < line.spend.length ? index : null);
@@ -85,8 +85,8 @@
     <Legend
       items={[
         ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus' }] : []),
-        ...(floor > 0 ? [{ kind: 'floor' as const, label: `Floor ${money(floor)}` }] : []),
-        ...(canFail ? [{ kind: 'bad' as const, label: floor > 0 ? '× Floor not paid' : '× Not paid in full' }] : []),
+        ...(floor > 0 ? [{ kind: 'floor' as const, label: `Fixed costs ${money(floor)}` }] : []),
+        ...(canFail ? [{ kind: 'bad' as const, label: floor > 0 ? '× Base not paid' : '× Not paid in full' }] : []),
       ]}
     />
   </div>
@@ -99,11 +99,11 @@
     <p class="readout" id="stage-readout" aria-live={playing ? 'off' : 'polite'}>
       {#if sel !== null}
         <strong>Age {startAge + sel}</strong> ({line.startYear + sel}): would have spent <strong>{money(line.spend[sel], 100)}</strong>{#if split}, {money(line.base[sel], 100)} base and
-        {money(line.spend[sel] - line.base[sel], 100)} bonus{/if}{#if line.failed.includes(sel)}, <span class="bad">short of the {floor > 0 ? 'floor' : 'full amount'}</span>{/if}. Balance {money(line.balance[sel], 1000)}.
+        {money(line.spend[sel] - line.base[sel], 100)} bonus{/if}{#if line.failed.includes(sel)}, <span class="bad">short of the {floor > 0 ? 'base' : 'full amount'}</span>{/if}. Balance {money(line.balance[sel], 1000)}.
       {:else}
-        {#if line.failed.length}<span class="bad">The money would have run out at age {startAge + line.failed[0]}</span> ({line.startYear + line.failed[0]}), {floor > 0 ? 'with the floor unpaid' : 'with spending short'} in {plural(line.failed.length, 'year')}. After that, the worst year had only {money(Math.min(...line.failed.map((i) => line.spend[i])), 100)} to spend.
+        {#if line.failed.length}<span class="bad">The money would have run out at age {startAge + line.failed[0]}</span> ({line.startYear + line.failed[0]}), {floor > 0 ? 'with the base unpaid' : 'with spending short'} in {plural(line.failed.length, 'year')}. After that, the worst year had only {money(Math.min(...line.failed.map((i) => line.spend[i])), 100)} to spend.
         {:else}Lowest year: <strong>{money(line.spend[low], 100)}</strong> at age {startAge + low} ({line.startYear + low}).{/if}
-        {#if !line.failed.length && floor > 0 && line.floorYears > 0}At the floor in {plural(line.floorYears, 'year')}.{/if}
+        {#if !line.failed.length && floor > 0 && line.floorYears > 0}No bonus in {plural(line.floorYears, 'year')}.{/if}
         {#if line.partial}The data end after {plural(line.spend.length, 'year')}, so this start year is drawn but not counted above.{/if}
       {/if}
     </p>

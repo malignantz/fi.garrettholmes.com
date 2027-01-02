@@ -58,6 +58,8 @@ export interface SimBundle {
   fewWindows: boolean;
   /** Floor in effect, real $; 0 when it is off, and for every strategy without one. */
   floor: number;
+  /** True when that floor was worked out as the most that never failed, not typed or carried forward. */
+  workedOut: boolean;
   percentiles: AgePercentiles;
   decades: DecadeAverage[];
   risk: RiskSummary;
@@ -128,6 +130,16 @@ export interface PortfolioForFloorBundle {
   result: SolverResult;
 }
 
+/** How much lower every yearly return is in the second look at the most fixed costs (decimal). */
+export const FIXED_COST_MARGIN = 0.01;
+
+/** The most fixed costs again, with returns worse than the past record. */
+export interface FixedCostsBundle {
+  margin: number;
+  /** The highest floor that never failed with every yearly return lower by `margin`, real $ (0 when none). */
+  withMargin: number;
+}
+
 /** One start year, year by year, in whole dollars: just enough to draw it. */
 export interface PathLine {
   startYear: number;
@@ -159,6 +171,8 @@ export interface PathsBundle {
   rule: RuleName;
   horizon: number;
   floor: number;
+  /** True when that floor was worked out as the most that never failed, not typed or carried forward. */
+  workedOut: boolean;
   lines: PathLine[];
 }
 
@@ -174,6 +188,7 @@ export interface EngineRequests {
   replay: { plan: Plan; january: boolean; startYear: number } & StrategyChoice;
   paths: { plan: Plan; january: boolean } & StrategyChoice;
   compare: { plan: Plan; january: boolean; options?: CompareRequestOptions };
+  fixedCosts: { plan: Plan; january: boolean };
   safeFloor: { plan: Plan; january: boolean };
   portfolioForFloor: { plan: Plan; january: boolean; floor: number };
 }
@@ -185,6 +200,7 @@ export interface EngineResponses {
   replay: PathResult | null;
   paths: PathsBundle;
   compare: CompareBundle;
+  fixedCosts: FixedCostsBundle;
   safeFloor: SolverResult;
   portfolioForFloor: PortfolioForFloorBundle;
 }

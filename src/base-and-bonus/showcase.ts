@@ -1,6 +1,6 @@
 // Every figure on the Base & Bonus page, worked out by the engine on the default plan when the page
 // loads, so the page cannot drift from the code.
-import { defaultPlan, effectiveFloor, planCompare, planReplay, planThisYear } from '../engine/plan';
+import { defaultPlan, effectiveFloor, planCompare, planReplay, planThisYear, resolveFloor } from '../engine/plan';
 import type { Plan } from '../engine/plan';
 import type { LargestCut, PathResult, ReturnsData, RuleName, ThisYearResult } from '../engine/types';
 import returns from '../data/returns.json';
@@ -32,8 +32,8 @@ export const REPLAY_YEAR = 1929;
 const RATE = 0.04;
 
 export function showcase(year: number): Showcase {
-  const plan = defaultPlan(year);
   const data = returns as unknown as ReturnsData;
+  const plan = resolveFloor(defaultPlan(year), data);
   const entries = planCompare(plan, data, { rate: RATE, keepRuns: true });
   const starts = entries[0]?.run?.paths ?? [];
   return {

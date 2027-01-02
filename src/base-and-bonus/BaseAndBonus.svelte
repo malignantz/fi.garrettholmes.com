@@ -28,7 +28,7 @@
 <Header page="base-and-bonus" />
 <main class="page showcase" id="main">
   <h1>Base &amp; Bonus</h1>
-  <p class="intro">Spend more when markets allow, less when they don’t, and never plan below a floor you choose.</p>
+  <p class="intro">Know the most you could commit to fixed costs, and spend the rest as a bonus that moves with markets.</p>
   <p><a class="button" href="../#strategy=combined">Try it with your numbers</a></p>
 
   <section aria-labelledby="idea">
@@ -37,17 +37,17 @@
       <li><strong>Each January, count what you have.</strong> The portfolio, plus Social Security and other money still to come.</li>
       <li><strong>Spread it over the years left.</strong> That gives this year’s figure. The return it assumes is lower when stocks are expensive.</li>
       <li>
-        <strong>Soften the drops.</strong> Planned spending falls at most {maxCut} from one year to the next, and never below the floor, as long as the
+        <strong>Soften the drops.</strong> Planned spending falls at most {maxCut} from one year to the next, and never below the base, as long as the
         money lasts.
       </li>
-      <li><strong>Read it in two parts.</strong> The base is the steadier part, for fixed costs. The bonus is the part most likely to shrink.</li>
+      <li><strong>Read it in two parts.</strong> The base is for fixed costs: housing, food, insurance, transport. It is the largest amount, level after inflation, that was paid in every past start year. The bonus is everything above it, and can fall to nothing.</li>
     </ol>
   </section>
 
   <section aria-labelledby="example">
     <h2 id="example">An example</h2>
     <p>
-      {money(p.portfolio)} in stocks at age {p.person1.age}, planned to age {p.person1.planToAge}, with a floor of {money(s.floor)} and Social Security of
+      {money(p.portfolio)} in stocks at age {p.person1.age}, planned to age {p.person1.planToAge}, with Social Security of
       {money(ss.monthlyBenefitAtClaim)} a month from {ss.claimAge}.
     </p>
     <p class="figure tabular">{moneyHero(s.t.spend)} <span class="muted">in the first year</span></p>
@@ -105,8 +105,8 @@
     <ul>
       <li><strong>It spends future money early.</strong> Social Security counts from the first year, long before it is paid. If it came smaller or later, the portfolio would already have paid for it.</li>
       <li><strong>Spending can still fall {maxCut} in a year</strong>, and again the year after.</li>
-      <li><strong>The floor can fail.</strong> It is paid only while there is money. A higher floor, or a worse future than the record, can empty the account.</li>
-      {#if !shock}<li><strong>The base is a label, not a promise.</strong> It names the steadier part of the figure; what holds spending up is the floor and the limit on cuts.</li>{/if}
+      <li><strong>The base has no margin.</strong> It is the edge of what the past allowed. A worse future than the record can empty the account, and the base would then go unpaid.</li>
+      {#if !shock}<li><strong>The bonus can vanish.</strong> In a bad stretch there is only the base. Keep to it costs you cannot cut, and keep the rest easy to drop.</li>{/if}
       <li><strong>It is more work than the 4% rule.</strong> You work it out again every January.</li>
     </ul>
   </section>

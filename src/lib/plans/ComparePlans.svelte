@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { app } from '../state/app.svelte';
-  import { planThisYear } from '../../engine/plan';
+  import { carriedFloor, floorSource, planThisYear, withFloor } from '../../engine/plan';
   import type { PlanThisYear } from '../../engine/plan';
   import type { SimBundle } from '../worker/protocol';
   import { money, moneyHero } from '../format';
@@ -25,15 +25,20 @@
     void app.savedPlans;
     return app.store.get(otherId);
   });
-  const tB = $derived<PlanThisYear | null>(other ? planThisYear(other.plan, { january }) : null);
+  let simB = $state<SimBundle | null>(null);
+  const workedOutB = $derived(!!other && floorSource(other.plan, { january }) === 'worked-out');
+  // The saved plan's fixed costs come from its simulation; the total needs no waiting.
+  const tB = $derived<PlanThisYear | null>(
+    other ? planThisYear(workedOutB ? withFloor(other.plan, simB?.floor ?? 0) : floorSource(other.plan, { january }) === 'carried' ? withFloor(other.plan, carriedFloor(other.plan)) : other.plan, { january }) : null,
+  );
   const diffs = $derived(other ? planDifferences(app.plan, other.plan, { january }) : []);
 
-  let simB = $state<SimBundle | null>(null);
   let simBStatus = $state<'running' | 'ready' | 'error'>('running');
   $effect(() => {
     const plan = other ? $state.snapshot(other.plan) : null;
     const j = january;
     if (!plan) return;
+    simB = null;
     simBStatus = 'running';
     app.engine
       .request('simulate', { plan, january: j }, 'plans-compare')
@@ -84,10 +89,11 @@
     const sa = simRows(app.sim.data);
     const sb = simRows(simB);
     const wait = 'working…';
+    const knownB = !workedOutB || simB !== null;
     return [
       { label: 'This year’s spending', a: moneyHero(a.spend), b: moneyHero(b.spend) },
-      { label: 'Base', a: moneyHero(a.base), b: moneyHero(b.base) },
-      { label: 'Bonus paid', a: moneyHero(paid(a)), b: moneyHero(paid(b)) },
+      { label: 'Base', a: app.floorKnown ? moneyHero(a.base) : wait, b: knownB ? moneyHero(b.base) : wait },
+      { label: 'Bonus paid', a: app.floorKnown ? moneyHero(paid(a)) : wait, b: knownB ? moneyHero(paid(b)) : wait },
       { label: 'A month', a: money(a.spend / 12, 10), b: money(b.spend / 12, 10) },
       { label: 'Median lifetime spending', a: sa[0] ?? wait, b: sb[0] ?? wait, note: 'Average yearly spending over the whole plan, for the middle start year.' },
       { label: 'Lowest year in the past', a: sa[1] ?? wait, b: sb[1] ?? wait },

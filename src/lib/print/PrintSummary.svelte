@@ -48,8 +48,8 @@
   });
 
   const ruleRows = (): [string, string][] => [
-    ['Floor', p.floorOn ? `${money(t.floor)} a year` : 'off'],
-    ['Tilt; base growth', `${percentShort(p.tilt, 0)}; ${percentShort(p.baseGrowth, 1)} a year`],
+    ['Floor', p.floorOn ? `${money(t.floor)} a year${app.floorSource === 'worked-out' ? ', the most that never failed' : ''}` : 'off'],
+    ['Tilt', percentShort(p.tilt, 0)],
     ['Limit on cuts', p.cutLimit.on ? `at most ${percentShort(p.cutLimit.maxCut, 0)} a year below last year’s planned spending; no cap on rises` : 'off'],
     ['Shock rule', shockWords(p)],
   ];

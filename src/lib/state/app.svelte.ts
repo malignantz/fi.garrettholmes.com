@@ -29,6 +29,12 @@
  *   app.market          MarketMeta: dated defaults (value, asOf, source, url, note, stale) for
  *                         capeUS, capeEx, bondReturn, lastYearInflation; plus asOf of the file.
  *   app.thisYear        PlanThisYear, derived synchronously: planThisYear(plan, { january: mode === 'january' }).
+ *                         Uses app.resolved, so it follows the worked-out floor once that is in.
+ *   app.floorSource     'off' | 'worked-out' | 'carried' | 'own': where the floor comes from.
+ *   app.resolved        The plan with its floor filled in: the worked-out one from the last finished run, last
+ *                         year's base carried forward, or the typed one. Read this, not app.plan, for any
+ *                         figure that depends on the floor. Never write it back to app.plan.
+ *   app.floorKnown      false until the first worked-out floor is in; show "…" for base and bonus until then.
  *   app.floor           The floor in effect, real $ (0 when the floor is off). Base and bonus only.
  *   app.calculatedReturn  The calculated assumed return before fees (rGross with no override), decimal.
  *
@@ -37,6 +43,8 @@
  *   app.sim             Slot<SimBundle>: always kept up to date (short debounce after edits).
  *   app.paths           Slot<PathsBundle>: every start year for the picture at the top. Not debounced:
  *                         one request runs at a time and the latest plan follows, so bars track a drag.
+ *   app.fixedCosts      Slot<FixedCostsBundle>: the most fixed costs if returns were worse. Runs while the
+ *                         floor is worked out.
  *   app.compare         Slot<CompareBundle>: computed after app.ensureCompare(options?).
  *   app.replay          Slot<PathResult | null>: computed after app.ensureReplay(startYear).
  *   app.solver          Slot<SolverBundle>: computed after app.ensureSolver() (safe floor) and/or
@@ -56,8 +64,8 @@
  *   app.saveAsNew(name)         Always creates a new saved plan from the open one.
  *   app.refreshSaved()          Re-read the saved-plan list.
  *   app.setEarnings(person, text | null)  Keep or clear a pasted earnings record (never in links).
- *   app.setFloor(amount)        Edit the floor (stops it following 3% of the portfolio).
- *   app.floorBackToDefault()    Floor follows floorShare (3%) of the portfolio again.
+ *   app.setFloor(amount)        Type a floor of your own (it is then no longer worked out).
+ *   app.floorBackToDefault()    The floor is worked out again.
  *   app.setActiveName(name)     Rename the open plan on the page (the store is renamed separately).
  *   app.detachActive()          The open plan's saved record is gone (deleted): it becomes an unsaved
  *                               plan with the same inputs, marked unsaved until it is saved again.
@@ -72,8 +80,8 @@
 import { untrack } from 'svelte';
 import { MARKET_DEFAULTS, staleMarketValues } from '../../engine/market';
 import type { DatedValue } from '../../engine/market';
-import { defaultPlan, effectiveFloor, planThisYear, planToEngine, sanitizePlan } from '../../engine/plan';
-import type { Plan, PlanThisYear, PlanWarning } from '../../engine/plan';
+import { carriedFloor, defaultPlan, effectiveFloor, floorSource, planThisYear, planToEngine, sanitizePlan, withFloor } from '../../engine/plan';
+import type { FloorSource, Plan, PlanThisYear, PlanWarning } from '../../engine/plan';
 import { simulateFixed } from '../../engine/simulate';
 import type { PathResult, RuleName, SolverResult } from '../../engine/types';
 import { estimateReturn } from '../../engine/components';
@@ -86,7 +94,7 @@ import { createPlanStore } from '../persist/storage';
 import type { EarningsRecords, Mode, PlanSource, PlanStore, PlanSummary, SavedPlan } from '../persist/storage';
 import { createEngineClient } from '../worker/client';
 import type { EngineClient } from '../worker/client';
-import type { CompareBundle, CompareRequestOptions, PathsBundle, PortfolioForFloorBundle, SimBundle } from '../worker/protocol';
+import type { CompareBundle, CompareRequestOptions, FixedCostsBundle, PathsBundle, PortfolioForFloorBundle, SimBundle } from '../worker/protocol';
 
 export type { Mode, PlanSource };
 
@@ -184,6 +192,7 @@ class AppState {
   sim = $state<Slot<SimBundle>>(idle());
   // Raw: thousands of numbers that are only ever replaced whole.
   paths = $state.raw<Slot<PathsBundle>>(idle());
+  fixedCosts = $state.raw<Slot<FixedCostsBundle>>(idle());
   compare = $state.raw<Slot<CompareBundle>>(idle());
   replay = $state<Slot<PathResult | null>>(idle());
   solver = $state<Slot<SolverBundle>>(idle());
@@ -202,7 +211,18 @@ class AppState {
   private planJson = $derived(json(this.plan));
   dirty = $derived(this.planJson !== this.baseline);
   unsaved = $derived(this.dirty || (this.active.id === null && (this.active.source === 'link' || this.active.source === 'file')));
-  thisYear: PlanThisYear = $derived(planThisYear(this.plan, { january: this.mode === 'january' }));
+  floorSource: FloorSource = $derived(floorSource(this.plan, { january: this.mode === 'january' }));
+  /** The worked-out floor of the last run that had one; kept while a newer one is worked out. */
+  private workedOut = $state<number | null>(null);
+  floorKnown = $derived(this.floorSource !== 'worked-out' || this.workedOut !== null);
+  resolved: Plan = $derived.by(() => {
+    if (this.floorSource === 'carried') return withFloor(this.plan, carriedFloor(this.plan));
+    if (this.floorSource !== 'worked-out') return this.plan;
+    // While a slider moves, the floor is a step behind the total and must not pass it.
+    const total = planThisYear(withFloor(this.plan, 0), { january: this.mode === 'january' }).result.total;
+    return withFloor(this.plan, Math.min(this.workedOut ?? 0, Math.max(total, 0)));
+  });
+  thisYear: PlanThisYear = $derived(planThisYear(this.resolved, { january: this.mode === 'january' }));
   combined = $derived(this.strategy === 'combined');
   firstYear: { spend: number; withdrawal: number } = $derived.by(() => {
     if (this.combined) return this.thisYear.result;
@@ -210,7 +230,7 @@ class AppState {
     const row = simulateFixed(inputs).rows[0];
     return { spend: row?.spendActual ?? 0, withdrawal: row?.withdrawal ?? 0 };
   });
-  floor = $derived(effectiveFloor(this.plan));
+  floor = $derived(effectiveFloor(this.resolved));
   calculatedReturn = $derived(
     estimateReturn({
       wUS: this.plan.usShare,
@@ -405,6 +425,7 @@ class AppState {
         (s) => (this.paths = s),
         this.engine.request('paths', this.strategyArgs()),
       );
+      if (this.paths.data?.workedOut) this.workedOut = this.paths.data.floor;
     }
     this.pathsBusy = false;
   }
@@ -412,6 +433,13 @@ class AppState {
   private runLazy(): void {
     const w = $state.snapshot(this.want);
     const a = this.args();
+    if (this.combined && this.floorSource === 'worked-out') {
+      void this.fill(
+        () => this.fixedCosts,
+        (s) => (this.fixedCosts = s),
+        this.engine.request('fixedCosts', a),
+      );
+    }
     if (w.compare) {
       void this.fill(
         () => this.compare,

@@ -6,7 +6,7 @@
   import Dial from './Dial.svelte';
   import StrategyPicker from './StrategyPicker.svelte';
   import { RATE_LIMITS } from '../persist/strategy';
-  import { AGE_STOPS, floorStops, PORTFOLIO_STOPS, RATE_STOPS } from './steps';
+  import { AGE_STOPS, PORTFOLIO_STOPS, RATE_STOPS } from './steps';
 
   const p = $derived(app.plan);
   const pastPlanTo = $derived(!p.person2 && p.person1.age >= p.person1.planToAge);
@@ -22,10 +22,9 @@
   }
 </script>
 
-<!-- The last dial always has a line under it, so changing the strategy or the floor moves nothing. -->
+<!-- The last dial always has a line under it, so changing the strategy moves nothing. -->
 {#snippet pastNote()}At or past the plan-to age of {p.person1.planToAge}, so the plan looks 10 years ahead.{/snippet}
 {#snippet rateNote()}{money(app.rate * p.portfolio)} from the portfolio in the first year{/snippet}
-{#snippet floorNote()}{#if p.floorFollowsPortfolio}{percentShort(p.floorShare, 1)} of the portfolio, and moves with it{:else}<button type="button" class="link-button" onclick={() => app.floorBackToDefault()}>Back to {percentShort(p.floorShare, 1)} of the portfolio</button>{/if}{/snippet}
 
 <section class="dials" aria-labelledby="dials-title">
   <div class="dials-head">
@@ -91,22 +90,17 @@
       {:else}
         <p class="no-dial"><strong>No rate to set.</strong> VPW works out each year’s share from your age and mix.</p>
       {/if}
+    {:else if p.floorOn && app.floorSource === 'own'}
+      <p class="no-dial">
+        <strong>Fixed costs: your own figure, {money(p.floor)} a year.</strong>
+        <button type="button" class="link-button" onclick={() => app.floorBackToDefault()}>Work out the most instead</button>
+      </p>
     {:else if p.floorOn}
-      <Dial
-        label="Floor"
-        value={app.floor}
-        stops={floorStops(p.portfolio)}
-        min={PLAN_LIMITS.floor[0]}
-        max={PLAN_LIMITS.floor[1]}
-        parse={(t) => parseMoney(t)}
-        format={(v) => money(v)}
-        onset={(v) => app.setFloor(v)}
-        note={floorNote}
-      />
+      <p class="no-dial"><strong>Fixed costs: nothing to enter.</strong> The page works out the most you could carry. The rest is bonus.</p>
     {:else}
       <p class="no-dial">
-        <strong>No floor.</strong>
-        <button type="button" class="link-button" onclick={() => (app.plan.floorOn = true)}>Add one</button>
+        <strong>No floor: nothing is set aside for fixed costs.</strong>
+        <button type="button" class="link-button" onclick={() => (app.plan.floorOn = true)}>Work out the most</button>
       </p>
     {/if}
   </div>

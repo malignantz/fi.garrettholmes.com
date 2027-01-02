@@ -1,6 +1,6 @@
 <!--
-  The answer: how many past start years the plan would have got through, with its caveat, and the
-  first year's figure under the chosen strategy with what it is made of. Every line keeps its place
+  The answer: the most fixed costs that never failed (or, for a floor the reader typed and for the other
+  strategies, how many past start years the plan would have got through), with its caveat, and the first year's figure under the chosen strategy with what it is made of. Every line keeps its place
   when the figures change, so a slider above never pushes the page about.
 -->
 <script lang="ts">
@@ -38,6 +38,10 @@
     if (!paths || paths.rule === 'vpw' || paths.rule === 'combined') return 'This cannot run out: it spends a share of what is left. Judge it by its lowest year.';
     return `Success means ${paths.rule === 'fixed' ? 'the full amount' : 'what the strategy asked for'} was paid ${until}.`;
   });
+  /** The most fixed costs are the answer while the page works them out; a typed figure is tested instead. */
+  const most = $derived(app.combined && app.floorSource === 'worked-out');
+  const noBonus = $derived(counted.filter((l) => l.spend.some((s, i) => s - l.base[i] < 0.5)).length);
+  const margin = $derived(app.fixedCosts.data);
   const lean = $derived(leanest(counted));
   const left = $derived(app.sim.data?.endBalances.p50 ?? null);
   const record = $derived({ windows: counted.length, firstStartYear: counted[0]?.startYear ?? null, lastStartYear: counted[counted.length - 1]?.startYear ?? null });
@@ -48,6 +52,7 @@
   let firstAnnounce = true;
   $effect(() => {
     const split = app.combined ? `: ${moneyHero(base)} base and ${moneyHero(bonusPaid)} bonus` : '';
+    if (!app.floorKnown) return;
     const text = `You could spend ${moneyHero(spend)} this year${split}.`;
     if (firstAnnounce) {
       firstAnnounce = false;
@@ -72,12 +77,14 @@
 <section class="answer" id="answer" aria-label="The answer" bind:this={heroEl}>
   <div class="answers">
     <div class="tested">
-      <h1 id="hero-title">How often would it have worked?</h1>
-      <p class="big tabular">{counted.length ? percent(worked / counted.length, 0) : '…'}</p>
-      <p class="verdict">
-        {#if counted.length}{worked} of {counted.length} start years succeeded. <strong class={{ bad: unpaid > 0 }}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
+      <h1 id="hero-title">{most ? 'What fixed costs could you carry?' : 'How often would it have worked?'}</h1>
+      <p class="big tabular">
+        {#if !counted.length || !app.floorKnown}…{:else if most}{moneyHero(app.floor)}<small> a year</small>{:else}{percent(worked / counted.length, 0)}{/if}
       </p>
-      <p class="test">{test}</p>
+      <p class="verdict">
+        {#if counted.length && most && app.floor > 0 && unpaid === 0}Paid in all {counted.length} past start years. <strong>None failed.</strong>{:else if counted.length && most && app.floor <= 0}No amount was paid in every past start year.{:else if counted.length}{worked} of {counted.length} start years succeeded. <strong class={{ bad: unpaid > 0 }}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
+      </p>
+      <p class="test">{#if most}The most you could commit to housing, food, insurance and transport, rising with prices every year to age {app.plan.person1.age + planHorizon(app.plan)}.{:else}{test}{/if}</p>
     </div>
 
     <div class="spend">
@@ -88,8 +95,8 @@
       </div>
       <dl class="facts tabular">
         {#if app.combined}
-          <div><dt><span class="swatch swatch-base" aria-hidden="true"></span> Base</dt><dd>{moneyHero(base)}</dd></div>
-          <div><dt><span class="swatch swatch-bonus" aria-hidden="true"></span> Bonus</dt><dd>{moneyHero(bonusPaid)}</dd></div>
+          <div><dt><span class="swatch swatch-base" aria-hidden="true"></span> Base (fixed costs)</dt><dd>{app.floorKnown ? moneyHero(base) : '…'}</dd></div>
+          <div><dt><span class="swatch swatch-bonus" aria-hidden="true"></span> Bonus (variable)</dt><dd>{app.floorKnown ? moneyHero(bonusPaid) : '…'}</dd></div>
         {/if}
         <div><dt>A month</dt><dd>{money(spend / 12, 10)}</dd></div>
         {#if withdrawal > 0.5}
@@ -107,6 +114,9 @@
   <p class="detail tabular">
     {#if short}
       <span class="bad">When it failed</span>, the money ran out at age {app.plan.person1.age + short.first} at the earliest. After that, the worst year had only {money(short.lowest, 100)} to spend.
+    {:else if most && counted.length && app.floor > 0}
+      {noBonus ? `The bonus fell to nothing for at least a year in ${noBonus} of ${counted.length} start years.` : 'There was some bonus every year, in every start year.'}
+      {#if margin}If returns had been {percentShort(margin.margin, 0)} a year lower, the most fixed costs would have been {moneyHero(margin.withMargin)}.{/if}
     {:else if lean}
       Its lowest single year would have paid {money(lean.spend, 100)}, {lean.years.length === 1 ? `starting in ${lean.years[0]}` : `in ${lean.years.length} start years`}.
     {/if}
@@ -125,7 +135,7 @@
 
 <div class={['pinned', 'no-print', { visible: pinned }]} aria-hidden="true">
   <div class="pinned-inner page">
-    {#if counted.length}<span class="pinned-number tabular">{percent(worked / counted.length, 0)} <small>worked</small></span>{/if}
+    {#if counted.length && app.floorKnown}<span class="pinned-number tabular">{#if most}{moneyHero(app.floor)} <small>fixed</small>{:else}{percent(worked / counted.length, 0)} <small>worked</small>{/if}</span>{/if}
     <span class="pinned-path"><MiniPath /></span>
     <span class="pinned-rest tabular"><strong>{moneyHero(spend)}</strong> this year</span>
   </div>
@@ -165,6 +175,10 @@
   .tested .big {
     font-size: clamp(3.9rem, 2.9rem + 4vw, 5.5rem);
     line-height: 1;
+  }
+  .tested .big small {
+    font-size: 0.3em;
+    letter-spacing: 0;
   }
   .verdict {
     margin: 2px 0 0;

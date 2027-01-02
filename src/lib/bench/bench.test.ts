@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PathLine } from '../worker/protocol';
-import { AGE_STOPS, floorStops, nearestStop, PORTFOLIO_STOPS } from './steps';
+import { AGE_STOPS, nearestStop, PORTFOLIO_STOPS } from './steps';
 import { axisTop, inOrder, leanest, marketRank, placePair, shortfall } from './stage';
 
 const line = (startYear: number, spend: number[], over: Partial<PathLine> = {}): PathLine => ({
@@ -20,15 +20,13 @@ const line = (startYear: number, spend: number[], over: Partial<PathLine> = {}):
 
 describe('slider stops', () => {
   it('rise without repeats and include the defaults', () => {
-    for (const s of [PORTFOLIO_STOPS, AGE_STOPS, floorStops(1_000_000)]) s.forEach((v, i) => i && expect(v).toBeGreaterThan(s[i - 1]));
+    for (const s of [PORTFOLIO_STOPS, AGE_STOPS]) s.forEach((v, i) => i && expect(v).toBeGreaterThan(s[i - 1]));
     expect(PORTFOLIO_STOPS).toContain(1_000_000);
     expect(PORTFOLIO_STOPS[PORTFOLIO_STOPS.length - 1]).toBe(10_000_000);
-    expect(floorStops(1_000_000)[30]).toBe(30_000);
   });
   it('a typed amount off the track sits at the nearest end', () => {
     expect(nearestStop(PORTFOLIO_STOPS, 5e9)).toBe(PORTFOLIO_STOPS.length - 1);
     expect(nearestStop(PORTFOLIO_STOPS, 0)).toBe(0);
-    expect(floorStops(NaN).every((v) => v === 0)).toBe(true);
   });
 });
 

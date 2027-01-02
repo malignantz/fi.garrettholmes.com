@@ -42,7 +42,7 @@
   <ul>
     <li>Spending can fall a lot in one year after a crash. The limit on cuts (on by default) keeps a year’s fall to 25% while the money lasts; without it the default plan’s worst start year fell 39% in one year. With the shock rule off, spending is the largest of the year’s target, the floor and 75% of last year’s spending, as far as the money goes; nothing else holds it up. With the shock rule on, a shock year can still cut deeper than 25% (49% in the default plan with the graduated form), because the shock rule acts after the limit.</li>
     <li>The limit on cuts creates no money. What it holds up in a bad year is spent from later years. At 25% this cost nothing measurable in the past record because cuts that deep were rare; tighter limits made plans fail (12 of 81 start years at 5% in the default plan), and a long slide without a rebound, which the record does not hold, would make any limit cost more.</li>
-    <li>The floor is only as good as the evidence behind it: a 1-point haircut on returns took the default $30,000 floor from no failing start years to 11 or 12, depending on the shock setting, in the research (age 40, with Social Security).</li>
+    <li>The base is only as good as the evidence behind it, and it has no margin: a 1-point haircut on returns took even a $30,000 floor from no failing start years to 11 or 12, depending on the shock setting, in the research (age 40, with Social Security).</li>
   </ul>
 </section>
 

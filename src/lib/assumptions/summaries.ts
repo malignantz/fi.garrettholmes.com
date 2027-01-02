@@ -1,6 +1,6 @@
 // The line under each assumptions group's label: its current value, in words.
 import { effectiveFloor, planHorizon } from '../../engine/plan';
-import type { Plan, SocialSecurityPlan } from '../../engine/plan';
+import type { FloorSource, Plan, SocialSecurityPlan } from '../../engine/plan';
 import { money, moneyCompact, percentShort, years } from '../format';
 
 export function peopleSummary(p: Plan): string {
@@ -21,10 +21,10 @@ export function cutLimitSummary(p: Plan): string {
 }
 
 /** The tilt and the shock rule are named only when they are not at their defaults (100% and off). */
-export function floorSummary(p: Plan): string {
-  const f = money(effectiveFloor(p), 100);
+export function floorSummary(p: Plan, source: FloorSource, known = true): string {
+  const f = known ? money(effectiveFloor(p), 100) : '…';
   const parts = [
-    !p.floorOn ? 'no floor' : p.floorFollowsPortfolio ? `floor ${f}, ${percentShort(p.floorShare, 1)} of the portfolio` : `floor ${f}`,
+    !p.floorOn ? 'no floor' : source === 'worked-out' ? `fixed costs ${f}, worked out` : source === 'carried' ? `fixed costs ${f}, last year’s base` : `fixed costs ${f}, your figure`,
     cutLimitSummary(p),
   ];
   if (Math.abs(p.tilt - 1) > 1e-9) parts.push(`tilt ${percentShort(p.tilt, 0)}`);
