@@ -73,7 +73,7 @@
       { kind: 'fixed', label: `If returns equal the assumed rate, ${percent(r.r, 1)}` },
     ];
     if (showCompare && fixedRuleMedian) items.push({ kind: 'compare', label: `Fixed ${rateWord(ruleRate)} rule, median` });
-    if (floor > 0) items.push({ kind: 'floor', label: 'Floor' });
+    if (floor > 0) items.push({ kind: 'floor', label: 'Base' });
     return items;
   });
 
@@ -86,7 +86,7 @@
   const lifeP10 = $derived(lifetimes.length ? percentile(lifetimes, 10) : 0);
 
   const lead = $derived.by(() => {
-    if (!d || !pc || d.windows === 0) return 'Spending by age in today’s dollars across the past start years, with the floor.';
+    if (!d || !pc || d.windows === 0) return 'Spending by age in today’s dollars across the past start years, with the base.';
     return `The median start year would have averaged ${money(lifeMedian, 100)} a year; 9 in 10 averaged more than ${money(lifeP10, 100)}.`;
   });
 

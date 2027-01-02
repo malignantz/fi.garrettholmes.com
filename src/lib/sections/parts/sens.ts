@@ -97,7 +97,7 @@ export function sensitivityStrip(plan: Plan, january: boolean): { spend: number;
     const set = (v: number) => (p: Plan): Plan => ({ ...p, floorFollowsPortfolio: false, floor: Math.max(0, v) });
     add(
       'floor',
-      'Floor',
+      'Base',
       [run(money(Math.max(0, f - 5000)), set(f - 5000)(plan)), run(money(f + 5000), set(f + 5000)(plan))],
       (s) => {
         const moved = s.some((x) => Math.abs(x.delta) >= 0.5);

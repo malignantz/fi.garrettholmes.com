@@ -76,7 +76,7 @@ const FIELDS: Field[] = [
   { key: 'returnOverride', label: 'Assumed return', read: (p) => (p.returnOverride === null ? 'calculated' : `your own: ${pct(p.returnOverride)}`) },
   { key: 'bondReturn', label: 'Bond return after inflation', read: (p) => pct(p.bondReturn) },
   { key: 'fee', label: 'Fees a year', read: (p) => pct(p.fee) },
-  { key: 'floor', label: 'Floor', read: (p) => (!p.floorOn ? 'off' : p.floorFollowsPortfolio ? 'the most that never failed' : `${money(effectiveFloor(p))} a year`) },
+  { key: 'floor', label: 'Base', read: (p) => (!p.floorOn ? 'off' : p.floorFollowsPortfolio ? 'the most that never failed' : `${money(effectiveFloor(p))} a year`) },
   { key: 'tilt', label: 'Lifetime tilt', read: (p) => percentShort(p.tilt, 0) },
   { key: 'cutLimit', label: 'Limit on cuts', read: (p) => (p.cutLimit.on ? `at most ${percentShort(p.cutLimit.maxCut, 0)} a year below last year’s planned spending` : 'off') },
   { key: 'shock', label: 'Shock rule (less bonus after a bad year)', read: shockWords },

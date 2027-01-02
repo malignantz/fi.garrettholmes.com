@@ -99,7 +99,7 @@
       <p class="no-dial"><strong>Fixed costs: nothing to enter.</strong> The page works out the most you could carry. The rest is bonus.</p>
     {:else}
       <p class="no-dial">
-        <strong>No floor: nothing is set aside for fixed costs.</strong>
+        <strong>No base: nothing is set aside for fixed costs.</strong>
         <button type="button" class="link-button" onclick={() => (app.plan.floorOn = true)}>Work out the most</button>
       </p>
     {/if}

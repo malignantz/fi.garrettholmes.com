@@ -33,7 +33,7 @@
     label="Set aside fixed costs"
     checked={p.floorOn}
     onchange={(on) => (app.plan.floorOn = on)}
-    hint="Fixed costs are the base, and the floor under spending: what you must pay every year. A year in which they could not be paid counts as a failure."
+    hint="Fixed costs are the base: what you must pay every year. A year in which they could not be paid counts as a failure."
   />
 
   {#if p.floorOn}
@@ -70,7 +70,7 @@
     label="Limit on cuts"
     checked={p.cutLimit.on}
     onchange={(on) => (app.plan.cutLimit.on = on)}
-    hint="On by default. In a year after a bad market, planned spending falls by at most this much from last year’s, even if the plan’s figure falls further. The floor still wins, and the limit never plans more than the portfolio holds. It creates no money: what it holds up is spent from later years. It does not cap rises."
+    hint="On by default. In a year after a bad market, planned spending falls by at most this much from last year’s, even if the plan’s figure falls further. The base still wins, and the limit never plans more than the portfolio holds. It creates no money: what it holds up is spent from later years. It does not cap rises."
   />
   {#if p.cutLimit.on}
     <PercentField
@@ -80,13 +80,13 @@
       min={PLAN_LIMITS.maxCut[0]}
       max={PLAN_LIMITS.maxCut[1]}
       digits={0}
-      hint="Default 25%. It compares with last year’s planned spending after inflation. With 25% the default plan had the same failures and the same highest floor as with no limit in the past start years tested, and its largest one-year cut fell from 39% to 25%."
+      hint="Default 25%. It compares with last year’s planned spending after inflation. With 25% the default plan had the same failures and the same highest base as with no limit in the past start years tested, and its largest one-year cut fell from 39% to 25%."
     />
     {#if tight}
       <p class="field-note warn">
         A tight limit can make the plan fail. This plan already spends what the portfolio can pay to the end, so spending held up for
         long in a falling market spends money meant for later. In the past, in the default plan, a 5% limit made 12 of the 81 start
-        years fail (none fail with 25% or no limit) and lowered the highest floor that never failed from $31,500 to $17,200; a 3%
+        years fail (none fail with 25% or no limit) and lowered the highest base that never failed from $31,500 to $17,200; a 3%
         limit made 56 fail. Nothing tighter than 7.5% was free of failures. The results on this page use your setting: see how bad it got.
       </p>
     {/if}
@@ -100,10 +100,10 @@
     checked={p.shock.on}
     disabled={!p.floorOn}
     onchange={(on) => (app.plan.shock.on = on)}
-    hint="The shock rule. Off by default. When on, a fall in the portfolio last year holds back some or all of this year’s bonus; the base is still paid. In the past it raised the floor a plan could carry by a few hundred dollars a year, and made the worst one-year cut deeper."
+    hint="The shock rule. Off by default. When on, a fall in the portfolio last year holds back some or all of this year’s bonus; the base is still paid. In the past it raised the base a plan could carry by a few hundred dollars a year, and made the worst one-year cut deeper."
   />
   {#if !p.floorOn}
-    <p class="field-note">This needs a floor, so it is off while the floor is off.</p>
+    <p class="field-note">This needs a base, so it is off while the base is off.</p>
   {:else if p.shock.on}
     <Segmented
       label="How much to hold back"

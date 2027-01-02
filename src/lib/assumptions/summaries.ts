@@ -24,7 +24,7 @@ export function cutLimitSummary(p: Plan): string {
 export function floorSummary(p: Plan, source: FloorSource, known = true): string {
   const f = known ? money(effectiveFloor(p), 100) : '…';
   const parts = [
-    !p.floorOn ? 'no floor' : source === 'worked-out' ? `fixed costs ${f}, worked out` : source === 'carried' ? `fixed costs ${f}, last year’s base` : `fixed costs ${f}, your figure`,
+    !p.floorOn ? 'no base' : source === 'worked-out' ? `fixed costs ${f}, worked out` : source === 'carried' ? `fixed costs ${f}, last year’s base` : `fixed costs ${f}, your figure`,
     cutLimitSummary(p),
   ];
   if (Math.abs(p.tilt - 1) > 1e-9) parts.push(`tilt ${percentShort(p.tilt, 0)}`);

@@ -62,7 +62,7 @@
   const valueText = $derived.by(() => {
     if (!now) return '';
     const o = outcome(now, floor);
-    const how = o === 'fail' ? `, could not pay ${floor > 0 ? 'the floor' : 'in full'} in ${plural(now.failed.length, 'year')}` : o === 'floor' ? `, at the floor in ${plural(now.floorYears, 'year')}` : '';
+    const how = o === 'fail' ? `, could not pay ${floor > 0 ? 'the base' : 'in full'} in ${plural(now.failed.length, 'year')}` : o === 'floor' ? `, at the base in ${plural(now.floorYears, 'year')}` : '';
     const place = now.partial ? 'data end early' : marketRank(ranked.indexOf(now), ranked.length);
     return `${now.startYear}: ${place}, lowest year ${money(now.lowestSpend, 100)}${how}`;
   });

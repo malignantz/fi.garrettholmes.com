@@ -46,7 +46,7 @@
     lines = [],
     marks = [],
     floor = 0,
-    floorLabel = 'Floor',
+    floorLabel = 'Base',
     label,
     index = $bindable(null),
     height = 280,

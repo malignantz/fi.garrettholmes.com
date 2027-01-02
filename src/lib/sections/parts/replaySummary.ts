@@ -55,9 +55,9 @@ export function replaySummary(p: PathResult, floor: number, split = true): strin
   const bits: string[] = [];
   if (failed.length > 0) {
     const ys = failed.map((r) => r.year).filter((y): y is number => y !== null);
-    bits.push(`${floor > 0 ? 'the floor' : 'the full amount'} could not be paid in ${plural(failed.length, 'year')}${ys.length ? ` (${yearRuns(ys)})` : ''}`);
+    bits.push(`${floor > 0 ? 'the base' : 'the full amount'} could not be paid in ${plural(failed.length, 'year')}${ys.length ? ` (${yearRuns(ys)})` : ''}`);
   }
-  if (atFloor > 0) bits.push(`spending sat at the floor in ${plural(atFloor, 'year')}`);
+  if (atFloor > 0) bits.push(`spending sat at the base in ${plural(atFloor, 'year')}`);
   const held = split ? rows.filter((r) => limitHeld(r, floor)) : [];
   if (held.length > 0) {
     const ys = held.map((r) => r.year).filter((y): y is number => y !== null);

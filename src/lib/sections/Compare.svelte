@@ -68,7 +68,7 @@
     const bits = [];
     if (most) bits.push(`${ruleText(most.rule, rate).short} spent the most over a whole plan in the median start year (${money(most.summary.lifetime.median, 100)} a year)`);
     if (steadiest) {
-      const why = steadiest.rule === 'combined' && floor > 0 ? ', the only one of the five with a floor,' : '';
+      const why = steadiest.rule === 'combined' && floor > 0 ? ', the only one of the five with a base,' : '';
       bits.push(`${ruleText(steadiest.rule, rate).short}${why} had the highest worst year (${money(steadiest.summary.lowestYear.worst, 100)})`);
     }
     let s = `Across the same ${n} start years, ${bits.join(', and ')}.`;
@@ -218,7 +218,7 @@
     const fail = points.filter((p) => p.o.shortAge !== null).length;
     return (
       `${short(view.focus)} would have paid an average year of ${money(lo.o.average, 100)} from its leanest start year (${which(lo)}) and ${money(hi.o.average, 100)} from its richest (${which(hi)}). ` +
-      `Its lowest single year was ${money(low.o.lowest, 100)}${view.focus === 'combined' && low.o.lowest <= floor + 1 && floor > 0 ? ', the floor' : `, from a ${low.year} start at age ${low.o.lowestAge}`}. ` +
+      `Its lowest single year was ${money(low.o.lowest, 100)}${view.focus === 'combined' && low.o.lowest <= floor + 1 && floor > 0 ? ', the base' : `, from a ${low.year} start at age ${low.o.lowestAge}`}. ` +
       (fail ? `It fell short in ${plural(fail, 'start year')} of ${points.length}.` : `It never fell short in these ${points.length} start years.`)
     );
   });
@@ -332,7 +332,7 @@
         <p class="small">{ruleText(view.focus, rate).what} <strong>Strength:</strong> {ruleText(view.focus, rate).strength} <strong>Cost:</strong> {ruleText(view.focus, rate).weakness}</p>
         <h3 class="sub">{short(view.focus)} from every start year</h3>
         <p class="small muted key">
-          Each bar runs from that start year’s lowest year up to its average year (the dot).{#if points.some((p) => p.o.shortAge !== null)}{' '}A cross marks a start year that fell short.{/if}{#if view.focus === 'combined' && floor > 0}{' '}The dashed line is the floor, {money(floor)}.{/if}
+          Each bar runs from that start year’s lowest year up to its average year (the dot).{#if points.some((p) => p.o.shortAge !== null)}{' '}A cross marks a start year that fell short.{/if}{#if view.focus === 'combined' && floor > 0}{' '}The dashed line is the base, {money(floor)}.{/if}
         </p>
         <YearsChart
           {points}
@@ -366,7 +366,7 @@
           items={[
             { kind: 'median', label: 'Base & Bonus' },
             { kind: 'compare', label: 'Comparison rules' },
-            ...(floor > 0 ? [{ kind: 'floor' as const, label: `Floor ${money(floor)}` }] : []),
+            ...(floor > 0 ? [{ kind: 'floor' as const, label: `Base ${money(floor)}` }] : []),
           ]}
         />
         <p class="small muted key">Cross: the lowest single year. Bar: the middle 80% of years (10th to 90th percentile). Dot: the median year.</p>
@@ -383,8 +383,8 @@
       {/if}
 
       <p class="small muted caveat">
-        “Fell short” means a strategy could not pay what it set out to: the floor for Base & Bonus, and for the others the withdrawal the rule itself
-        scheduled. Only Base & Bonus has a floor, so for the others a very low year is not counted as falling short. In the past only:
+        “Fell short” means a strategy could not pay what it set out to: the base for Base & Bonus, and for the others the withdrawal the rule itself
+        scheduled. Only Base & Bonus has a base, so for the others a very low year is not counted as falling short. In the past only:
         {pastRecordWords(app.sim.data)}, only a handful of independent eras. Nobody retiring knew which kind of start year they had.
       </p>
       <div class="rate">
@@ -405,7 +405,7 @@
           {/each}
         </ul>
         <p class="small muted">
-          All five run on the same returns, fees, haircut and outside income, and spending includes that income. Base & Bonus cannot go below its floor unless
+          All five run on the same returns, fees, haircut and outside income, and spending includes that income. Base & Bonus cannot go below its base unless
           the money runs out. The fixed, Vanguard and Guyton-Klinger rules all start at the shared {rateWord(rate)}, not at each one’s customary rate. Each rule
           is defined, with its source, on the <a href="methodology/#comparison-rules">methodology page</a>.
         </p>

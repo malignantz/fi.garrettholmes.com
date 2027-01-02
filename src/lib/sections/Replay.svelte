@@ -71,7 +71,7 @@
     if (r.failed || r.ranOut) return 'ran out';
     if (r.status === 'shock') return `shock: ${percentShort(r.bonusShare, 0)} of the bonus`;
     if (r.status === 'recovery') return `recovery: ${percentShort(r.bonusShare, 0)} of the bonus`;
-    if (floor > 0 && r.spendActual <= floor + 0.005) return 'at the floor';
+    if (floor > 0 && r.spendActual <= floor + 0.005) return 'at the base';
     if (split && limitHeld(r, floor)) return `limit on cuts: ${money(r.spend)}, not ${money(Math.max(r.target, floor))}`;
     return 'normal';
   };
@@ -173,7 +173,7 @@
       <Legend
         items={[
           ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus paid' }] : [{ kind: 'compare' as const, label: 'Spending' }]),
-          ...(floor > 0 ? [{ kind: 'floor' as const, label: 'Floor' }] : []),
+          ...(floor > 0 ? [{ kind: 'floor' as const, label: 'Base' }] : []),
           ...(rows.some((r) => r.failed) ? [{ kind: 'bad' as const, label: floor > 0 ? '× Floor not paid' : '× Not paid in full' }] : []),
         ]}
       />

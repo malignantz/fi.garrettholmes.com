@@ -48,7 +48,7 @@
   });
 
   const ruleRows = (): [string, string][] => [
-    ['Floor', p.floorOn ? `${money(t.floor)} a year${app.floorSource === 'worked-out' ? ', the most that never failed' : ''}` : 'off'],
+    ['Base', p.floorOn ? `${money(t.floor)} a year${app.floorSource === 'worked-out' ? ', the most that never failed' : ''}` : 'off'],
     ['Tilt', percentShort(p.tilt, 0)],
     ['Limit on cuts', p.cutLimit.on ? `at most ${percentShort(p.cutLimit.maxCut, 0)} a year below last year’s planned spending; no cap on rises` : 'off'],
     ['Shock rule', shockWords(p)],
@@ -140,7 +140,7 @@
     {#if p.taxRate > 0} · about {moneyHero(spend * (1 - p.taxRate))} after a rough {percentShort(p.taxRate, 1)} tax{/if}
   </p>
   <p class="ps-status">{#if split}<strong>{status.title}</strong> {status.body}{:else}{rule.what}{/if} All amounts are in today’s dollars.
-    {#if p.floorOn && floor > 0}The base and bonus name the parts of the figure; what holds is the floor{p.cutLimit.on ? ' and the limit on cuts' : ''}, and only as long as the money lasts.{/if}</p>
+    {#if p.floorOn && floor > 0}The base is level from year to year and the bonus varies; both last only as long as the money does.{/if}</p>
   {#if split && fm.warn}
     <p class="ps-status"><strong>Spent before it arrives.</strong> Outside money still to come is worth {money(fm.future, 1000)} today,
       {percent(fm.share, 0)} of total wealth, and the rule spends it from this year.</p>
@@ -167,7 +167,7 @@
       <p>
         Across {pastRecordWords(sim)}, {ssCondition(p)}:
         {#if floor > 0}
-          spending fell to the floor in {risk.floorTouches.length}; the floor could not be paid in {risk.failed.length}.
+          spending fell to the base in {risk.floorTouches.length}; the base could not be paid in {risk.failed.length}.
         {:else}
           the money would have run out in {risk.ranOut.length}.
         {/if}
@@ -185,11 +185,11 @@
           <path d={chart.median} class="median" />
           {#if chart.floorY !== null}
             <line x1={PAD.l} x2={CW - PAD.r} y1={chart.floorY} y2={chart.floorY} class="floor" />
-            <text x={CW - PAD.r} y={chart.floorY - 3} class="tk end">floor</text>
+            <text x={CW - PAD.r} y={chart.floorY - 3} class="tk end">base</text>
           {/if}
           {#each chart.ticks as tk (tk.x)}<text x={tk.x} y={CH - 6} class="tk mid">{tk.label}</text>{/each}
         </svg>
-        <p class="ps-legend">Spending a year by age: shaded, 10th to 90th percentile of past start years (9 in 10 did better than the lower edge); line, the median{floor > 0 ? '; dashed, the floor' : ''}.</p>
+        <p class="ps-legend">Spending a year by age: shaded, 10th to 90th percentile of past start years (9 in 10 did better than the lower edge); line, the median{floor > 0 ? '; dashed, the base' : ''}.</p>
       {/if}
     {:else}
       <p>The past record was still being worked out when this was printed.</p>

@@ -62,7 +62,7 @@
         Spending would have been cut to {money(lowest.spendActual, 100)} by {lowest.year} (age {lowest.age}). It recovered, sank again, and was highest late in the
         plan. Every bar from age {ss.claimAge} includes Social Security.
       </p>
-      <Legend items={[{ kind: 'base', label: 'Base' }, { kind: 'bonus', label: 'Bonus' }, { kind: 'floor', label: 'Floor' }]} />
+      <Legend items={[{ kind: 'base', label: 'Base' }, { kind: 'bonus', label: 'Bonus' }]} />
       <ReplayBars
         {rows}
         floor={s.floor}

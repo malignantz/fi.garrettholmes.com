@@ -60,8 +60,8 @@
 
   function describe(s: StartYearSummary): string {
     const bits = [`Start year ${s.startYear}`, `lowest year ${money(s.lowestSpend, 100)}`];
-    if (s.failedYears > 0) bits.push(`could not pay the floor in ${plural(s.failedYears, 'year')}`);
-    else if (floor > 0 && s.floorYears > 0) bits.push(`at the floor in ${plural(s.floorYears, 'year')}`);
+    if (s.failedYears > 0) bits.push(`could not pay the base in ${plural(s.failedYears, 'year')}`);
+    else if (floor > 0 && s.floorYears > 0) bits.push(`at the base in ${plural(s.floorYears, 'year')}`);
     return bits.join(', ');
   }
 </script>
@@ -103,7 +103,7 @@
 
 <p class="strip-readout" id="strip-readout" aria-live="polite">
   {#if info}
-    <strong>{info.startYear}</strong>: lowest year {money(info.lowestSpend, 100)}{#if info.failedYears > 0}; <span class="bad">could not pay the floor in {plural(info.failedYears, 'year')}</span>{:else if floor > 0 && info.floorYears > 0}; at the floor in {plural(info.floorYears, 'year')}{/if};
+    <strong>{info.startYear}</strong>: lowest year {money(info.lowestSpend, 100)}{#if info.failedYears > 0}; <span class="bad">could not pay the base in {plural(info.failedYears, 'year')}</span>{:else if floor > 0 && info.floorYears > 0}; at the base in {plural(info.floorYears, 'year')}{/if};
     average {money(info.lifetimeAverage, 100)} a year; ended with {money(info.endBalance, 1000)}{#if shockOn}; {plural(info.shockYears, 'shock year')}{/if}. Select to replay it.
   {:else}
     <span class="muted">Point at a year, or tab into the grid and use the arrow keys. Select a year to replay it.</span>

@@ -35,7 +35,7 @@ export function ruleChangeNotice(made: string | null | undefined, what: 'plan' |
   }
   if (madeUnderOlderRule(v, '1.2.0')) {
     parts.push(
-      'The base is now the most you could commit to fixed costs, worked out from the past record unless you typed a floor of your own. It stays the same every year after inflation instead of growing. ' +
+      'The base is now the most you could commit to fixed costs, worked out from the past record unless you typed a figure of your own. It stays the same every year after inflation instead of growing. ' +
         'The year’s total does not change because of this, unless you switched on the shock rule, which now cuts deeper.',
     );
   }

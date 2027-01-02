@@ -310,7 +310,7 @@
   <Fold summary="What the check-in does">
     <p>
     Explore starts the plan fresh, as if this were its first year. The January check-in carries last year’s base forward
-    with last year’s inflation{shockOn ? ', so the base paid in a shock year keeps growing, and reads last year’s return for the shock rule' : ', so the split into base and bonus carries on (with the shock rule off it does not change the amount)'}{limitOn ? `. It also carries last year’s planned spending forward, so the limit on cuts can keep this year’s from falling more than ${percentShort(app.plan.cutLimit.maxCut, 0)} below it` : ''}.
+    with last year’s inflation{shockOn ? ', so it stays level in today’s dollars, and reads last year’s return for the shock rule' : ', so it stays level in today’s dollars'}{limitOn ? `. It also carries last year’s planned spending forward, so the limit on cuts can keep this year’s from falling more than ${percentShort(app.plan.cutLimit.maxCut, 0)} below it` : ''}.
     </p>
   </Fold>
 

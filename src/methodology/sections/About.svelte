@@ -12,13 +12,12 @@
   </p>
   <p>
     Four are standard rules, <a href="#comparison-rules">defined below</a>. The fifth,
-    <a href="../base-and-bonus/">Base & Bonus</a>, is this site’s own, and most of this page is about it. It works out the year’s spending again each January and never sets it below an optional
-    <strong>floor</strong>, the lowest yearly spending you would accept, for as long as the money lasts. The
-    figure is shown in two parts: a <strong>base</strong>, the steadier part, and a <strong>bonus</strong>, the
-    part most likely to shrink after a bad year. With the shock rule off (the default) the split does not change
-    the amount: it is a way of reading it. What holds is the floor and, since rule 1.1.0, a
-    <strong>limit on cuts</strong>, on by default: planned spending may not fall more than 25% below last year’s,
-    as far as the money goes. Rises are not capped.
+    <a href="../base-and-bonus/">Base & Bonus</a>, is this site’s own, and most of this page is about it. It works out the year’s spending again each January, in two parts. The <strong>base</strong> is for fixed
+    costs: a level amount after inflation. The page works it out, as the most that would have been paid in every
+    past start year, unless you type your own figure. The <strong>bonus</strong> is the rest of the year’s spending,
+    and it varies. In some past years it was nothing. The base was paid only as long as the money lasted, and a future worse than the
+    past could still break it. A <strong>limit on cuts</strong>, on by default, means planned spending may not
+    fall more than 25% below last year’s, as far as the money goes. Rises are not capped.
   </p>
   <p>It is not a full financial plan. It does not model:</p>
   <ul>

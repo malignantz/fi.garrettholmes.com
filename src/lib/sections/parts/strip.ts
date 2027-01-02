@@ -15,8 +15,8 @@ export interface StripBin {
 export const STRIP_LIMITS = [0.7, 0.85, 1] as const;
 
 export const STRIP_BINS: Record<StripClass, StripBin> = {
-  fail: { cls: 'fail', label: 'Could not pay the floor', mark: '×' },
-  floor: { cls: 'floor', label: 'Fell to the floor, always paid', mark: '•' },
+  fail: { cls: 'fail', label: 'Could not pay the base', mark: '×' },
+  floor: { cls: 'floor', label: 'Fell to the base, always paid', mark: '•' },
   low: { cls: 'low', label: 'Lowest year under 70% of this year’s figure', mark: '' },
   mid: { cls: 'mid', label: '70% to 85%', mark: '' },
   high: { cls: 'high', label: '85% to 100%', mark: '' },

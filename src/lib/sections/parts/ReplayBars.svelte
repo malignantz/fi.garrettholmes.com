@@ -85,7 +85,7 @@
       </g>
       {#if floor > 0}
         <line class="floor" x1={m.l} x2={w - m.r} y1={y(floor)} y2={y(floor)} />
-        <text class="floor-label" x={m.l + 4} y={y(floor) - 5}>Floor {moneyCompact(floor)}</text>
+        <text class="floor-label" x={m.l + 4} y={y(floor) - 5}>Base {moneyCompact(floor)}</text>
       {/if}
       {#if sel !== null}
         <rect class="sel" x={cx[sel] - slot / 2} y={m.t - 4} width={slot} height={height - m.b - m.t + 4} />

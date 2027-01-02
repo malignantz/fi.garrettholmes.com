@@ -44,20 +44,20 @@
   const years = (xs: { startYear: number | null }[]) => yearRuns(xs.map((x) => x.startYear).filter((y): y is number => y !== null));
 
   const lead = $derived.by(() => {
-    if (!risk || n === 0) return 'Start years that fell to the floor, years the floor could not be paid, and the largest one-year cut.';
+    if (!risk || n === 0) return 'Start years that fell to the base, years the base could not be paid, and the largest one-year cut.';
     const bits: string[] = [];
     if (floor > 0) {
       bits.push(
         failed.length > 0
-          ? `In ${plural(failed.length, 'of the ' + n + ' start years', 'of the ' + n + ' start years')} the floor of ${money(floor)} could not be paid at some point.`
+          ? `In ${plural(failed.length, 'of the ' + n + ' start years', 'of the ' + n + ' start years')} the base of ${money(floor)} could not be paid at some point.`
           : touched.length > 0
-            ? `In ${touched.length} of the ${n} start years spending fell to the floor of ${money(floor)}, but the floor was always paid.`
-            : `In none of the ${n} start years did spending fall to the floor of ${money(floor)}.`,
+            ? `In ${touched.length} of the ${n} start years spending fell to the base of ${money(floor)}, but the base was always paid.`
+            : `In none of the ${n} start years did spending fall to the base of ${money(floor)}.`,
       );
     }
     else if (risk.lowestSpend) {
       if (!app.combined) bits.push(ranOut.length > 0 ? `In ${ranOut.length} of the ${n} start years the money would have run out.` : `In none of the ${n} start years would the money have run out.`);
-      bits.push(`${app.combined ? 'With the floor off, no start year can fail; the' : 'The'} ${lowAfter ? 'least paid in a year after that' : 'lowest single year'} was ${money(risk.lowestSpend.value, 100)}${risk.lowestSpend.startYear !== null ? `, in the ${risk.lowestSpend.startYear} start year` : ''}.`);
+      bits.push(`${app.combined ? 'With the base off, no start year can fail; the' : 'The'} ${lowAfter ? 'least paid in a year after that' : 'lowest single year'} was ${money(risk.lowestSpend.value, 100)}${risk.lowestSpend.startYear !== null ? `, in the ${risk.lowestSpend.startYear} start year` : ''}.`);
     }
     if (cut) bits.push(`The sharpest one-year cut was ${percent(cut.share, 0)}${cutYear ? `, in ${cutYear}` : ''}.`);
     return bits.join(' ') || `${n} start years tested.`;
@@ -95,8 +95,8 @@
     { key: 'average', label: 'Whole plan, average', format: m },
     ...(floor > 0
       ? [
-          { key: 'floorYears', label: 'Years at the floor' },
-          { key: 'failedYears', label: 'Years the floor was not paid' },
+          { key: 'floorYears', label: 'Years at the base' },
+          { key: 'failedYears', label: 'Years the base was not paid' },
         ]
       : []),
     ...(shockOn ? [{ key: 'shock', label: 'Shock years' }] : []),
@@ -112,7 +112,7 @@
       <dl class="facts">
         {#if floor > 0}
           <div class="fact">
-            <dt>Could not pay the floor</dt>
+            <dt>Could not pay the base</dt>
             {#if failed.length > 0}
               <dd class="v bad"><span aria-hidden="true">×&nbsp;</span>{failed.length} of {n} start years</dd>
               <dd class="note">
@@ -126,9 +126,9 @@
             {/if}
           </div>
           <div class="fact">
-            <dt>Fell to the floor</dt>
+            <dt>Fell to the base</dt>
             <dd class="v">{touched.length} of {n} start years</dd>
-            <dd class="note">{touched.length > 0 ? `${plural(risk.floorYears, 'year')} at the floor in all, ${plural(Math.max(...touched.map((t) => t.years)), 'year')} at most in one start year.` : 'Spending stayed above the floor in every start year.'}</dd>
+            <dd class="note">{touched.length > 0 ? `${plural(risk.floorYears, 'year')} at the base in all, ${plural(Math.max(...touched.map((t) => t.years)), 'year')} at most in one start year.` : 'Spending stayed above the base in every start year.'}</dd>
           </div>
         {/if}
         <div class="fact">
@@ -189,7 +189,7 @@
       <h3 class="sub">Every start year</h3>
       <p class="small">
         Each cell is one start year, shaded by the lowest yearly spending it reached, compared with this year’s figure of {money(reference, 100)}.
-        {#if floor > 0}A dot marks a start year that fell to the floor; a cross, one that could not pay it.{/if} Select a year to show it in the replay below and in the picture at the top.
+        {#if floor > 0}A dot marks a start year that fell to the base; a cross, one that could not pay it.{/if} Select a year to show it in the replay below and in the picture at the top.
       </p>
       <StartYearStrip starts={d.starts} {floor} {reference} selected={results.replayYear} onpick={(y) => (results.replayYear = y)} {shockOn} />
       <DataTable caption="Each start year, today’s dollars" columns={cols} {rows} />

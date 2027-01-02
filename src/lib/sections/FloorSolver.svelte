@@ -72,9 +72,9 @@
           {#if safe.value !== null && safe.value > 0}
             <p class="small">
               {#if margin !== null}
-                {#if margin > 0.5}Your floor of {money(floor)} is {money(margin)} below it.{:else if margin < -0.5}Your floor of {money(floor)} is {money(-margin)} above it, so
+                {#if margin > 0.5}Your base of {money(floor)} is {money(margin)} below it.{:else if margin < -0.5}Your base of {money(floor)} is {money(-margin)} above it, so
                   in at least one past start year it could not have been paid.{:else}Your floor is at that edge.{/if}
-              {:else}The floor is off at the moment.{/if}
+              {:else}The base is off at the moment.{/if}
               {#if safe.atUpperBound}The search stopped at its upper limit, so the true figure may be higher.{/if}
             </p>
             <button type="button" class="button" onclick={useIt} disabled={app.plan.floorOn && Math.abs(floor - safe.value) < 0.5}>Use this floor</button>
@@ -92,7 +92,7 @@
       <div class="answer">
         <h3>Portfolio a floor would need</h3>
         <div class="field-wrap">
-          <MoneyField label="Floor to test" unit="a year, today’s dollars" bind:value={target} bind:message={targetMsg} min={1000} max={1e8} />
+          <MoneyField label="Base to test" unit="a year, today’s dollars" bind:value={target} bind:message={targetMsg} min={1000} max={1e8} />
         </div>
         {#if need && Math.abs(need.floor - target) < 0.5}
           {#if need.result.value !== null}
@@ -105,7 +105,7 @@
             </p>
           {:else}
             <p class="big">Not found</p>
-            <p class="small">No portfolio in the search range paid this floor in every past start year, usually because the floor is large next to the plan’s income.</p>
+            <p class="small">No portfolio in the search range paid this base in every past start year, usually because the base is large next to the plan’s income.</p>
           {/if}
           <p class="small caveat">The same caveat applies: the past start years are few and overlapping, and the future can be worse.</p>
         {:else}

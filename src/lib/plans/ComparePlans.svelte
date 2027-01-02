@@ -75,8 +75,8 @@
     return [
       lifetime === null ? '—' : moneyHero(lifetime),
       low ? `${moneyHero(low.value)}${low.startYear !== null ? ` (${low.startYear} start)` : ''}` : '—',
-      sim.floor > 0 ? `${sim.risk.floorTouches.length} of ${sim.windows}` : 'no floor',
-      sim.floor > 0 ? `${sim.risk.failed.length} of ${sim.windows}` : 'no floor',
+      sim.floor > 0 ? `${sim.risk.floorTouches.length} of ${sim.windows}` : 'no base',
+      sim.floor > 0 ? `${sim.risk.failed.length} of ${sim.windows}` : 'no base',
       `${money(sim.endBalances.p50, 1000)} (10th percentile ${money(sim.endBalances.p10, 1000)})`,
     ];
   }
@@ -97,8 +97,8 @@
       { label: 'A month', a: money(a.spend / 12, 10), b: money(b.spend / 12, 10) },
       { label: 'Median lifetime spending', a: sa[0] ?? wait, b: sb[0] ?? wait, note: 'Average yearly spending over the whole plan, for the middle start year.' },
       { label: 'Lowest year in the past', a: sa[1] ?? wait, b: sb[1] ?? wait },
-      { label: 'Start years that touched the floor', a: sa[2] ?? wait, b: sb[2] ?? wait },
-      { label: 'Start years where the floor could not be paid', a: sa[3] ?? wait, b: sb[3] ?? wait },
+      { label: 'Start years that touched the base', a: sa[2] ?? wait, b: sb[2] ?? wait },
+      { label: 'Start years where the base could not be paid', a: sa[3] ?? wait, b: sb[3] ?? wait },
       { label: 'Balance at the plan-to age (median)', a: sa[4] ?? wait, b: sb[4] ?? wait },
     ];
   });

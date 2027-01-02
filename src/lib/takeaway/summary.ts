@@ -20,7 +20,7 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
 
   let first = `At ${ages} with ${money(plan.portfolio, 1000)}, the rule suggests spending about ${moneyHero(r.spend)} this year`;
   if (t.floor <= 0) {
-    first += ', all of it a bonus that moves with markets, because the plan has no floor.';
+    first += ', all of it a bonus that moves with markets, because the plan sets no base.';
   } else if (r.status === 'shock' && r.bonusShare <= 0) {
     first += `: the ${moneyHero(r.base)} base only. Last year’s fall was large enough that none of the ${moneyHero(r.bonus)} bonus is paid this year.`;
   } else if (r.status === 'shock') {
@@ -29,7 +29,7 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
     first += `: a ${moneyHero(r.base)} base, plus ${moneyHero(bonusPaid)}, which is ${percentShort(r.bonusShare, 0)} of a ${moneyHero(r.bonus)} bonus, because the portfolio fell sharply the year before last.`;
   } else {
     const lim = plan.cutLimit.on ? `, though the limit on cuts keeps a fall from one year to the next to ${percentShort(plan.cutLimit.maxCut, 0)} or less while the money lasts` : '';
-    first += `: a ${moneyHero(r.base)} base and a ${moneyHero(bonusPaid)} bonus. The whole figure can fall after a bad year${lim}; only the ${moneyHero(t.floor)} floor holds, and only as long as the money lasts.`;
+    first += `: a ${moneyHero(r.base)} base and a ${moneyHero(bonusPaid)} bonus. The whole figure can fall after a bad year${lim}; the base is meant to stay level, and it does so only as long as the money lasts.`;
   }
   parts.push(first);
   const c = r.cutLimit;
@@ -69,8 +69,8 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
     if (t.floor > 0) {
       const touched = risk.floorTouches.length;
       const failed = risk.failed.length;
-      hist += `, spending would have fallen to the ${moneyHero(t.floor)} floor in ${count(touched, 'start year', 'start years')}`;
-      hist += failed === 0 ? ' and the floor would always have been paid' : `, and the floor could not have been paid in ${failed}`;
+      hist += `, spending would have fallen to the ${moneyHero(t.floor)} base in ${count(touched, 'start year', 'start years')}`;
+      hist += failed === 0 ? ' and the base would always have been paid' : `, and the base could not have been paid in ${failed}`;
     }
     if (risk.largestCut) {
       const where = risk.largestCut.startYear !== null ? ` (the ${risk.largestCut.startYear} start, at age ${risk.largestCut.age})` : '';

@@ -34,7 +34,7 @@
   /** What counts as succeeding. A strategy that only spends a share of what is left cannot fail. */
   const test = $derived.by(() => {
     const until = `every year to age ${app.plan.person1.age + planHorizon(app.plan)}`;
-    if (paths && paths.floor > 0) return `Success means the floor of ${money(paths.floor)} was paid ${until}.`;
+    if (paths && paths.floor > 0) return `Success means the base of ${money(paths.floor)} was paid ${until}.`;
     if (!paths || paths.rule === 'vpw' || paths.rule === 'combined') return 'This cannot run out: it spends a share of what is left. Judge it by its lowest year.';
     return `Success means ${paths.rule === 'fixed' ? 'the full amount' : 'what the strategy asked for'} was paid ${until}.`;
   });

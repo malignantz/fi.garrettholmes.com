@@ -22,8 +22,8 @@ describe('replay summary', () => {
       i === 3 ? { ...r, failed: true, spendActual: 10_000 } : { ...r, failed: false, status: 'normal' as const, spendActual: i === 4 ? 30_000 : 50_000 },
     );
     const s = replaySummary({ ...p, rows } as PathResult, 30_000);
-    expect(s).toContain('the floor could not be paid in 1 year (1903)');
-    expect(s).toContain('at the floor in 1 year');
+    expect(s).toContain('the base could not be paid in 1 year (1903)');
+    expect(s).toContain('at the base in 1 year');
     expect(s).toContain('fell to $10,000 by 1903');
     expect(s).not.toContain('shock');
   });

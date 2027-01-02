@@ -10,7 +10,7 @@ describe('plain-language summary', () => {
     const s = plainSummary(plan, t, null);
     expect(s).toContain(`At 40 with $1,000,000, the rule suggests spending about ${moneyHero(t.result.spend)} this year`);
     expect(s).toContain(`${moneyHero(t.result.base)} base and a`);
-    expect(s).toContain(`only the ${moneyHero(t.floor)} floor holds`);
+    expect(s).toContain(`${moneyHero(t.result.bonus)} bonus`);
     expect(s).not.toMatch(/base that holds/);
     expect(s).toContain('Social Security of $1,800 a month from 67, counted at 80%');
     expect(s).not.toMatch(/\b(will|safe|guaranteed)\b/i);
@@ -58,7 +58,7 @@ describe('plain-language summary', () => {
     const s = plainSummary(plan, t, sim);
     expect(s).toContain('81 past start years from 1881 to 1961');
     expect(s).toContain('1 start year');
-    expect(s).toContain('the floor would always have been paid');
+    expect(s).toContain('the base would always have been paid');
     expect(s).toContain('thin evidence');
   });
 });

@@ -23,10 +23,10 @@ export function ruleText(rule: RuleName, rate: number): RuleText {
       return {
         name: 'Base & Bonus',
         pick: 'Base & Bonus',
-        line: 'Worked out again every year from what is left, with a floor under it.',
+        line: 'Worked out again every year from what is left, with a level base under it.',
         short: 'Base & Bonus',
-        what: 'Each year, spending is worked out again from the portfolio, outside income and the years left, and never set below the floor while the money lasts. It is shown as a steadier base and a bonus on top; with the shock rule off the split names the parts and does not change the amount.',
-        strength: 'Keeps a floor while spending more when markets allow.',
+        what: 'Each year, spending is worked out again from the portfolio, outside income and the years left, and never set below the base while the money lasts. The base is the most that was paid in every past start year; the bonus is the rest, and varies.',
+        strength: 'Keeps a level base while spending more when markets allow.',
         weakness: 'Spending can drop sharply in one year when the balance falls.',
       };
     case 'fixed':
@@ -67,7 +67,7 @@ export function ruleText(rule: RuleName, rate: number): RuleText {
         short: 'VPW',
         what: `Take a percentage of each year’s balance that rises with age, worked out to age ${DEFAULT_VPW.toAge} and never above ${percentShort(DEFAULT_VPW.maxRate, 0)}.`,
         strength: 'Cannot run out and tends to use the money fully.',
-        weakness: 'Spending moves with every market swing and has no floor.',
+        weakness: 'Spending moves with every market swing and has no base.',
       };
   }
 }

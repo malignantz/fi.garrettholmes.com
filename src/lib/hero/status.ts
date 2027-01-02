@@ -70,7 +70,7 @@ function statusBase(r: ThisYearResult, plan: Plan, mode: Mode, floor: number): S
   }
   const lim = plan.cutLimit.on ? ` (by at most ${percentShort(plan.cutLimit.maxCut, 0)} from last year’s, with the limit on cuts)` : '';
   if (!plan.floorOn || floor <= 0) {
-    return { title: 'A normal year.', body: `With no floor there is no base, so the whole amount flexes with markets${lim}.` };
+    return { title: 'A normal year.', body: `This plan sets no base, so the whole amount flexes with markets${lim}.` };
   }
   if (!plan.shock.on) {
     return {

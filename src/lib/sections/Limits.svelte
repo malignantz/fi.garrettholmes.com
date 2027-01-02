@@ -45,8 +45,8 @@
         <summary>{p.stockShare >= 0.999 ? 'This plan holds 100% stocks, which is aggressive.' : `This plan holds ${percentShort(1 - p.stockShare, 0)} in bonds.`}</summary>
         <p>
       {#if app.combined}With Base & Bonus, holding 20–40% US bonds would have made the largest one-year cuts in spending smaller in the past, but it lowered
-      typical lifetime spending by 10–25% and did not make the floor more secure. Spending a little less while staying in stocks
-      protected the floor better.{/if} Bonds suit you if big swings in yearly spending would lead you to sell or give up the plan. The bond
+      typical lifetime spending by 10–25% and did not make the base more secure. Spending a little less while staying in stocks
+      protected the base better.{/if} Bonds suit you if big swings in yearly spending would lead you to sell or give up the plan. The bond
       history here is US only, and US bonds lost more than half their value after inflation from 1941 to 1981.
         </p>
       </details>
@@ -114,7 +114,7 @@
       <details open>
         <summary>The future can be worse than any past start year.</summary>
         <p>
-      “Never failed” here means only that no past start year {(sim?.floor ?? 0) > 0 ? 'would have run below the floor' : 'would have run out of money'}, {ssCondition(p)}. The return haircut under “What if the future is worse” shows
+      “Never failed” here means only that no past start year {(sim?.floor ?? 0) > 0 ? 'would have run below the base' : 'would have run out of money'}, {ssCondition(p)}. The return haircut under “What if the future is worse” shows
       what a worse future would do.
         </p>
       </details>
