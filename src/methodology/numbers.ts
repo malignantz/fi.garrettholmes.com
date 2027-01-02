@@ -1,7 +1,7 @@
 // Every figure the methodology page computes rather than quotes. It runs the engine on the
 // default plan, so the worked example cannot drift from the code: when a default changes, the
 // page changes with it. Quoted research figures live in the components, each with its source file.
-import { defaultPlan, effectiveFloor, planSimulate, planThisYear, resolveFloor } from '../engine/plan';
+import { defaultPlan, effectiveFloor, planSimulate, planThisYear, resolveFloor, ssMonthly } from '../engine/plan';
 import type { Plan } from '../engine/plan';
 import { DEFAULT_SHOCK, MIN_YEARS_LEFT, RETURN_CONSTANTS } from '../engine/defaults';
 import { MARKET_DEFAULTS } from '../engine/market';
@@ -34,7 +34,7 @@ export function workedExample(year: number): WorkedExample {
     plan,
     year,
     floor: effectiveFloor(plan),
-    ssYearly: ss.mode === 'known' ? 12 * ss.monthlyBenefitAtClaim * ss.countedShare : 0,
+    ssYearly: 12 * ssMonthly(plan, 'person1') * ss.countedShare,
     ssStartsIn: ss.claimAge - plan.person1.age,
     ssEndsIn: t.H - 1,
     t,

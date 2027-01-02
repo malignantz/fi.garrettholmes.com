@@ -12,6 +12,7 @@ import { MARKET_DEFAULTS } from './market';
 import type { MarketDefaults } from './market';
 import { replayStartYear, simulateFixed, simulateHistorical } from './simulate';
 import { highestSafeFloor, portfolioForFloor } from './solvers';
+import { benefitFromPortfolio, DEFAULT_SAVINGS_RATE, type FromPortfolioResult } from './ss/fromPortfolio';
 import { thisYear } from './thisYear';
 import type {
   AgePercentiles,
@@ -46,14 +47,20 @@ export interface PersonPlan {
 }
 
 export interface SocialSecurityPlan {
-  /** 'none': no benefit; 'known': the monthly figure below (from the SS module or typed in). */
-  mode: 'none' | 'known';
+  /**
+   * 'none': no benefit; 'known': the monthly figure below (from the SS module or typed in);
+   * 'estimated': worked out from the portfolio and savingsRate (ss/fromPortfolio.ts). Read the
+   * figure in use with ssMonthly, never from monthlyBenefitAtClaim alone.
+   */
+  mode: 'none' | 'known' | 'estimated';
   /** Monthly benefit at the claiming age, today's dollars. Only this figure is stored, never an earnings record. */
   monthlyBenefitAtClaim: number;
   /** Claiming age (whole years, 62..70). */
   claimAge: number;
   /** Share of the benefit counted on (0..1); default 0.8. */
   countedShare: number;
+  /** Share of past pay saved each year, for 'estimated' (decimal, default 0.4). */
+  savingsRate: number;
 }
 
 export interface IncomeRow {
@@ -216,6 +223,7 @@ export const PLAN_LIMITS = Object.freeze({
   taxRate: [0, 0.9],
   monthlyBenefit: [0, 20000],
   claimAge: [62, 70],
+  savingsRate: [0.05, 0.8],
   incomeAmount: [-1e8, 1e8],
   incomeAge: [0, 130],
   oneOffAmount: [-1e10, 1e10],
@@ -229,7 +237,7 @@ export const PLAN_LIMITS = Object.freeze({
 } as const);
 
 function defaultSocialSecurity(): SocialSecurityPlan {
-  return { mode: 'none', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8 };
+  return { mode: 'none', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8, savingsRate: DEFAULT_SAVINGS_RATE };
 }
 
 /**
@@ -270,7 +278,7 @@ export function defaultPlan(currentYear: number, market: MarketDefaults = MARKET
     haircut: 0,
     taxRate: 0,
     socialSecurity: {
-      person1: { mode: 'known', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8 },
+      person1: { mode: 'known', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8, savingsRate: DEFAULT_SAVINGS_RATE },
       person2: defaultSocialSecurity(),
     },
     otherIncome: [],
@@ -393,10 +401,11 @@ function sanitizeSs(f: Fixer, raw: unknown, field: string, dflt: SocialSecurityP
     return { ...dflt };
   }
   return {
-    mode: f.pick(raw.mode, `${field}.mode`, ['none', 'known'] as const, dflt.mode),
+    mode: f.pick(raw.mode, `${field}.mode`, ['none', 'known', 'estimated'] as const, dflt.mode),
     monthlyBenefitAtClaim: f.num(raw.monthlyBenefitAtClaim, `${field}.monthlyBenefitAtClaim`, dflt.monthlyBenefitAtClaim, PLAN_LIMITS.monthlyBenefit),
     claimAge: f.num(raw.claimAge, `${field}.claimAge`, dflt.claimAge, PLAN_LIMITS.claimAge, { int: true }),
     countedShare: f.num(raw.countedShare, `${field}.countedShare`, dflt.countedShare, PLAN_LIMITS.share),
+    savingsRate: f.num(raw.savingsRate, `${field}.savingsRate`, dflt.savingsRate, PLAN_LIMITS.savingsRate),
   };
 }
 
@@ -651,6 +660,39 @@ export interface PlanStreams {
   warnings: PlanWarning[];
 }
 
+/** The estimate behind 'estimated' mode. In a couple each person is taken to have saved half. */
+export function ssFromPortfolio(plan: Plan, who: 'person1' | 'person2'): FromPortfolioResult | null {
+  const person = plan[who];
+  const s = plan.socialSecurity[who];
+  if (!person) return null;
+  return benefitFromPortfolio({
+    portfolio: plan.person2 ? plan.portfolio / 2 : plan.portfolio,
+    age: person.age,
+    currentYear: plan.currentYear,
+    claimAge: s.claimAge,
+    savingsRate: s.savingsRate,
+  });
+}
+
+/** Monthly benefit in use at the claiming age, before the share counted; 0 when there is none. */
+export function ssMonthly(plan: Plan, who: 'person1' | 'person2'): number {
+  const s = plan.socialSecurity[who];
+  if (!plan[who] || s.mode === 'none') return 0;
+  return s.mode === 'estimated' ? (ssFromPortfolio(plan, who)?.monthly ?? 0) : s.monthlyBenefitAtClaim;
+}
+
+/**
+ * The plan with any estimated benefit written in as a figure. For questions that change the
+ * portfolio: a fall in the market does not change a benefit already earned.
+ */
+export function withSsFixed(plan: Plan): Plan {
+  const fix = (who: 'person1' | 'person2'): SocialSecurityPlan => {
+    const s = plan.socialSecurity[who];
+    return s.mode === 'estimated' ? { ...s, mode: 'known', monthlyBenefitAtClaim: ssMonthly(plan, who) } : s;
+  };
+  return { ...plan, socialSecurity: { person1: fix('person1'), person2: fix('person2') } };
+}
+
 /** Income and one-off arrays of length H0 + 10 (the 10-year minimum looks that far ahead). */
 export function planStreams(plan: Plan): PlanStreams {
   const H0 = planHorizon(plan);
@@ -662,10 +704,10 @@ export function planStreams(plan: Plan): PlanStreams {
   for (let i = 0; i < 2; i++) {
     const person = people[i];
     const s = ss[i];
-    if (!person || s.mode !== 'known') continue;
+    if (!person || s.mode === 'none') continue;
     recurring.push({
       label: `Social Security (person ${i + 1})`,
-      values: streamValues(12 * s.monthlyBenefitAtClaim, s.countedShare, person.age, s.claimAge, null, len),
+      values: streamValues(12 * ssMonthly(plan, i === 0 ? 'person1' : 'person2'), s.countedShare, person.age, s.claimAge, null, len),
     });
   }
   let incomeNominal: number[] | undefined;

@@ -10,8 +10,11 @@ import {
   planToEngine,
   PLAN_VERSION,
   sanitizePlan,
+  resolveFloor,
   sensitivity,
+  ssMonthly,
   validatePlan,
+  withSsFixed,
 } from './plan';
 import type { Plan } from './plan';
 import type { ReturnsData } from './types';
@@ -43,7 +46,7 @@ describe('defaultPlan', () => {
     expect(p.shock.on).toBe(false);
     expect(p.shock.variant).toBe('graduated');
     expect(p.shock.basis).toBe('nominal');
-    expect(p.socialSecurity.person1).toEqual({ mode: 'known', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8 });
+    expect(p.socialSecurity.person1).toEqual({ mode: 'known', monthlyBenefitAtClaim: 1800, claimAge: 67, countedShare: 0.8, savingsRate: 0.4 });
     expect(effectiveFloor(p)).toBe(30000);
     expect(p.taxRate).toBe(0);
     expect(p.bondReturn).toBe(0.02);
@@ -170,8 +173,8 @@ describe('plan -> engine conversion', () => {
   it('person 2 Social Security is dated by person 2 age', () => {
     const p = plan({ person1: { age: 60, planToAge: 95 }, person2: { age: 55, planToAge: 100 } });
     p.socialSecurity = {
-      person1: { mode: 'known', monthlyBenefitAtClaim: 2000, claimAge: 67, countedShare: 0.8 },
-      person2: { mode: 'known', monthlyBenefitAtClaim: 1000, claimAge: 62, countedShare: 1 },
+      person1: { mode: 'known', monthlyBenefitAtClaim: 2000, claimAge: 67, countedShare: 0.8, savingsRate: 0.4 },
+      person2: { mode: 'known', monthlyBenefitAtClaim: 1000, claimAge: 62, countedShare: 1, savingsRate: 0.4 },
     };
     const s = planStreams(p);
     expect(s.recurring.map((x) => x.label)).toEqual(['Social Security (person 1)', 'Social Security (person 2)']);
@@ -358,7 +361,7 @@ describe('sanitizePlan on bad data', () => {
     expect(p.shock.variant).toBe('graduated');
     expect(p.shock.basis).toBe('nominal');
     expect(p.shock.deep).toBe(0.4);
-    expect(p.socialSecurity.person1).toEqual({ mode: 'known', monthlyBenefitAtClaim: 20000, claimAge: 70, countedShare: 1 });
+    expect(p.socialSecurity.person1).toEqual({ mode: 'known', monthlyBenefitAtClaim: 20000, claimAge: 70, countedShare: 1, savingsRate: 0.4 });
     expect(p.otherIncome.length).toBe(1);
     expect(p.otherIncome[0].person).toBe(1);
     expect(p.oneOffs).toEqual([]);
@@ -373,5 +376,60 @@ describe('sanitizePlan on bad data', () => {
     expect(sanitizePlan(s).plan.currentYear).toBe(2026);
     expect(sanitizePlan(s, 2028).plan.currentYear).toBe(2028);
     expect(sanitizePlan(s).plan.portfolio).toBe(1234);
+  });
+});
+
+describe('Social Security estimated from the portfolio', () => {
+  const estimated = (over: Partial<Plan> = {}): Plan => {
+    const p = plan(over);
+    for (const who of ['person1', 'person2'] as const) p.socialSecurity[who] = { ...p.socialSecurity[who], mode: 'estimated' };
+    return p;
+  };
+
+  it('goes into the plan as income from the claiming age, at the share counted', () => {
+    const p = estimated();
+    const monthly = ssMonthly(p, 'person1');
+    expect(monthly).toBeGreaterThan(1400);
+    expect(monthly).toBeLessThan(1600);
+    const s = planStreams(p);
+    expect(s.income[26]).toBe(0);
+    expect(s.income[27]).toBeCloseTo(12 * monthly * 0.8, 6);
+    expect(ssMonthly(p, 'person2')).toBe(0);
+  });
+
+  it('takes each of a couple to have saved half', () => {
+    const two = estimated({ portfolio: 2_000_000, person2: { age: 40, planToAge: 100 } });
+    expect(ssMonthly(two, 'person1')).toBe(ssMonthly(estimated(), 'person1'));
+    expect(ssMonthly(two, 'person2')).toBe(ssMonthly(two, 'person1'));
+  });
+
+  it('can be held still while the portfolio changes', () => {
+    const p = estimated();
+    const before = ssMonthly(p, 'person1');
+    expect(ssMonthly({ ...p, portfolio: 500_000 }, 'person1')).toBeLessThan(before);
+    expect(ssMonthly({ ...withSsFixed(p), portfolio: 500_000 }, 'person1')).toBe(before);
+  });
+
+  it('reads plans saved before it existed without a repair', () => {
+    const old = JSON.parse(JSON.stringify(plan()));
+    delete old.socialSecurity.person1.savingsRate;
+    delete old.socialSecurity.person2.savingsRate;
+    const { plan: q, warnings } = sanitizePlan(old, 2027);
+    expect(q.socialSecurity.person1.savingsRate).toBe(0.4);
+    expect(warnings).toEqual([]);
+  });
+});
+
+describe('resolveFloor', () => {
+  const data = returns as unknown as ReturnsData;
+  it('works the base out when none is entered', () => {
+    const r = resolveFloor(defaultPlan(2027, PINNED), data);
+    expect(effectiveFloor(r)).toBe(31_500);
+  });
+  it('leaves the reader’s own figure, and a base that is off, alone', () => {
+    const own = plan({ floorFollowsPortfolio: false, floor: 20_000 });
+    expect(resolveFloor(own, data)).toEqual(own);
+    const off = plan({ floorOn: false });
+    expect(resolveFloor(off, data)).toEqual(off);
   });
 });

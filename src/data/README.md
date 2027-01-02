@@ -32,6 +32,13 @@ quoted with credit and a link as its terms allow, entered by hand), the Federal 
 (TIPS yield) and the US Bureau of Labor Statistics (inflation). No Creative Commons licence applies
 to this file; the Siblis figure stays under Siblis's terms of use.
 
+## `savings-returns.json`: worked out from Shiller's data
+
+Nominal yearly total returns of US stocks from 1951, used only to estimate past pay from a portfolio.
+Worked out by `research/savings_returns.py` from Robert J. Shiller's online data
+(https://shillerdata.com), which carries no stated licence; it is used with credit, and this notice
+does not claim to license it. It contains nothing from the JST database.
+
 ## `ssa.json`: public domain
 
 Tables published by the US Social Security Administration (average wage index, taxable maximum,

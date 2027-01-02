@@ -244,3 +244,16 @@ changes are in `CHANGELOG.md`.
   many start years paid it next to it and the same figure with returns a point a year lower, because
   the maximum has no margin by construction. A typed figure is still possible under the assumptions,
   and then the success percentage leads as in D51, as it does for every other strategy.
+- **D53. Social Security can be estimated from the portfolio**, as a third choice beside "None" and a
+  typed figure. Garrett's idea: pay and past returns are known well enough that a balance and a high
+  savings rate (40%) imply a career, and the taxable maximum limits the error. Tested before building
+  (`docs/research/ss-from-portfolio.md`): conservative for nearly everyone who saved 30% or less, too
+  low from about 50, zero under ten years of work. The savings rate can be changed, because it removes
+  most of the error. It is not the default, and no earlier result changes. The estimate is held still
+  where a check changes the portfolio, since a market fall does not change a benefit already earned.
+- **Known gap in D52 (open).** With a small portfolio and Social Security years away, the worked-out base
+  is $0 (default plan at 40: under about $500,000), though the same portfolio with no Social Security
+  counted would have carried about 2.8% a year. The rule's total includes the value of the later
+  benefit, so the bonus spends the portfolio down before the benefit starts. The page says so and
+  suggests turning Social Security off. The fix would be a change to the rule: never pay a bonus
+  that the base will need before later income begins.

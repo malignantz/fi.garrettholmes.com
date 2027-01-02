@@ -3,6 +3,7 @@ import { DEFAULT_SHOCK } from '../../engine/defaults';
 import { effectiveFloor } from '../../engine/plan';
 import type { Plan } from '../../engine/plan';
 import { decimal, money, percentShort } from '../format';
+import { ssWords } from '../ss/words';
 
 export interface InputDifference {
   /** Stable key. */
@@ -47,9 +48,7 @@ export function shockWords(p: Plan): string {
 
 function ss(p: Plan, who: 'person1' | 'person2'): string {
   if (who === 'person2' && !p.person2) return 'no second person';
-  const s = p.socialSecurity[who];
-  if (s.mode !== 'known') return 'none';
-  return `${money(s.monthlyBenefitAtClaim)} a month from ${s.claimAge}, counted at ${percentShort(s.countedShare, 0)}`;
+  return ssWords(p, who);
 }
 
 function incomeRows(p: Plan): string {

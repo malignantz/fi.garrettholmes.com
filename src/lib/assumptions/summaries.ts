@@ -1,7 +1,8 @@
 // The line under each assumptions group's label: its current value, in words.
 import { effectiveFloor, planHorizon } from '../../engine/plan';
-import type { FloorSource, Plan, SocialSecurityPlan } from '../../engine/plan';
+import type { FloorSource, Plan } from '../../engine/plan';
 import { money, moneyCompact, percentShort, years } from '../format';
+import { ssWords } from '../ss/words';
 
 export function peopleSummary(p: Plan): string {
   const h = years(planHorizon(p));
@@ -32,14 +33,9 @@ export function floorSummary(p: Plan, source: FloorSource, known = true): string
   return parts.join(' · ');
 }
 
-function ssOne(s: SocialSecurityPlan): string {
-  if (s.mode === 'none') return 'none';
-  return `${money(s.monthlyBenefitAtClaim)} a month from ${s.claimAge}, counted at ${percentShort(s.countedShare, 0)}`;
-}
-
 export function ssSummary(p: Plan): string {
-  if (!p.person2) return ssOne(p.socialSecurity.person1);
-  return `you: ${ssOne(p.socialSecurity.person1)}; partner: ${ssOne(p.socialSecurity.person2)}`;
+  if (!p.person2) return ssWords(p, 'person1');
+  return `you: ${ssWords(p, 'person1')}; partner: ${ssWords(p, 'person2')}`;
 }
 
 export function incomeSummary(p: Plan): string {

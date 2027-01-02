@@ -28,6 +28,8 @@ export {
 export type { FullRetirementAge, ClaimingAdjustment, KnownBenefitInput, KnownBenefitResult } from './claiming';
 
 export { quickEstimate } from './quick';
+export { benefitFromPortfolio, DEFAULT_SAVINGS_RATE, FIRST_WORK_AGE } from './fromPortfolio';
+export type { FromPortfolioInput, FromPortfolioResult } from './fromPortfolio';
 export type { QuickInput, QuickResult } from './quick';
 
 export { defaultTables } from './tables';

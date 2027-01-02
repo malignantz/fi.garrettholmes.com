@@ -1,6 +1,7 @@
 // The plain-language summary of a plan: one paragraph the reader can copy. Built only from what
 // the page already shows; it says "could" and "would have", never "will" or "safe".
 import { lowestIsAfterRunningOut } from '../lowest';
+import { ssMonthly } from '../../engine/plan';
 import type { Plan, PlanThisYear } from '../../engine/plan';
 import type { SimBundle } from '../worker/protocol';
 import { money, moneyHero, percent, percentShort } from '../format';
@@ -47,11 +48,11 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
   parts.push(second);
 
   const income: string[] = [];
-  const ss = [plan.socialSecurity.person1, plan.socialSecurity.person2];
-  ss.forEach((s, i) => {
-    if (s.mode !== 'known' || (i === 1 && !plan.person2)) return;
+  (['person1', 'person2'] as const).forEach((person, i) => {
+    const s = plan.socialSecurity[person];
+    if (s.mode === 'none' || !plan[person]) return;
     const who = plan.person2 ? (i === 0 ? 'your' : 'your partner’s') : '';
-    income.push(`${who ? who + ' ' : ''}Social Security of ${money(s.monthlyBenefitAtClaim, 10)} a month from ${s.claimAge}, counted at ${percentShort(s.countedShare, 0)}`);
+    income.push(`${who ? who + ' ' : ''}Social Security of ${money(ssMonthly(plan, person), 10)} a month from ${s.claimAge}${s.mode === 'estimated' ? ' (estimated from the portfolio)' : ''}, counted at ${percentShort(s.countedShare, 0)}`);
   });
   const level = plan.otherIncome.filter((r) => !r.risesWithInflation).length;
   if (plan.otherIncome.length > 0) income.push(`${count(plan.otherIncome.length, 'other income row', 'other income rows')}${level ? ` (${level} not rising with inflation)` : ''}`);

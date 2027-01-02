@@ -8,14 +8,16 @@
   import PercentField from '../ui/PercentField.svelte';
   import Segmented from '../ui/Segmented.svelte';
   import SsPanel from '../ss/SsPanel.svelte';
-  import { PLAN_LIMITS } from '../../engine/plan';
+  import { PLAN_LIMITS, ssFromPortfolio } from '../../engine/plan';
+  import { money } from '../format';
   import { ssSummary } from './summaries';
 
   const p = $derived(app.plan);
   const people = $derived(p.person2 ? (['person1', 'person2'] as const) : (['person1'] as const));
   const modes = [
     { value: 'none' as const, label: 'None' },
-    { value: 'known' as const, label: 'Monthly benefit' },
+    { value: 'known' as const, label: 'I have a figure' },
+    { value: 'estimated' as const, label: 'Estimate it' },
   ];
 </script>
 
@@ -38,6 +40,37 @@
         max={PLAN_LIMITS.monthlyBenefit[1]}
         hint="The monthly amount at the claiming age below. The ssa.gov figure assumes you keep working to full retirement age, so it can be too high if you stop sooner."
       />
+    {:else if app.plan.socialSecurity[who].mode === 'estimated'}
+      {const est = $derived(ssFromPortfolio(p, who))}
+      <p class="estimate" aria-live="polite">
+        {#if est?.insured}
+          <strong>{money(est.monthly)} a month</strong> from {p.socialSecurity[who].claimAge}, in today’s dollars. {money(p.person2 ? p.portfolio / 2 : p.portfolio)}
+          saved by {p[who]?.age} at this rate takes pay of about {money(est.pay, 1000)} a year in today’s wages.
+        {:else}
+          <strong>$0 a month.</strong> A benefit takes about ten years of work, and the estimate starts work at 22.
+        {/if}
+      </p>
+      <PercentField
+        label="Share of pay you saved"
+        bind:value={app.plan.socialSecurity[who].savingsRate}
+        min={PLAN_LIMITS.savingsRate[0]}
+        max={PLAN_LIMITS.savingsRate[1]}
+        digits={0}
+        hint="On average since you started work. 40% is more than most people save, which keeps the estimate low. If you saved less, a lower figure here gives a larger benefit."
+      />
+      <Fold summary="How good is this estimate?">
+        <p class="field-note">
+          It assumes work every year from 22 until now, the same share of pay saved each year, and savings that grew with US stocks.
+          {#if p.person2}Each of you is taken to have saved half the portfolio.{/if} It stops at what you have already earned, with no future pay.
+        </p>
+        <p class="field-note">
+          For most people it is too low, and more so from about 50. It can be too high after a large inheritance, a few very good
+          investments, or saving more than the share above. Your earnings record from ssa.gov, below, is always better.
+          <a href="/methodology/#ss-estimate">How it was tested</a>.
+        </p>
+      </Fold>
+    {/if}
+    {#if app.plan.socialSecurity[who].mode !== 'none'}
       <div class="field-row">
         <NumberField
           label="Claiming age"
@@ -63,3 +96,19 @@
   {/each}
   <FutureMoneyNote compact />
 </Group>
+
+<style>
+  /* The line under the label is one or two lines on a phone: keep the buttons below it still. */
+  @media (max-width: 30rem) {
+    :global(#social-security[open] .group-value) {
+      min-height: 3em;
+    }
+  }
+  .estimate {
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+  }
+  .estimate strong {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

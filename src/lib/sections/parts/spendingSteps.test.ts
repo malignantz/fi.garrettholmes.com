@@ -19,7 +19,7 @@ describe('steps in the fixed rule’s line', () => {
   });
   it('names the income inside the spending figures', () => {
     const p = defaultPlan(2027);
-    p.socialSecurity.person1 = { mode: 'known', monthlyBenefitAtClaim: 1_000, claimAge: 67, countedShare: 0.8 };
+    p.socialSecurity.person1 = { mode: 'known', monthlyBenefitAtClaim: 1_000, claimAge: 67, countedShare: 0.8, savingsRate: 0.4 };
     expect(incomeWords(p)).toBe('Social Security of $9,600 a year from age 67 (80% of the full benefit)');
     p.otherIncome = [{ label: 'Pension', amount: 5_000, person: 1, startAge: p.person1.age, endAge: null, countedShare: 1, risesWithInflation: true }];
     expect(incomeWords(p)).toContain(' and Pension of $5,000 a year');

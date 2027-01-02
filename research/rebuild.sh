@@ -17,6 +17,7 @@ fi
 YALE=research/raw/shiller_yale/ie_data.xls
 [ -f "$YALE" ] || YALE=""
 $PY -I research/build_series.py research/raw/shiller/ie_data.xls research/raw/jst/JSTdatasetR6.xlsx $YALE
+$PY -I research/savings_returns.py research/raw/shiller/ie_data.xls src/data/savings-returns.json
 $PY -I -m pytest -q research/test_rule.py
 $PY -I research/claims_check.py
 $PY -I research/export_reference.py

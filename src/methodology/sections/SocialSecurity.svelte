@@ -26,9 +26,9 @@
 <section class="m-section" id="social-security" aria-labelledby="ss-h">
   <h2 id="ss-h">Social Security</h2>
   <p>
-    The calculator can work out a US Social Security retirement benefit three ways: from a figure on your SSA
-    statement, from your earnings record pasted from my Social Security, or from a quick estimate of years
-    worked and typical pay. Only the resulting monthly amount and claiming age go into the plan.
+    The calculator can work out a US Social Security retirement benefit four ways: from a figure on your SSA
+    statement, from your earnings record pasted from my Social Security, from a quick estimate of years
+    worked and typical pay, or from your portfolio. Only the resulting monthly amount and claiming age go into the plan.
   </p>
 
   <h3 id="ss-how">How the benefit is computed</h3>
@@ -80,13 +80,35 @@
     </p>
   {/if}
 
+  <h3 id="ss-estimate">Estimating it from the portfolio</h3>
+  <p>
+    “Estimate it” needs no record. It assumes pay that followed the national average wage from age 22 until now, with the
+    same share saved every year (40% unless changed) and invested in US stocks at the returns those years had. Only
+    one level of pay then gives today’s portfolio. That pay, capped each year at the taxable maximum, goes through
+    the same steps as a real record. In a couple, each person is taken to have saved half.
+  </p>
+  <p>
+    The high savings rate is there to keep the answer low: someone who saved less must have been paid more. In a test on
+    1,008 made-up careers for each savings rate (different ages, pay, starting ages and investment returns), the middle estimate was 38% of the true
+    benefit for people who had saved 10% of their pay, 61% at 20%, 79% at 30% and 93% at 40%. Among those who had
+    saved 40%, it was more than 5% too high in about one case in five, nearly all of them people whose investments had beaten US stocks.
+    Above 40% saved it was often too high, unless the reader raises the share.
+  </p>
+  <p>
+    Where it goes wrong: it is zero before about ten years of work; from about 50 it is often far too low, because long growth in the
+    market explains a large balance even with small pay; and a large inheritance can make it too high, though the taxable maximum
+    limits by how much. Because it follows the portfolio, it also moves from one year to the next, which a real benefit does not.
+    A record from ssa.gov is always better.
+  </p>
+
   <h3 id="ss-sources">Sources and checks</h3>
   <p>
     The tables (wage index, taxable maximum, bend points, cost-of-living increases, credits, retirement ages)
     were read from ssa.gov on {T.asOf} and are refreshed each autumn when SSA announces the new year’s figures.
     The engine reproduces, to the cent or dollar, SSA’s two worked examples for workers retiring in 2027, all
     160 published cells of SSA’s maximum-earner table for birth years from 1930, and SSA’s Online Calculator on
-    48 generated records. The paste formats accepted were informed by the public test cases of
+    48 generated records. The yearly US stock returns behind the portfolio estimate are worked out from
+    <a href="https://shillerdata.com" rel="noopener">Robert Shiller’s data</a>. The paste formats accepted were informed by the public test cases of
     <a href="https://ssa.tools/" rel="noopener">ssa.tools</a> (MIT licence), which is also a good tool for
     claiming-age and spousal questions; no code was copied from it.
   </p>

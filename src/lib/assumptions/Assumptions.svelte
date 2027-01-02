@@ -13,9 +13,10 @@
   import OneOffs from './OneOffs.svelte';
   import Taxes from './Taxes.svelte';
   import Stress from './Stress.svelte';
+  import { ssCounts } from '../ss/words';
 
   const p = $derived(app.plan);
-  const ss = $derived([p.socialSecurity.person1, ...(p.person2 ? [p.socialSecurity.person2] : [])].some((x) => x.mode !== 'none' && x.monthlyBenefitAtClaim > 0 && x.countedShare > 0));
+  const ss = $derived(ssCounts(p, 'person1') || ssCounts(p, 'person2'));
   const line = $derived(
     [
       `to age ${p.person1.planToAge}`,

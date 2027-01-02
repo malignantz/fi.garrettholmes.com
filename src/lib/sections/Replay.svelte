@@ -173,7 +173,7 @@
       <Legend
         items={[
           ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus paid' }] : [{ kind: 'compare' as const, label: 'Spending' }]),
-          ...(floor > 0 ? [{ kind: 'floor' as const, label: 'Base' }] : []),
+          ...(floor > 0 ? [{ kind: 'floor' as const, label: `Fixed costs ${money(floor)}` }] : []),
           ...(rows.some((r) => r.failed) ? [{ kind: 'bad' as const, label: floor > 0 ? '× Floor not paid' : '× Not paid in full' }] : []),
         ]}
       />

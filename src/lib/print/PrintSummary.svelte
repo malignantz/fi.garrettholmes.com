@@ -11,6 +11,7 @@
   import { RULE_VERSION, SITE_NAME, SITE_URL } from '../site';
   import { statusSentence } from '../hero/status';
   import { shockWords } from '../plans/diff';
+  import { ssWords } from '../ss/words';
   import { zeroTicks } from '../charts/scale';
   import { pastRecordWords, ssCondition } from '../caveat';
   import { futureMoney } from '../hero/futureMoney';
@@ -39,10 +40,9 @@
 
   const ss = $derived.by(() => {
     const out: string[] = [];
-    const list = [p.socialSecurity.person1, p.socialSecurity.person2];
-    list.forEach((s, i) => {
-      if (s.mode !== 'known' || (i === 1 && !p.person2)) return;
-      out.push(`${money(s.monthlyBenefitAtClaim)}/month from ${s.claimAge}, ${percentShort(s.countedShare, 0)} counted${p.person2 ? (i === 0 ? ' (you)' : ' (partner)') : ''}`);
+    (['person1', 'person2'] as const).forEach((who, i) => {
+      if (p.socialSecurity[who].mode === 'none' || !p[who]) return;
+      out.push(`${ssWords(p, who)}${p.person2 ? (i === 0 ? ' (you)' : ' (partner)') : ''}`);
     });
     return out.length ? out.join('; ') : 'none';
   });

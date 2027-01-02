@@ -1,7 +1,7 @@
 // The sensitivity strip: this year's figure under small changes to one input at a time, in pairs.
 // CAPE, plan-to age and Social Security share come from the engine's `sensitivity()`; the return,
 // fee, floor and portfolio tweaks are worked out here the same way (planThisYear on a copy).
-import { planThisYear, PLAN_LIMITS, sensitivity } from '../../../engine/plan';
+import { planThisYear, PLAN_LIMITS, sensitivity, ssMonthly, withSsFixed } from '../../../engine/plan';
 import type { Plan } from '../../../engine/plan';
 import { money, percentShort } from '../../format';
 
@@ -74,7 +74,7 @@ export function sensitivityStrip(plan: Plan, january: boolean): { spend: number;
   });
   add('planTo', 'Plan-to age', [sideFromEngine('planTo-95', 'To 95', planTo(95)), sideFromEngine('planTo-105', 'To 105', planTo(105))]);
 
-  const hasSS = plan.socialSecurity.person1.mode === 'known' || plan.socialSecurity.person2.mode === 'known';
+  const hasSS = ssMonthly(plan, 'person1') > 0 || ssMonthly(plan, 'person2') > 0;
   if (hasSS) {
     const share = (s: number) => (p: Plan): Plan => ({
       ...p,
@@ -101,15 +101,16 @@ export function sensitivityStrip(plan: Plan, january: boolean): { spend: number;
       [run(money(Math.max(0, f - 5000)), set(f - 5000)(plan)), run(money(f + 5000), set(f + 5000)(plan))],
       (s) => {
         const moved = s.some((x) => Math.abs(x.delta) >= 0.5);
-        const base = s.map((x) => `${money(x.base, 100)} with a ${x.label} floor`).join(' and ');
+        const base = s.map((x) => money(x.base, 100)).join(' or ');
         return moved
           ? `${defaultWords(s)} The base becomes ${base}.`
-          : `The total does not change: a floor sets how much of it is base. The base becomes ${base}.`;
+          : `The total does not change: the base only sets how much of it is fixed. The base becomes ${base}.`;
       },
     );
   }
 
-  add('portfolio', 'Portfolio', [run('20% lower', { ...plan, portfolio: plan.portfolio * 0.8 }), run('20% higher', { ...plan, portfolio: plan.portfolio * 1.2 })]);
+  const fixed = withSsFixed(plan);
+  add('portfolio', 'Portfolio', [run('20% lower', { ...fixed, portfolio: plan.portfolio * 0.8 }), run('20% higher', { ...fixed, portfolio: plan.portfolio * 1.2 })]);
 
   pairs.sort((a, b) => b.size - a.size);
   return { spend: own.spend, base: own.base, pairs };

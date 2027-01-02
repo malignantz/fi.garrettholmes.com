@@ -365,8 +365,8 @@ describe('the worker handler passes every plan field through', () => {
     p.haircut = 0.005;
     p.taxRate = 0.15;
     p.socialSecurity = {
-      person1: { mode: 'known', monthlyBenefitAtClaim: 2600, claimAge: 68, countedShare: 0.7 },
-      person2: { mode: 'known', monthlyBenefitAtClaim: 1400, claimAge: 64, countedShare: 0.9 },
+      person1: { mode: 'known', monthlyBenefitAtClaim: 2600, claimAge: 68, countedShare: 0.7, savingsRate: 0.25 },
+      person2: { mode: 'known', monthlyBenefitAtClaim: 1400, claimAge: 64, countedShare: 0.9, savingsRate: 0.5 },
     };
     p.otherIncome = [{ label: 'Pension', amount: 9000, person: 2, startAge: 60, endAge: 85, countedShare: 0.95, risesWithInflation: false }];
     p.assumedInflation = 0.03;

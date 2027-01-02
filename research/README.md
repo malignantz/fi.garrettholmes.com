@@ -20,6 +20,8 @@ research/.venv/bin/python -I research/fetch_data.py                 # -> researc
 research/.venv/bin/python -I research/build_series.py \
     research/raw/shiller/ie_data.xls research/raw/jst/JSTdatasetR6.xlsx \
     research/raw/shiller_yale/ie_data.xls                           # -> src/data/returns.json, research/out/
+research/.venv/bin/python -I research/savings_returns.py \
+    research/raw/shiller/ie_data.xls src/data/savings-returns.json  # US stock returns for the Social Security estimate
 research/.venv/bin/python -I -m pytest -q research/test_rule.py     # unit tests
 research/.venv/bin/python -I research/claims_check.py               # -> research/out/claims-check.*
 research/.venv/bin/python -I research/export_reference.py           # -> tests/reference/*.json
@@ -38,6 +40,7 @@ After changing the rule: change the spec first, then `rule.py` and the TypeScrip
 | --- | --- |
 | `fetch_data.py` | Downloads Shiller (current shillerdata.com file, plus the old Yale copy for comparison) and JST release 6; writes `raw/manifest.json` with sha256 hashes |
 | `SOURCES.md` | URLs, hashes, download date, terms, and the two hand-typed inputs |
+| `savings_returns.py` | Builds `src/data/savings-returns.json`: nominal US stock returns from 1951, for estimating Social Security from a portfolio |
 | `build_series.py` | Builds `src/data/returns.json`, `out/series.csv` (all series and variants, unrounded), `out/exus_countries.csv` (per-country dollar returns and weights), `out/build_report.txt` (cross-checks, statistics) |
 | `rule.py` | The reference implementation: pure functions on floats and lists, no pandas. Reads only `src/data/returns.json` |
 | `harness.py` | Plans for the brief's set-ups, the Part B measures, and a command line for variants |

@@ -2,6 +2,7 @@
 // page, so the conditions are worded the same way everywhere (decision D36, ui-brief "Words").
 import type { Plan } from '../engine/plan';
 import { percentShort } from './format';
+import { ssCounts } from './ss/words';
 
 export interface PastRecord {
   windows: number;
@@ -21,7 +22,7 @@ export function pastRecordWords(rec: PastRecord | null | undefined): string {
 export function ssCondition(plan: Plan): string {
   const one = plan.socialSecurity.person1;
   const two = plan.person2 ? plan.socialSecurity.person2 : null;
-  const on = (s: typeof one) => s.mode !== 'none' && s.monthlyBenefitAtClaim > 0 && s.countedShare > 0;
+  const on = (s: typeof one) => ssCounts(plan, s === one ? 'person1' : 'person2');
   if (!two) return on(one) ? `with Social Security counted at ${percentShort(one.countedShare, 0)}` : 'with no Social Security counted';
   if (!on(one) && !on(two)) return 'with no Social Security counted';
   if (on(one) && on(two) && one.countedShare === two.countedShare) return `with both Social Security benefits counted at ${percentShort(one.countedShare, 0)}`;
