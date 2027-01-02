@@ -46,6 +46,7 @@ export function thisYear(inputs: EngineInputs, streams?: readonly StreamInput[])
     pvByStream,
     wealth: d.wealth,
     factor: d.factor,
+    arrival: d.arrival,
     target: d.target,
     total: d.total,
     cutLimit,

@@ -25,11 +25,13 @@
     <li>Taxes, beyond one effective rate. The rule’s figures are before tax.</li>
     <li>
       Money that has not arrived yet. Total wealth counts the present value of Social Security, pensions and
-      one-off amounts from the first year, so the rule spends that money before it is paid. Social Security does
-      this mildly in the default plan ({Math.round(fx.defaultShare * 100)}% of total wealth). A large one-off far
+      one-off amounts from the first year, so the rule spends more before that money is paid, as far as the portfolio
+      can carry it. Social Security does this mildly in the default plan ({Math.round(fx.defaultShare * 100)}% of total wealth). A large one-off far
       ahead does it a lot: the default plan with a {money(fx.inheritance)} inheritance in {fx.inheritanceYear} would
-      spend {money(fx.spend, 100)} in its first year, and in the past it would have failed in {fx.failed} of the
-      {fx.windows} start years. The calculator warns when money still to come is more than a third of total wealth.
+      spend {money(fx.spend, 100)} in its first year and use up the portfolio by the time the money was due. In the past
+      it would have failed in {fx.failed || 'none'} of the {fx.windows} start years, but every one of those assumes the inheritance came,
+      in full and on time. The calculator warns when a plan would use up the portfolio before money it counts on, and
+      when money still to come is more than a third of total wealth.
     </li>
     <li>Health insurance before 65: subsidies depend on taxable income, so the withdrawal mix changes the real cost.</li>
     <li>Access to retirement accounts before 59½: the rule treats the portfolio as one pot.</li>

@@ -1,9 +1,10 @@
 # The combined rule: engine specification
 
-Status: **version 1.2.0, 2027-01-01** (`RULE_VERSION` in `src/engine/VERSION.ts`). Version 1.0.0 was
+Status: **version 1.3.0, 2027-01-01** (`RULE_VERSION` in `src/engine/VERSION.ts`). Version 1.0.0 was
 frozen on 2026-12-31; 1.1.0, the same day, switched on a limit on year-to-year cuts in spending
 (section 6, decision D38, research B5); 1.2.0 makes the base a constant amount for fixed costs, which
-the page works out (sections 7 and 13, decision D52). Everything else is unchanged. The Python
+the page works out (sections 7 and 13, decision D52); 1.3.0, the same day, stops the total from
+spending money that has not arrived yet (section 6, decision D55). Everything else is unchanged. The Python
 reference (`research/`) and the TypeScript engine (`src/engine/`) are both written from this page and
 must agree to the cent on every reference path. A change to anything below that can move a number is
 a new rule version: change this page first, then both implementations, then regenerate
@@ -143,8 +144,46 @@ raised. With no such income every result is the same as before it was added (que
 ```
 W      = max(P + PV, 0)
 factor = r / ((1 - (1 + r)^-H) * (1 + r))        start-of-year annuity payment
-target = W * factor * tilt
+full   = W * factor
+limit  = the lowest W_m * factor(r, m), for m = 1 .. H-1       (see below)
+A      = max(P + income[k] + oneOff[k], 0)                     the money available this year
+target = min(min(full, limit) * tilt, A)
 ```
+
+### Money that has not arrived yet (version 1.3.0)
+
+`W` counts outside money from the first year, however late it is paid. Until version 1.3.0 that was
+the whole rule, and a small portfolio with Social Security decades away was spent down to nothing
+before the benefit began: the full payment was more than the portfolio could pay for that long. So
+the payment is now also worked out for every shorter span, counting only the money that is there or
+arrives within it:
+
+```
+x_j = (income[k + j] + oneOff[k + j]) / (1 + r)^j
+      + incomeNominal[k + j] / (C_k * ((1 + r) * (1 + g))^j)
+W_m = max(P + x_0 + ... + x_(m-1), 0)                          what there is within m years
+t_m = W_m * factor(r, m)                                       that, spread over m years
+```
+
+The lowest `t_m` is the limit when it is below `full` by more than 0.000001; otherwise `full` stands,
+unchanged to the last digit. (The margin keeps rounding noise from counting as a limit, for example
+with no portfolio and level income, where every `t_m` is the income.) When two spans give the same
+amount within that margin the shorter one is reported.
+
+- **Which spans matter.** Between two arrivals `W_m` stays level or falls and `factor(r, m)` falls, so
+  the lowest `t_m` is always just before money arrives, or at `H`. An implementation may test only
+  the `m < H` with `x_m > 0`.
+- **What it means.** When the limit holds, the rule plans to spend what there is over the years until
+  the next money arrives, and no more. The later money still raises spending as far as the portfolio
+  can carry it. If that money never came there would be nothing left: the limit stops the plan from
+  running out early, not from counting on the income.
+- **The money available.** `A` only matters above 100% tilt, or when a one-off cost takes more than
+  there is. So a planned amount the portfolio cannot pay can come only from the floor.
+- **What it changes.** Nothing when the portfolio can carry the full payment until the income starts:
+  the default plan, and every plan without later income, gives the figures of version 1.2.0. In the
+  simulations it can apply in a later year, after a bad market, although it did not in the first.
+- It comes before the limit on cuts, which may still hold spending above it, up to `A`. Applied after
+  that limit instead, the largest one-year cut of the default plan rose from 25% to 39%.
 
 ### The limit on cuts (collar)
 
@@ -155,7 +194,6 @@ the limit on cuts (on or off, 5% to 50%) and never a cap on rises; the engine ke
 version 2 sandbox.
 
 ```
-A     = max(P + income[k] + oneOff[k], 0)                  the money available this year
 low   = min(spendPrev * (1 - d), A)                        (d absent: no lower limit)
 c     = spendPrev absent ? target
       : min(max(target, low), spendPrev * (1 + u))         (u absent: no upper limit)
@@ -385,7 +423,7 @@ P_next      = (P - withdrawal) * (1 + realReturn)
 - `spendPrev` for next year's limit on cuts (and the sandbox guardrails) is `spend`, the planned
   spending, in real terms, also after a year that ran out of money. Because the limit never holds
   spending above `A` (section 6), a planned amount the portfolio could not pay comes only from the
-  floor or from a target that counts future income, as in version 1.0.0.
+  floor (before version 1.3.0 also from a target that counted future income).
 
 ## 10. Simulations
 
@@ -403,7 +441,8 @@ labelled as partial. Reference cases that run past 2020 (the 60-year 1966 cases 
 **Fixed-return path.** Every year's real return equals that year's `r` (so fees are already inside
 it; no haircut), CAPE inputs stay at today's values, inflation is 0 (so the nominal return equals
 the real return; income that does not rise with inflation still shrinks by `g` a year, section 5) and no shocks occur. With a stock-share glide, `r` changes from year to year and
-the path uses each year's own `r_k` (questions 3 and 15). With tilt 1.00 the total is level until
+the path uses each year's own `r_k` (questions 3 and 15). With tilt 1.00, and no limit from money
+that has not arrived yet (section 6), the total is level until
 the ten-year minimum horizon begins, that is for `k = 0 .. H0 - 10`; after that the rule keeps
 planning for 10 more years, so the total falls by 4% to 9% a year over the last nine years
 (question 2). This is a test.
@@ -548,7 +587,8 @@ except where a reference case sets its own values (CAPE 39.8 / 21.5, `rBond` 0.0
 
 `docs/research/spec-questions.md` lists 23 questions raised while the two implementations were
 written; questions 24 to 26 came with the limit on cuts (version 1.1.0),
-question 27 with fixed-dollar income, and question 28 with the worked-out base (version 1.2.0). Each is answered above:
+question 27 with fixed-dollar income, question 28 with the worked-out base (version 1.2.0), and
+question 29 with money that has not arrived yet (version 1.3.0). Each is answered above:
 
 | Question | Section | Answer in short |
 | --- | --- | --- |
@@ -580,3 +620,4 @@ question 27 with fixed-dollar income, and question 28 with the worked-out base (
 | 26. Limit on cuts when the money runs low | 6, 9 | never above `A`, the money available; the floor still wins upward |
 | 27. Income that does not rise with inflation | 5 | paid in the dollars of its year, divided by the path's own price level; valued ahead at `g` |
 | 28. What the base is | 7, 13 | a constant amount for fixed costs: the most that never failed, unless carried forward in January or typed |
+| 29. Spending money before it arrives | 6 | never more than the money there is, or that arrives in time, spread over the years until the next arrival |

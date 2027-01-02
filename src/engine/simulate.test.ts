@@ -220,14 +220,15 @@ describe('failure and shortfall accounting', () => {
     expect(res.failed).toBe(false);
     // the combined rule amortises, so it only runs out if the balance is wiped; here it never is
     expect(res.rows.every((x) => x.shortfall === 0)).toBe(true);
-    // future income counted in W but not yet received: the portfolio cannot cover year-0 spending
+    // future income counted in W but not yet received is not spent (rule 1.3.0; before, year 0 planned
+    // more than the 10,000 there was and the money ran out at once)
     const income = new Array(40).fill(0).map((_, j) => (j >= 5 ? 50000 : 0));
     const inp2 = inputs({ portfolio: 10000, horizon: 30, floor: 0, income });
     const res2 = simulateSupplied(inp2, suppliedPath(inp2, { portfolioReal: new Array(30).fill(0) }));
-    expect(res2.rows[0].spend).toBeGreaterThan(10000);
-    expect(res2.rows[0].spendActual).toBe(10000);
+    expect(res2.rows[0].spend).toBeGreaterThan(2000);
+    expect(res2.rows[0].spend).toBeLessThan(2500);
     expect(res2.failed).toBe(false);
-    expect(res2.ranOut).toBe(true);
+    expect(res2.ranOut).toBe(false);
     // A cost larger than the whole portfolio: the unpaid part of a cost is not spending, so
     // spending stays at 0 or above and a plan with no floor does not fail; it runs out (rule 1.0.0,
     // spec section 9; before 1.0.0 spendActual went negative and the year counted as a failure).
@@ -237,14 +238,20 @@ describe('failure and shortfall accounting', () => {
     expect(res3.rows[2].ranOut).toBe(true);
     expect(res3.failed).toBe(false);
     expect(res3.ranOut).toBe(true);
-    // With outside income the cost takes that too: planned spending above 0, actual spending 0.
+    // With outside income the cost takes that too. Nothing is there to spend, so nothing is planned,
+    // although later income is still to come (rule 1.3.0); only a floor is planned and not paid.
     const inp4 = inputs({ portfolio: 100000, horizon: 12, floor: 0, income: new Array(30).fill(120000), oneOff: [0, 0, -1e6] });
     const r4 = simulateSupplied(inp4, suppliedPath(inp4, { portfolioReal: new Array(12).fill(0) })).rows;
-    expect(r4[2].spend).toBeGreaterThan(0);
+    expect(r4[2].spend).toBe(0);
     expect(r4[2].spendActual).toBe(0);
-    expect(r4[2].shortfall).toBe(r4[2].spend);
     expect(r4[2].failed).toBe(false);
     expect(r4[2].ranOut).toBe(true);
+    const inp5 = { ...inp4, floor: 5000 };
+    const r5 = simulateSupplied(inp5, suppliedPath(inp5, { portfolioReal: new Array(12).fill(0) })).rows;
+    expect(r5[2].spend).toBe(5000);
+    expect(r5[2].spendActual).toBe(0);
+    expect(r5[2].shortfall).toBe(5000);
+    expect(r5[2].failed).toBe(true);
   });
 
   it('one-offs: a gift arriving lowers the withdrawal, a cost raises it', () => {
@@ -365,7 +372,7 @@ describe('comparison rules on a small hand-computed path', () => {
       mode: 'spend',
       init: () => ({ n: 0 }),
       step: (_ctx, s) => ({
-        decision: { mode: 'spend', spend: 100, pv: 0, wealth: 0, factor: 0, target: 100, total: 100, base: 100, bonus: 0, status: 'normal', bonusShare: 1 },
+        decision: { mode: 'spend', spend: 100, pv: 0, wealth: 0, factor: 0, arrival: null, target: 100, total: 100, base: 100, bonus: 0, status: 'normal', bonusShare: 1 },
         state: { n: s.n + 1 },
       }),
     };

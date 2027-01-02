@@ -204,12 +204,12 @@
     </li>
     <li>
       <details>
-        <summary>Money that has not arrived yet is spent from today.</summary>
+        <summary>The plan counts on money that has not arrived yet.</summary>
         <p>
-      The rule counts Social Security, pensions and one-off amounts at their value today, so it starts spending them years before they are
-      paid. {#if fm && fm.future > 0.5}In this plan, outside money still to come is worth {money(fm.future, 1000)} today, {percent(fm.share, 0)} of the
-      total wealth behind this year’s figure.{/if} If it arrives late, smaller or not at all, the portfolio has already paid for it. A large
-      inheritance expected in twenty years, counted in full, can raise this year’s spending far beyond what the portfolio can carry. Count only
+      The rule counts Social Security, pensions and one-off amounts at their value today, so it spends more in the years before they
+      are paid, as far as the portfolio can carry it. {#if fm && fm.future > 0.5}In this plan, outside money still to come is worth {money(fm.future, 1000)} today, {percent(fm.share, 0)} of the
+      plan’s total wealth.{/if} If it arrives late, smaller or not at all, the portfolio has already paid for it. With a large inheritance
+      expected in twenty years, counted in full, the plan can use up the whole portfolio by the time it is due. Count only
       money you are confident of, and lower the share counted where it is uncertain.
         </p>
       </details>

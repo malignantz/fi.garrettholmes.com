@@ -104,9 +104,9 @@ H = max(plan-to age₁ − age₁, plan-to age₂ − age₂, {minYearsLeft})  t
     ahead, the rule assumes {pct(DEFAULT_ASSUMED_INFLATION, 1)} a year unless you change it.
   </p>
   <p>
-    Counting the present value from the first year means the rule spends future money before it arrives: Social
+    Counting the present value from the first year means the rule spends ahead of future money: Social
     Security, pensions and dated one-offs raise this year’s spending decades before they are paid, and the
-    portfolio carries the gap until then. If that money is late, smaller or never comes, the plan has overspent.
+    portfolio carries the gap until then, as far as it can (<a href="#rule-arrival">next step</a>). If that money is late, smaller or never comes, the plan has overspent.
     See the <a href="#limits">limits</a>.
   </p>
   <p>
@@ -121,6 +121,15 @@ H = max(plan-to age₁ − age₁, plan-to age₂ − age₂, {minYearsLeft})  t
 factor = r ÷ ((1 − (1 + r)^−H) × (1 + r))     the payment, at the start of each year, that
                                                 would spend W over H years at return r
 target = W × factor × tilt</code></pre>
+  <p id="rule-arrival">
+    <strong>Money that has not arrived yet</strong> (rule 1.3.0) cannot be spent. With a small portfolio and income that starts
+    much later, the payment above would empty the portfolio before the income began. So the same payment is also worked
+    out for every shorter span of <code>m</code> years, counting only the money that is there or arrives within it, and
+    the lowest one is used. The target is also never more than <code>A</code>, the money there is this year:
+  </p>
+  <pre class="formula"><code>W_m    = max(P + the present value of years 0 … m − 1, 0)
+limit  = the lowest of W_m × factor(r, m), for m = 1 … H
+target = min(limit × tilt, A)</code></pre>
   <p>
     The <strong>tilt</strong> scales the payment up or down. At 100% spending would stay level if returns
     matched the assumption; above 100% it spends more early and less later.

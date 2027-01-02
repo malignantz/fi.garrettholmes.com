@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  arrivalLimit,
   applyCollar,
   applyGuardrails,
   bonusOf,
@@ -125,6 +126,50 @@ describe('payment factor and target (section 6)', () => {
   });
   it('W is never negative', () => {
     expect(totalWealth(100, -500)).toBe(0);
+  });
+});
+
+describe('money that has not arrived yet (section 6, rule 1.3.0)', () => {
+  const r = 0.04;
+  const H = 30;
+  const limit = (P: number, over: { income?: number[]; oneOff?: number[]; incomeNominal?: number[] }, k = 0, level = 1) => {
+    const inp = { income: [], oneOff: [], ...over };
+    const pvNominal = presentValue(over.incomeNominal ?? [], [], k, H, (1 + r) * 1.03 - 1) / level;
+    const plain = totalWealth(P, presentValue(inp.income, inp.oneOff, k, H, r) + pvNominal) * paymentFactor(r, H);
+    return { plain, limit: arrivalLimit(inp, k, H, P, r, 0.03, level, plain) };
+  };
+  const from = (start: number, amount: number) => new Array(40).fill(0).map((_, j) => (j >= start ? amount : 0));
+
+  it('spreads a small portfolio over the years until income starts, and empties it just then', () => {
+    const { plain, limit: l } = limit(50_000, { income: from(10, 20_000) });
+    expect(l).toEqual({ years: 10, wealth: 50_000, factor: paymentFactor(r, 10) });
+    const pay = l!.wealth * l!.factor;
+    expect(pay).toBeLessThan(plain);
+    let P = 50_000;
+    for (let k = 0; k < 10; k++) P = nextBalance(P, pay, r);
+    expect(Math.abs(P)).toBeLessThan(1e-6);
+  });
+  it('does not bind for a large portfolio, for level income from the first year, or without outside money', () => {
+    expect(limit(1_000_000, { income: from(10, 20_000) }).limit).toBeNull();
+    expect(limit(50_000, { income: from(0, 20_000) }).limit).toBeNull();
+    expect(limit(0, { income: from(0, 20_000) }).limit).toBeNull();
+    expect(limit(50_000, {}).limit).toBeNull();
+  });
+  it('counts what arrives before the later money, and looks from year k', () => {
+    const oneOff = new Array(40).fill(0);
+    oneOff[3] = 10_000;
+    oneOff[12] = 900_000;
+    const l = limit(50_000, { oneOff }).limit!;
+    expect(l.years).toBe(12);
+    expect(l.wealth).toBeCloseTo(50_000 + 10_000 / 1.04 ** 3, 8);
+    expect(limit(50_000, { oneOff }, 2).limit!.years).toBe(10);
+  });
+  it('reads fixed-dollar income at the price level', () => {
+    const incomeNominal = from(5, 30_000);
+    incomeNominal[0] = 1_000;
+    const l = limit(20_000, { incomeNominal }, 0, 2).limit!;
+    expect(l.years).toBe(5);
+    expect(l.wealth).toBe(20_500);
   });
 });
 

@@ -104,7 +104,7 @@
   <section aria-labelledby="weak">
     <h2 id="weak">Where it is weak</h2>
     <ul>
-      <li><strong>It spends future money early.</strong> Social Security counts from the first year, long before it is paid. If it came smaller or later, the portfolio would already have paid for it.</li>
+      <li><strong>It spends ahead of future money.</strong> Social Security counts from the first year, long before it is paid, as far as the portfolio can carry it. If it came smaller or later, the portfolio would already have paid for it.</li>
       <li><strong>Spending can still fall {maxCut} in a year</strong>, and again the year after.</li>
       <li><strong>The base has no margin.</strong> It is the edge of what the past allowed. A worse future than the record can empty the account, and the base would then go unpaid.</li>
       {#if !shock}<li><strong>The bonus can vanish.</strong> In a bad stretch there is only the base. Keep to it costs you cannot cut, and keep the rest easy to drop.</li>{/if}

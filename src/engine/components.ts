@@ -142,6 +142,54 @@ export function targetSpending(W: number, factor: number, tilt: number): number 
   return W * factor * tilt;
 }
 
+/** A shorter span replaces the plain payment only when it is lower by more than this, real $ (rounding noise is not a limit). */
+export const ARRIVAL_EPS = 1e-6;
+
+/** The span that limits the payment: `years` until the next money arrives, what there is to spend in it, and its factor. */
+export interface ArrivalLimit {
+  years: number;
+  wealth: number;
+  factor: number;
+}
+
+/**
+ * Money that has not arrived cannot be spent (spec section 6, rule 1.3.0). For m = 1 .. H-1,
+ * W_m = max(P + the present value of years 0 .. m-1, 0) spread over m years gives t_m; the lowest t_m
+ * below the plain payment `plain` is the limit, null when none is. Between arrivals t_m only falls as
+ * m grows, so it is enough to test the years m in which net money arrives.
+ */
+export function arrivalLimit(
+  inputs: Pick<EngineInputs, 'income' | 'oneOff' | 'incomeNominal'>,
+  k: number,
+  H: number,
+  P: number,
+  r: number,
+  inflation: number,
+  level: number,
+  plain: number,
+): ArrivalLimit | null {
+  const nominal = inputs.incomeNominal ?? [];
+  const rn = (1 + r) * (1 + inflation) - 1;
+  const value = (x: number, rate: number, j: number): number => (x === 0 || Math.abs(rate) < R_ZERO ? x : x / (1 + rate) ** j);
+  let best = plain;
+  let limit: ArrivalLimit | null = null;
+  let w = P;
+  for (let m = 0; m < H; m++) {
+    const arrives = value(at(inputs.income, k + m) + at(inputs.oneOff, k + m), r, m) + value(at(nominal, k + m), rn, m) / level;
+    if (m > 0 && arrives > 0) {
+      const wealth = Math.max(w, 0);
+      const factor = paymentFactor(r, m);
+      const t = wealth * factor;
+      if (t < best - ARRIVAL_EPS) {
+        best = t;
+        limit = { years: m, wealth, factor };
+      }
+    }
+    w += arrives;
+  }
+  return limit;
+}
+
 /** A = max(P + income[k] + oneOff[k], 0): the money available this year (spec section 6). */
 export function moneyAvailable(P: number, income: number, oneOff: number): number {
   return Math.max(P + income + oneOff, 0);

@@ -4,6 +4,33 @@ Versions of the withdrawal rule (`RULE_VERSION` in `src/engine/VERSION.ts`). The
 `docs/spec/rule-v1.md`. Saved plans and links carry the version they were made with. A change that
 can move a number on the page gets a new version and an entry here.
 
+## 1.3.0 — 2027-01-01
+
+**The rule no longer spends money that has not arrived yet.** Total wealth counts Social Security,
+pensions and one-off amounts from the first year. With a small portfolio, that made the rule spend the
+portfolio down to nothing before the income began, so no amount of fixed costs would have been paid in
+every past start year. The year's total is now also held to what there is, or what arrives in time,
+spread over the years until the next money arrives (section 6 of the spec).
+
+Default plan with other ages and portfolios (Social Security of $1,800 a month at 67, 80% counted),
+before (1.2.0) and after (1.3.0):
+
+| Age, portfolio | Base | This year's total | Largest one-year cut | Median lifetime average |
+| --- | --- | --- | --- | --- |
+| 40, $150,000 | $0 → $3,900 | $11,172 → $8,778 | 100% → 33% | $13,944 → $14,733 |
+| 40, $300,000 | $0 → $8,100 | $17,478, the same | 100% → 33% | $21,752 → $21,756 |
+| 40, $400,000 | $0 → $12,400 | $21,682, the same | 100% → 28% | $27,440, the same |
+| 40, $500,000 and up | the same | the same | the same | the same |
+| 50, $300,000 | $0 → $10,000 | $20,846, the same | 100% → 25% | $23,403, the same |
+| 55, $250,000 | $0 → $11,400 | $20,997, the same | 100% → 25% | $22,522 → $22,534 |
+| 60, $100,000 | $0 → $6,700 | $16,893 → $15,994 | 100% → 31% | $17,087 → $17,234 |
+| 60, $150,000 | $700 → $11,200 | $19,301, the same | 95% → 25% | $20,022, the same |
+
+The "before" cuts are start years in which the money ran out while the benefit was still to come. A
+large amount far ahead changes most: $5,000,000 due in 14 years raised the default plan's first year to
+$169,283 and failed in all 81 start years; it is now $90,717 and none failed. Plans with no income still
+to come do not change.
+
 ## 1.2.0 — 2027-01-01
 
 **The base is the most you could commit to fixed costs, worked out for you.** The page no longer asks

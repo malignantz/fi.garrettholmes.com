@@ -169,6 +169,16 @@ def path_cases(data) -> list[dict]:
     big[10] = -1_500_000.0
     cases.append(hist("oneoff-exceeds-portfolio-floor-off-1929", base(floor=0.0, oneOff=big), 1929, data))
     cases.append(hist("oneoff-exceeds-portfolio-floor-on-1929", base(oneOff=big), 1929, data))
+    # Money that has not arrived yet (rule 1.3.0, section 6).
+    for y in (1929, 1966):
+        cases.append(hist(f"small-portfolio-{y}", base(portfolio=300_000.0, floor=8_000.0), y, data))
+    later = R.income_stream(40, 70, 24_000.0, 60, None)
+    cases.append(hist("small-portfolio-pension-not-indexed-1966",
+                      base(ss=False, portfolio=150_000.0, floor=0.0, incomeNominal=later), 1966, data))
+    big_later = [0.0] * 70
+    big_later[14] = 5_000_000.0
+    cases.append(hist("large-oneoff-later-1929", base(oneOff=big_later), 1929, data))
+    cases.append(fixed("fixed-small-portfolio", base(portfolio=150_000.0, floor=0.0)))
     cases.append(fixed("fixed-default", base()))
     cases.append(fixed("fixed-tilt105", base(tilt=1.05)))
     cases.append(fixed("fixed-no-ss", base(ss=False)))
@@ -251,6 +261,17 @@ def this_year_cases() -> list[dict]:
     pension = R.income_stream(40, 70, 24_000.0, 40, None)  # paid from this year, never raised
     c.append(ty("income-not-indexed-now", incomeNominal=pension))
     c.append(ty("income-not-indexed-later-4pct", incomeNominal=R.income_stream(40, 70, 24_000.0, 60, None), assumedInflation=0.04))
+    # Money that has not arrived yet (rule 1.3.0).
+    c.append(ty("arrival-small-portfolio", portfolio=150_000.0, floor=0.0))
+    c.append(ty("arrival-pension-not-indexed-later", portfolio=100_000.0, floor=0.0, ss=False,
+                incomeNominal=R.income_stream(40, 70, 24_000.0, 60, None), assumedInflation=0.04))
+    later = [0.0] * 70
+    later[3], later[14] = -30_000.0, 2_000_000.0
+    c.append(ty("arrival-one-off-later-after-cost", portfolio=200_000.0, floor=0.0, oneOff=later))
+    c.append(ty("arrival-tilt110-stops-at-money", portfolio=20_000.0, floor=0.0, tilt=1.10, age=66, horizon=34))
+    c.append(ty("arrival-with-limit-on-cuts", portfolio=150_000.0, floor=0.0, basePrev=0.0, spendPrev=16_000.0,
+                retPrev=-0.2, age=45, horizon=55))
+    c.append(ty("arrival-return-zero", portfolio=100_000.0, floor=0.0, returnOverride=0.0, fee=0.0))
     c.append(ty("two-person-horizon-52", age=45, horizon=52))
     c.append(ty("horizon-below-minimum", age=94, horizon=6))
     c.append(ty("age65-ss-now-soon", age=65, horizon=35))

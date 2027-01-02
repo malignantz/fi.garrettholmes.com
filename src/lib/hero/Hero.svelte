@@ -9,7 +9,6 @@
   import { money, moneyCompact, moneyHero, percent, percentShort } from '../format';
   import { planHorizon } from '../../engine/plan';
   import { pastCaveat } from '../caveat';
-  import { ssCounts } from '../ss/words';
   import { statusSentence } from './status';
   import MiniPath from '../bench/MiniPath.svelte';
   import { leanest, shortfall } from '../bench/stage';
@@ -41,8 +40,6 @@
   });
   /** The most fixed costs are the answer while the page works them out; a typed figure is tested instead. */
   const most = $derived(app.combined && app.floorSource === 'worked-out');
-  /** Social Security counted from a later age: with a small portfolio the rule can spend it before it arrives. */
-  const laterIncome = $derived(ssCounts(app.plan, 'person1') || ssCounts(app.plan, 'person2'));
   const noBonus = $derived(counted.filter((l) => l.spend.some((s, i) => s - l.base[i] < 0.5)).length);
   const margin = $derived(app.fixedCosts.data);
   const lean = $derived(leanest(counted));
@@ -87,7 +84,7 @@
       <p class="verdict">
         {#if counted.length && most && app.floor > 0 && unpaid === 0}Paid in all {counted.length} past start years. <strong>None failed.</strong>{:else if counted.length && most && app.floor <= 0}No amount was paid in every past start year.{:else if counted.length}{worked} of {counted.length} start years succeeded. <strong class={{ bad: unpaid > 0 }}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
       </p>
-      <p class="test">{#if most && counted.length && app.floorKnown && app.floor <= 0 && laterIncome}This strategy spends early because of income that starts later, and here the money ran out before it began. Turn Social Security off to see what the portfolio could have carried alone.{:else if most}The most you could commit to housing, food, insurance and transport, rising with prices every year to age {app.plan.person1.age + planHorizon(app.plan)}.{:else}{test}{/if}</p>
+      <p class="test">{#if most && counted.length && app.floorKnown && app.floor <= 0}In at least one past start year there would have been a year with nothing to spend. A large one-off cost can do that, and so can a long wait for income.{:else if most}The most you could commit to housing, food, insurance and transport, rising with prices every year to age {app.plan.person1.age + planHorizon(app.plan)}.{:else}{test}{/if}</p>
     </div>
 
     <div class="spend">

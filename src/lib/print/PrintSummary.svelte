@@ -87,6 +87,7 @@
     ['Outside money, present value', money(r.pv)],
     ['Total wealth', money(r.wealth)],
     ['Payment factor', percent(r.factor, 3)],
+    ...(r.arrival ? ([[`Until more money arrives (${years(r.arrival.years)})`, `${money(r.arrival.wealth)} at ${percent(r.arrival.factor, 3)} = ${money(r.arrival.wealth * r.arrival.factor)}`]] as [string, string][]) : []),
     ['Target', money(r.target)],
     ...(r.cutLimit.bound && r.cutLimit.spendPrev !== null && r.cutLimit.maxCut !== null
       ? ([['Limit on cuts', `target ${money(r.target)}, limited to ${percentShort(1 - r.cutLimit.maxCut, 0)} of last year’s ${money(r.cutLimit.spendPrev)} = ${money(r.total)}`]] as [string, string][])
@@ -142,8 +143,9 @@
   <p class="ps-status">{#if split}<strong>{status.title}</strong> {status.body}{:else}{rule.what}{/if} All amounts are in today’s dollars.
     {#if p.floorOn && floor > 0}The base is level from year to year and the bonus varies; both last only as long as the money does.{/if}</p>
   {#if split && fm.warn}
-    <p class="ps-status"><strong>Spent before it arrives.</strong> Outside money still to come is worth {money(fm.future, 1000)} today,
-      {percent(fm.share, 0)} of total wealth, and the rule spends it from this year.</p>
+    <p class="ps-status">{#if fm.usedUpIn !== null}<strong>This plan counts on money that has not arrived yet.</strong> More is due in {years(fm.usedUpIn)}, and the plan
+      would use up the portfolio by then.{:else}<strong>Spent before it arrives.</strong> Outside money still to come is worth {money(fm.future, 1000)} today,
+      {percent(fm.share, 0)} of total wealth, and the rule spends it from this year.{/if}</p>
   {/if}
 
   <div class="ps-cols">

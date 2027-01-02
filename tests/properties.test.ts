@@ -18,6 +18,7 @@ import {
   planSafeFloor,
   planSimulate,
   planThisYear,
+  resolveFloor,
   sanitizePlan,
   sensitivity,
 } from '../src/engine';
@@ -399,5 +400,24 @@ describe('the worker handler passes every plan field through', () => {
       const direct = planCompare(full, data, { january, rate: 0.035 });
       expect(c.entries.map((e) => e.summary)).toEqual(direct.map((e) => e.summary));
     }
+  });
+});
+
+describe('money that has not arrived yet is not spent (rule 1.3.0)', () => {
+  it('a small portfolio with Social Security far ahead never runs out, and never plans more than there is', () => {
+    for (const portfolio of [150_000, 300_000]) {
+      const sim = planSimulate(plan((p) => { p.portfolio = portfolio; fixedFloor(0)(p); }), data);
+      expect(sim.risk.failed).toEqual([]);
+      for (const path of sim.historical.paths) {
+        expect(path.ranOut).toBe(false);
+        for (const row of path.rows) expect(row.spend).toBeLessThanOrEqual(Math.max(row.balance + row.income + row.oneOff, 0) + 1e-6);
+      }
+    }
+  });
+
+  it('so fixed costs can be worked out for it, and they were paid in every start year', () => {
+    const p = resolveFloor(plan((x) => { x.portfolio = 300_000; }), data);
+    expect(p.floor).toBeGreaterThan(5000);
+    expect(planSimulate(p, data).risk.failed).toEqual([]);
   });
 });

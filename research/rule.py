@@ -9,7 +9,7 @@ so both implementations see identical numbers.
 
 Plan inputs use the key names of docs/spec/data-format.md (`inputs` of a reference case). See
 `default_plan()` for every key and its default. Keys this module adds beyond data-format.md, all
-optional and all defaulting to the spec's behaviour (rule version 1.2.0):
+optional and all defaulting to the spec's behaviour (rule version 1.3.0):
     shock.variant         "graduated" (default when shock.enabled) | "cliff" | "half" | "cliff-drawdown" | "off"
     shock.gradStart       graduated: fall at which the bonus starts to shrink (0.10)
     shock.halfShare       half: share of the bonus paid after a fall >= bunker (0.5)
@@ -33,7 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RETURNS_JSON = ROOT / "src" / "data" / "returns.json"
 
-RULE_VERSION = "1.2.0"  # docs/spec/rule-v1.md; must equal RULE_VERSION in src/engine/VERSION.ts
+RULE_VERSION = "1.3.0"  # docs/spec/rule-v1.md; must equal RULE_VERSION in src/engine/VERSION.ts
 
 MONEY_EPS = 0.005  # half a cent, sections 9 and 12
 R_EPS = 1e-9       # section 3: |r| < 1e-9 is the r = 0 limit
@@ -220,6 +220,30 @@ def nominal_pv(r: float, g: float, H: int, nominal: list[float] | None, k: int, 
     return present_value((1.0 + r) * (1.0 + g) - 1.0, H, nominal, [], k) / level
 
 
+ARRIVAL_EPS = 1e-6  # section 6: a shorter span counts only when its payment is lower by more than this
+
+
+def arrival_limit(P: float, r: float, g: float, H: int, income: list[float], oneOff: list[float],
+                  nominal: list[float] | None, k: int, level: float, plain: float) -> dict | None:
+    """Section 6 (rule 1.3.0): money that has not arrived cannot be spent. For m = 1 .. H-1, W_m = max(P + the
+    present value of years 0 .. m-1, 0) spread over m years gives t_m. Returns the span with the lowest t_m
+    below `plain`, the payment over all H years, or None. Every m is tested here; the TypeScript engine tests
+    only the years in which money arrives, which gives the same answer."""
+    rn = (1.0 + r) * (1.0 + g) - 1.0
+    best, limit, w = plain, None, P
+    for m in range(1, H):
+        j = m - 1
+        x = at(income, k + j) + at(oneOff, k + j)
+        n = at(nominal or [], k + j)
+        w += x if abs(r) < R_EPS else x / (1.0 + r) ** j
+        w += (n if abs(rn) < R_EPS else n / (1.0 + rn) ** j) / level
+        factor = annuity_factor(r, m)
+        t = max(w, 0.0) * factor
+        if t < best - ARRIVAL_EPS:
+            best, limit = t, {"years": m, "wealth": max(w, 0.0), "factor": factor}
+    return limit
+
+
 def real_income(plan: dict, k: int, level: float) -> float:
     """Section 5: income received in year k in today's dollars, fixed-dollar income included."""
     return at(plan["income"], k) + at(plan.get("incomeNominal") or [], k) / level
@@ -353,12 +377,16 @@ def decide(ctx: dict) -> dict:
     H = ctx["H"]
     level = ctx.get("level", 1.0)
     pv = present_value(r, H, ctx["income"], ctx["oneOff"], ctx["k"])
-    pv += nominal_pv(r, ctx.get("assumedInflation", ASSUMED_INFLATION), H, ctx.get("incomeNominal"), ctx["k"], level)
+    infl = ctx.get("assumedInflation", ASSUMED_INFLATION)
+    pv += nominal_pv(r, infl, H, ctx.get("incomeNominal"), ctx["k"], level)
     W = max(ctx["P"] + pv, 0.0)
     factor = annuity_factor(r, H)
-    target = W * factor * ctx["tilt"]
     spendPrev = ctx.get("spendPrev")
     available = max(ctx["P"] + real_income(ctx, ctx["k"], level) + at(ctx["oneOff"], ctx["k"]), 0.0)
+    arrival = arrival_limit(ctx["P"], r, infl, H, ctx["income"], ctx["oneOff"], ctx.get("incomeNominal"), ctx["k"],
+                            level, W * factor)
+    asked = (arrival["wealth"] * arrival["factor"] if arrival else W * factor) * ctx["tilt"]
+    target = min(asked, available)
     c = apply_collar(target, spendPrev, ctx["collar"], available)
     g = ctx["guardrails"]
     T = apply_guardrails(target, guardrail_input(target, c, spendPrev, ctx["collar"]), spendPrev, g) if g.get("enabled") else c
@@ -366,7 +394,7 @@ def decide(ctx: dict) -> dict:
     base, bonus = base_and_bonus(T, F, ctx.get("basePrev"), ctx["baseGrowth"], ctx["baseCapShare"])
     status, share = shock_status(ctx["shock"], F, ctx.get("retPrev"), ctx.get("retPrev2"), ctx.get("inDrawdown"))
     spend = base + share * bonus
-    return {**ret, "H": H, "pv": pv, "W": W, "factor": factor, "target": target, "T": T,
+    return {**ret, "H": H, "pv": pv, "W": W, "factor": factor, "arrival": arrival, "target": target, "T": T,
             "base": base, "bonus": bonus, "status": status, "bonusShare": share, "spend": spend}
 
 

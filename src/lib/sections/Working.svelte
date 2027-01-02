@@ -15,6 +15,7 @@
   const january = $derived(app.mode === 'january');
   const pct = (x: number) => percent(x, 2);
   const cl = $derived(r.cutLimit);
+  const heldAtMoney = $derived((r.arrival ? r.arrival.wealth * r.arrival.factor : r.wealth * r.factor) * p.tilt > r.target + 0.005);
   const keep = $derived(cl.maxCut === null ? '' : percentShort(1 - cl.maxCut, 0));
 
   const streams = $derived(
@@ -133,9 +134,19 @@
       <span class="w-how">r ÷ ((1 − (1 + r)<sup>−{r.H}</sup>) × (1 + r)): the share of wealth that, taken at the start of each year, lasts {years(r.H)}</span>
       <span class="w-val">{percent(r.factor, 3)}</span>
     </li>
+    {#if r.arrival}
+      <li class="w-main">
+        <span class="w-what">Until more money arrives</span>
+        <span class="w-how">
+          total wealth counts money due in {years(r.arrival.years)}, which cannot be spent yet; what there is until then, {money(r.arrival.wealth)},
+          spread over {years(r.arrival.years)} at {percent(r.arrival.factor, 3)}
+        </span>
+        <span class="w-val">{money(r.arrival.wealth * r.arrival.factor)}</span>
+      </li>
+    {/if}
     <li class="w-main">
       <span class="w-what">Target</span>
-      <span class="w-how">total wealth × payment factor × tilt {percentShort(p.tilt, 0)}</span>
+      <span class="w-how">{r.arrival ? 'the payment until more money arrives, which is the smaller one,' : 'total wealth × payment factor'} × tilt {percentShort(p.tilt, 0)}{heldAtMoney ? ', held at the money there is this year' : ''}</span>
       <span class="w-val">{money(r.target)}</span>
     </li>
     {#if cl.on && cl.maxCut !== null}

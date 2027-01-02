@@ -273,7 +273,13 @@ export interface ThisYearResult {
   wealth: number;
   /** Start-of-year annuity payment factor (decimal of W). */
   factor: number;
-  /** target = W * factor * tilt, real $/year. */
+  /**
+   * Set when outside money still to come does not raise this year's total in full, because it has not
+   * arrived yet (spec section 6): the years until it arrives, what there is to spend in them and the
+   * payment factor over them. Null otherwise.
+   */
+  arrival: { years: number; wealth: number; factor: number } | null;
+  /** target = W * factor * tilt (arrival's wealth and factor when set), never above the money available, real $/year. */
   target: number;
   /** T: target after the collar and guardrails (equals target when both are off), real $/year. */
   total: number;

@@ -208,7 +208,7 @@ def test_shock_defaults_rule_1_1_0():
     assert R.shock_status(on, 30_000, -0.35, None) == ("shock", 0.0)
     assert R.shock_status(on, 30_000, 0.10, -0.35) == ("recovery", 0.5)
     assert R.shock_status({k: v for k, v in on.items() if k != "variant"}, 30_000, -0.25, None)[1] == pytest.approx(0.25)
-    assert R.RULE_VERSION == "1.2.0"
+    assert R.RULE_VERSION == "1.3.0"
 
 
 # --- section 6: collar and guardrails ---------------------------------------------------------
@@ -413,7 +413,7 @@ def test_one_off_cost_larger_than_portfolio_with_no_floor():
                           oneOff=one)
     rows = R.simulate(plan, m)
     r0 = rows[0]
-    assert r0["spend"] > 0  # wealth (portfolio + PV of income and the cost) is still positive
+    assert r0["spend"] == 0.0  # the cost takes more than there is; later income is not spent early (1.3.0)
     assert r0["withdrawal"] == 50_000 and r0["spendActual"] == 0.0  # before 1.0.0: about -132,000
     assert not r0["failed"] and r0["ranOut"]
     assert not any(r["failed"] for r in rows) and all(r["spendActual"] >= 0 for r in rows)
@@ -428,6 +428,28 @@ def test_one_off_cost_larger_than_portfolio_with_no_floor():
     # An ordinary year neither fails nor runs out.
     ok = R.simulate(R.clone(plan, oneOff=[0.0] * 20, portfolio=500_000.0), m)[0]
     assert not ok["ranOut"] and not ok["failed"]
+
+
+def test_money_that_has_not_arrived_is_not_spent():
+    # Rule 1.3.0, spec section 6: 50,000 a year from year 5, 10,000 in the portfolio, r = 2%.
+    income = [0.0] * 5 + [50_000.0] * 40
+    lim = R.arrival_limit(10_000.0, 0.02, 0.025, 30, income, [0.0] * 45, None, 0, 1.0, 40_000.0)
+    assert lim["years"] == 5 and lim["wealth"] == 10_000
+    assert lim["wealth"] * lim["factor"] == pytest.approx(10_000 * R.annuity_factor(0.02, 5), abs=1e-9)
+    # Level income from the first year, and a portfolio that carries the plan, are not limited.
+    assert R.arrival_limit(0.0, 0.02, 0.025, 30, [50_000.0] * 45, [0.0] * 45, None, 0, 1.0, 50_000.0) is None
+    full = (2_000_000.0 + R.present_value(0.02, 30, income, [0.0] * 45, 0)) * R.annuity_factor(0.02, 30)
+    assert R.arrival_limit(2_000_000.0, 0.02, 0.025, 30, income, [0.0] * 45, None, 0, 1.0, full) is None
+    # A fixed-dollar income is discounted at r and g together and divided by the price level.
+    nom = [0.0, 0.0, 10_000.0] + [0.0] * 10
+    lim = R.arrival_limit(0.0, 0.02, 0.03, 10, [0.0] * 6 + [90_000.0], [0.0] * 13, nom, 0, 2.0, 50_000.0)
+    assert lim["years"] == 1 and lim["wealth"] == 0.0
+    # On every path, with no floor and no one-off costs, the plan never runs out of money.
+    data = R.load_returns()
+    for p in (100_000.0, 300_000.0):
+        plan = R.default_plan(portfolio=p, floor=0.0)
+        for rows in R.run_historical(plan, data, [1906, 1929, 1961]).values():
+            assert not any(r["ranOut"] for r in rows)
 
 
 def test_shock_uses_previous_year_return_and_basis():

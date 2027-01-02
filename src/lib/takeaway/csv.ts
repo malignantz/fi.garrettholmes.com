@@ -42,6 +42,11 @@ export function workingCsv(plan: Plan, r: ThisYearResult, floor: number): string
   add('Present value of outside money', cents(r.pv), "today's dollars");
   add('Total wealth', cents(r.wealth), "today's dollars");
   add('Payment factor', r.factor, 'decimal of wealth');
+  if (r.arrival) {
+    add('Years until more money arrives', r.arrival.years, 'years', 'money that has not arrived yet is not spent');
+    add('Money there is until then', cents(r.arrival.wealth), "today's dollars");
+    add('Payment factor until then', r.arrival.factor, 'decimal of that money');
+  }
   add('Tilt', plan.tilt, 'multiplier');
   add('Target', cents(r.target), "today's dollars a year");
   const cl = r.cutLimit;

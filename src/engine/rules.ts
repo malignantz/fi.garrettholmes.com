@@ -5,6 +5,7 @@
 // State is JSON-serialisable; step never mutates its argument.
 import {
   applyCollar,
+  arrivalLimit,
   at,
   moneyAvailable,
   applyGuardrails,
@@ -21,6 +22,7 @@ import {
   targetSpending,
   totalWealth,
   updateBase,
+  type ArrivalLimit,
 } from './components';
 import { DEFAULT_ASSUMED_INFLATION, DEFAULT_FIXED, DEFAULT_GK, DEFAULT_VANGUARD, DEFAULT_VPW } from './defaults';
 import type {
@@ -89,7 +91,9 @@ export interface SpendDecision {
   wealth: number;
   /** Payment factor. */
   factor: number;
-  /** target = W factor tilt, real $. */
+  /** The span until money arrives, when it limits the target (section 6). */
+  arrival: ArrivalLimit | null;
+  /** The target after that limit, never above the money available, real $. */
   target: number;
   /** T after collar/guardrails, real $. */
   total: number;
@@ -162,13 +166,16 @@ export function combinedDecide(
   st: CombinedState,
   priceLevel = 1,
 ): SpendDecision {
+  const g = inputs.assumedInflation ?? DEFAULT_ASSUMED_INFLATION;
   const pv =
-    presentValue(inputs.income, inputs.oneOff, k, H, r) +
-    nominalPresentValue(inputs.incomeNominal, k, H, r, inputs.assumedInflation ?? DEFAULT_ASSUMED_INFLATION, priceLevel);
+    presentValue(inputs.income, inputs.oneOff, k, H, r) + nominalPresentValue(inputs.incomeNominal, k, H, r, g, priceLevel);
   const wealth = totalWealth(P, pv);
   const factor = paymentFactor(r, H);
-  const target = targetSpending(wealth, factor, inputs.tilt);
   const available = moneyAvailable(P, realIncome(inputs, k, priceLevel), at(inputs.oneOff, k));
+  // Money that has not arrived yet cannot be spent (rule 1.3.0).
+  const arrival = arrivalLimit(inputs, k, H, P, r, g, priceLevel, wealth * factor);
+  const asked = arrival ? targetSpending(arrival.wealth, arrival.factor, inputs.tilt) : targetSpending(wealth, factor, inputs.tilt);
+  const target = Math.min(asked, available);
   const c = applyCollar(target, st.spendPrev, inputs.collar, available);
   // Guardrails test the collar's value, or last year's spending when the collar is off (rule 1.0.0).
   const total = inputs.guardrails.enabled
@@ -192,6 +199,7 @@ export function combinedDecide(
     pv,
     wealth,
     factor,
+    arrival,
     target,
     total,
     base,

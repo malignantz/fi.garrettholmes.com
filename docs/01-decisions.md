@@ -255,9 +255,12 @@ changes are in `CHANGELOG.md`.
   Amortization. It was "Base & Bonus"; base and bonus stay as the names of its two parts. Its page moves
   to `/vista/`, and `public/_redirects` sends the old address there. The kind written in exported
   files, and the prefix for plans kept in the browser, keep the old name so saved plans still open.
-- **Known gap in D52 (open).** With a small portfolio and Social Security years away, the worked-out base
-  is $0 (default plan at 40: under about $500,000), though the same portfolio with no Social Security
-  counted would have carried about 2.8% a year. The rule's total includes the value of the later
-  benefit, so the bonus spends the portfolio down before the benefit starts. The page says so and
-  suggests turning Social Security off. The fix would be a change to the rule: never pay a bonus
-  that the base will need before later income begins.
+- **D55. Money that has not arrived yet is not spent** (rule 1.3.0). With a small portfolio and Social
+  Security years away, the worked-out base was $0 (default plan at 40: under about $500,000), because
+  the bonus spent the portfolio down before the benefit started. The total is now held to what there
+  is, or what arrives in time, spread over the years until the next money arrives. At 40, $300,000 goes
+  from a base of $0 to $8,100 and $400,000 from $0 to $12,400; $500,000 and up do not change. Setting
+  money aside at an assumed growth rate was tried first and failed in the bad start years. The costs,
+  which Garrett accepted: the smallest plans spend less in the first year ($150,000 at 40: $8,778, was
+  $11,172), and their largest one-year cut reaches about a third. The page still warns when a plan
+  counts on money to come, because the portfolio would be used up by the time it is due.

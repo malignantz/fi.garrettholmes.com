@@ -350,6 +350,8 @@ describe('plans made under an older rule (rule 1.1.0 added the limit on cuts)', 
     expect(ruleChangeNotice(old.ruleVersion, 'link')).toMatch(/made under rule 1\.0\.0.*limit on cuts.*25%.*fixed costs/);
     expect(ruleChangeNotice('1.1.0')).toMatch(/made under rule 1\.1\.0.*fixed costs/);
     expect(ruleChangeNotice('1.1.0')).not.toMatch(/limit on cuts/);
+    expect(ruleChangeNotice('1.2.0')).toMatch(/made under rule 1\.2\.0.*not arrived yet/);
+    expect(ruleChangeNotice('1.2.0')).not.toMatch(/fixed costs/);
   });
 
   it('a link stays compact: the limit at its default adds nothing but the version', () => {
