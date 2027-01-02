@@ -13,7 +13,7 @@
   import Segmented from '../ui/Segmented.svelte';
   import IncomeNote from '../sections/parts/IncomeNote.svelte';
   import SlotNote from '../sections/parts/SlotNote.svelte';
-  import { scores, type Score, type ScoreView } from '../sections/parts/compareYears';
+  import { ACTIVE_UNTIL, scores, type Score, type ScoreView } from '../sections/parts/compareYears';
   import { ruleText } from '../sections/parts/rules';
 
   /** One decimal always, so $4.0m lines up with $4.2m. */
@@ -38,17 +38,19 @@
     rank?: (s: Score) => number;
   }
   const m100 = (x: number) => money(x, 100);
-  const MEASURES: Measure[] = [
+  const showEarly = $derived(app.plan.person1.age < ACTIVE_UNTIL);
+  const measures = $derived<Measure[]>([
     { label: 'Succeeded', text: (s) => percent((s.windows - s.failed) / s.windows, 0), rank: (s) => -s.failed },
     { label: 'Median year', text: (s) => m100(s.medianYear), rank: (s) => s.medianYear },
     { label: 'Average year', text: (s) => m100(s.averageYear), rank: (s) => s.averageYear },
+    ...(showEarly ? [{ label: `Spent by ${ACTIVE_UNTIL}`, text: (s: Score) => amount(s.early), rank: (s: Score) => s.early }] : []),
     { label: 'Lifetime total', text: (s) => amount(s.total), rank: (s) => s.total },
     { label: 'Lowest year', text: (s) => m100(s.lowest), rank: (s) => s.lowest },
     { label: 'Largest cut', text: (s) => (s.cut >= 0.005 ? percent(s.cut, 0) : 'none'), rank: (s) => -s.cut },
     { label: 'Left at death', text: (s) => amount(s.end) },
-  ];
+  ]);
   const cells = $derived(
-    MEASURES.map((m) => {
+    measures.map((m) => {
       const ranked = m.rank ? rows.map(m.rank) : [];
       const best = Math.max(...ranked);
       // A column where every strategy ties has no best.
@@ -76,10 +78,10 @@
 
   {#if slot.status === 'error'}<SlotNote status={slot.status} error={slot.error} hasData={!!c} />{/if}
 
-  <fieldset class={{ stale: slot.status === 'running' && !!c }} aria-describedby="every-start-caveat">
+  <fieldset class={{ stale: slot.status === 'running' && !!c }} style:--columns={measures.length} aria-describedby="every-start-caveat">
     <legend class="sr-only">Strategy shown on this page</legend>
     <div class="row header" aria-hidden="true">
-      <span>Strategy</span>{#each MEASURES as m (m.label)}<span>{m.label}</span>{/each}
+      <span>Strategy</span>{#each measures as m (m.label)}<span>{m.label}</span>{/each}
     </div>
     {#each RULES as rule (rule)}
       {const s = $derived(rows.find((r) => r.rule === rule))}
@@ -109,6 +111,12 @@
       <li>“Succeeded” counts start years in which the strategy paid what it set out to: the base for VISTA, the scheduled amount for the others. VPW spends a share of what is left, so it cannot fail. Judge it by its lowest year.</li>
       <li>“Median year” and “Average year” describe a typical year within a retirement. “Lifetime total” adds up every year.</li>
       <li>“Left at death” has no best. A strategy that spends less early leaves more money invested, so it can both spend more in total and leave more. The price is lower spending in the early years, which a lifetime total does not show.</li>
+      {#if showEarly}
+        <li>
+          “Spent by {ACTIVE_UNTIL}” is everything spent before age {ACTIVE_UNTIL}. In a 17-year
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6890525">Swedish study</a>, leisure activity of every kind fell faster from about that age. People differ, and many stay active much longer.
+        </li>
+      {/if}
       <li>“Largest cut” is the biggest fall from one year to the next.</li>
     </ul>
     {#if n > 0}<p>{pastCaveat(record, app.plan)}</p>{/if}
@@ -158,7 +166,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) repeat(7, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.7fr) repeat(var(--columns), minmax(0, 1fr));
     gap: 4px 10px;
     align-items: center;
     min-height: 46px;

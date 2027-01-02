@@ -280,3 +280,8 @@ changes are in `CHANGELOG.md`.
   click away. No overall winner is named: money left at death is money not spent. "All start years"
   left the Compare strategies panel, which now looks at one start year or one strategy. No rule or
   result changed.
+- **D58. "Spent by 70" joins the strategy table** (Garrett, 2027-01-01, if the research supports the
+  age). A lifetime total favours strategies that pay most after 80, which many people do not reach. The
+  age is where a 17-year study found leisure activity of every kind falling faster; travel spending
+  falls most after 75, so 70 is the start of the slowdown and not a cliff. The column is left out when
+  a plan starts at 70 or later. Study: `docs/research/b8-strategy-utility.md`. No rule changed.

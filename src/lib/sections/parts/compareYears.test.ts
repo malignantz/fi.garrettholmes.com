@@ -3,7 +3,7 @@ import { levelWithdrawalRate } from '../../../engine/aggregates';
 import { defaultPlan } from '../../../engine/plan';
 import type { ReturnsData } from '../../../engine/types';
 import { createHandler } from '../../worker/handler';
-import { leaders, ordinal, outcomesFor, pickRank, rankOrder, rankWords, scores, stopRank, STOPS } from './compareYears';
+import { ACTIVE_UNTIL, leaders, ordinal, outcomesFor, pickRank, rankOrder, rankWords, scores, stopRank, STOPS } from './compareYears';
 
 import real from '../../../data/returns.json';
 
@@ -74,9 +74,12 @@ describe('outcomes from the real record', () => {
       expect(mid[i].averageYear).toBeCloseTo(e.summary.lifetime.median, -1);
       expect(mid[i].end).toBeCloseTo(e.summary.endBalance.median, -1);
       expect(mid[i].total).toBeCloseTo(mid[i].averageYear * c.ages.length, -1);
+      const byHand = e.spend!.map((s) => s.slice(0, ACTIVE_UNTIL - c.ages[0]).reduce((a, b) => a + b, 0)).sort((a, b) => a - b);
+      expect(mid[i].early).toBe(byHand[(byHand.length - 1) / 2]);
+      expect(worst[i].early).toBe(byHand[0]);
       expect(worst[i].lowest).toBeCloseTo(e.summary.lowestYear.worst, -1);
       expect(worst[i].cut).toBeCloseTo(e.summary.largestCut?.share ?? 0, 3);
-      for (const k of ['medianYear', 'averageYear', 'total', 'end', 'lowest'] as const) {
+      for (const k of ['medianYear', 'averageYear', 'total', 'early', 'end', 'lowest'] as const) {
         expect(mid[i][k]).toBeGreaterThanOrEqual(poor[i][k]);
         expect(poor[i][k]).toBeGreaterThanOrEqual(worst[i][k]);
       }

@@ -96,6 +96,9 @@ export function leaders(os: readonly Outcome[], pick: (o: Outcome) => number): O
 /** Which start year a scoreboard figure is read from: the middle one, one that 1 in 10 did worse than, or the worst. */
 export type ScoreView = 'median' | 'poor' | 'worst';
 
+/** Activity of every kind falls faster from about this age (docs/research/b8-strategy-utility.md). */
+export const ACTIVE_UNTIL = 70;
+
 /** One strategy over every start year, real $. Each figure is ranked on its own, so together they are not one retirement. */
 export interface Score {
   rule: RuleName;
@@ -105,6 +108,8 @@ export interface Score {
   medianYear: number;
   averageYear: number;
   total: number;
+  /** Everything spent before ACTIVE_UNTIL; 0 when the plan starts later. */
+  early: number;
   end: number;
   lowest: number;
   cut: number;
@@ -126,6 +131,7 @@ export function scores(c: CompareBundle, view: ScoreView): Score[] {
         medianYear: at((x) => percentile(x.spend, 50)),
         averageYear: at((x) => x.o.average),
         total: at((x) => x.spend.reduce((a, b) => a + b, 0)),
+        early: at((x) => x.spend.reduce((a, b, k) => (c.ages[k] < ACTIVE_UNTIL ? a + b : a), 0)),
         end: at((x) => x.o.end),
         lowest: at((x) => x.o.lowest),
         // A large cut is the poor end of this one.
