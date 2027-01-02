@@ -14,7 +14,7 @@
   const max = PLAN_LIMITS.maxIncomeRows[1];
 
   function add(): void {
-    app.plan.otherIncome.push({ label: '', amount: 10_000, person: 1, startAge: p.person1.age, endAge: null, countedShare: 1 });
+    app.plan.otherIncome.push({ label: '', amount: 10_000, person: 1, startAge: p.person1.age, endAge: null, countedShare: 1, risesWithInflation: true });
   }
 </script>
 
@@ -42,7 +42,19 @@
             oninput={(e) => (row.label = e.currentTarget.value)}
           />
         </div>
-        <MoneyField label="Amount" unit="a year, today’s dollars" bind:value={row.amount} min={0} max={PLAN_LIMITS.incomeAmount[1]} hint="Before tax, in today’s dollars." />
+        <MoneyField
+          label="Amount"
+          unit={row.risesWithInflation ? 'a year, today’s dollars' : 'a year, the same dollars every year'}
+          bind:value={row.amount}
+          min={0}
+          max={PLAN_LIMITS.incomeAmount[1]}
+          hint={row.risesWithInflation ? 'Before tax, in today’s dollars.' : 'Before tax: the dollar amount that would arrive each year, whatever prices have done by then.'}
+        />
+        <Switch
+          label="Rises with inflation"
+          bind:checked={row.risesWithInflation}
+          hint="On: it keeps its buying power, like Social Security. Off: the same dollars every year, like many private pensions, so it buys less each year."
+        />
         {#if p.person2}
           <Segmented
             label="Whose age dates it"
@@ -77,6 +89,17 @@
       </li>
     {/each}
   </ul>
+  {#if p.otherIncome.some((r) => !r.risesWithInflation)}
+    <PercentField
+      label="Inflation assumed ahead"
+      unit="a year"
+      bind:value={app.plan.assumedInflation}
+      min={PLAN_LIMITS.assumedInflation[0]}
+      max={PLAN_LIMITS.assumedInflation[1]}
+      digits={1}
+      hint="Used only to value income that does not rise with inflation. Past start years use the inflation of their own years."
+    />
+  {/if}
   {#if app.plan.otherIncome.length < max}
     <button type="button" class="button" onclick={add}>Add an income</button>
   {/if}

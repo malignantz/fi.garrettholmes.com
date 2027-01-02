@@ -1,5 +1,5 @@
 // This year's decision for a real user (first year, or a returning "January" user).
-import { at, collarFloor, horizonAt, moneyAvailable, presentValueOf, settleSpending, stockShareAt } from './components';
+import { at, collarFloor, horizonAt, moneyAvailable, presentValueOf, realIncome, settleSpending, stockShareAt } from './components';
 import { combinedDecide, combinedInitialState, returnFor } from './rules';
 import type { CutLimitInfo, EngineInputs, StreamInput, StreamPv, ThisYearResult } from './types';
 
@@ -16,7 +16,7 @@ export function thisYear(inputs: EngineInputs, streams?: readonly StreamInput[])
   const P = inputs.portfolio;
   const state = combinedInitialState(inputs);
   const d = combinedDecide(inputs, k, H, P, ret.r, state);
-  const income = at(inputs.income, k);
+  const income = realIncome(inputs, k, 1);
   const oneOff = at(inputs.oneOff, k);
   // What the limit on cuts did (spec section 6): the same year with the collar off, for the page.
   const off = inputs.collar.enabled ? combinedDecide({ ...inputs, collar: { ...inputs.collar, enabled: false } }, k, H, P, ret.r, state) : d;

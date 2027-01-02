@@ -18,7 +18,7 @@
   import type { LegendItem } from './parts/Legend.svelte';
   import Readout from './parts/Readout.svelte';
   import SlotNote from './parts/SlotNote.svelte';
-  import { fixedLineNote, incomeMarks, incomeStarts } from './parts/spendingSteps';
+  import { fixedLineNote, incomeMarks, incomeStarts, incomeTotal } from './parts/spendingSteps';
   import { rateWord } from './parts/shared.svelte';
   import { money, percent } from '../format';
   import { fin, plural } from '../charts/scale';
@@ -48,7 +48,7 @@
   const starts = $derived(incomeStarts(streams.recurring, ages.length));
   const ruleNote = $derived(
     showCompare && fixedRuleMedian
-      ? fixedLineNote({ name: `fixed ${rateWord(ruleRate)}`, spend: fixedRuleMedian, income: streams.income, starts, ages, median: true })
+      ? fixedLineNote({ name: `fixed ${rateWord(ruleRate)}`, spend: fixedRuleMedian, income: incomeTotal(streams.recurring), shrinking: !!streams.incomeNominal, starts, ages, median: true })
       : null,
   );
 

@@ -65,7 +65,8 @@
       ...(split ? ruleRows() : []),
       ['Social Security', ss],
     ];
-    if (p.otherIncome.length) rows.push(['Other income', `${p.otherIncome.length} ${p.otherIncome.length === 1 ? 'row' : 'rows'}`]);
+    const level = p.otherIncome.filter((r) => !r.risesWithInflation).length;
+    if (p.otherIncome.length) rows.push(['Other income', `${p.otherIncome.length} ${p.otherIncome.length === 1 ? 'row' : 'rows'}${level ? `, ${level} not rising with inflation` : ''}`]);
     if (p.oneOffs.length) rows.push(['One-offs', `${p.oneOffs.length} dated ${p.oneOffs.length === 1 ? 'row' : 'rows'}`]);
     if (p.taxRate > 0) rows.push(['Tax rate (rough)', percentShort(p.taxRate, 1)]);
     if (p.haircut > 0) rows.push(['Return haircut (tests)', `${percentShort(p.haircut, 2).replace('%', '')} points off every past year`]);

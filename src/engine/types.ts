@@ -157,6 +157,13 @@ export interface EngineInputs {
   returnOverride: number | null;
   /** Recurring outside income by year index, real $, already times its counted share (length horizon + 10; missing = 0). */
   income: number[];
+  /**
+   * Recurring income that does not rise with inflation, by year index, in the dollars of the year it
+   * is paid, already times its counted share. Divided by the price level to get real $ (spec section 5).
+   */
+  incomeNominal?: number[];
+  /** How fast prices are assumed to rise (decimal) when such income is valued ahead; default 0.025. */
+  assumedInflation?: number;
   /** Signed one-off amounts by year index, real $ (+ arriving, - cost); missing = 0. */
   oneOff: number[];
   /** Floor F: lowest yearly total spending accepted (real $); 0 when the floor switch is off. */
@@ -240,6 +247,8 @@ export interface StreamInput {
   label: string;
   /** Counted amount by year index, real $ (same indexing as EngineInputs.income). */
   values: number[];
+  /** Set when the income does not rise with inflation: the yearly dollars paid. `values` then assumes an inflation rate. */
+  fixedDollars?: number;
 }
 
 export interface StreamPv {

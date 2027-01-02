@@ -21,8 +21,11 @@ describe('steps in the fixed rule’s line', () => {
     const p = defaultPlan(2027);
     p.socialSecurity.person1 = { mode: 'known', monthlyBenefitAtClaim: 1_000, claimAge: 67, countedShare: 0.8 };
     expect(incomeWords(p)).toBe('Social Security of $9,600 a year from age 67 (80% of the full benefit)');
-    p.otherIncome = [{ label: 'Pension', amount: 5_000, person: 1, startAge: p.person1.age, endAge: null, countedShare: 1 }];
+    p.otherIncome = [{ label: 'Pension', amount: 5_000, person: 1, startAge: p.person1.age, endAge: null, countedShare: 1, risesWithInflation: true }];
     expect(incomeWords(p)).toContain(' and Pension of $5,000 a year');
+    p.otherIncome[0].risesWithInflation = false;
+    p.otherIncome[0].startAge += 10;
+    expect(incomeWords(p)).toContain(`Pension of $5,000 a year from age ${p.person1.age + 10}, not rising with inflation`);
     p.otherIncome = [];
     p.socialSecurity.person1.mode = 'none';
     expect(incomeWords(p)).toBe('');
@@ -30,6 +33,11 @@ describe('steps in the fixed rule’s line', () => {
   it('tells a smaller withdrawal from a change in income', () => {
     expect(withdrawalDrop([40_000, 40_000, 57_000, 57_000, 57_001], income)).toBeNull();
     expect(withdrawalDrop([40_000, 40_000, 57_000, 30_000, 17_000], income)).toBe(3);
+  });
+  it('does not read shrinking income as money running out', () => {
+    const note = fixedLineNote({ name: 'fixed 4%', income: [5_000, 4_900, 4_800], shrinking: true, starts: [], ages, spend: [45_000, 44_700, 44_400] });
+    expect(note).toContain('pulls the line down');
+    expect(note).not.toContain('run out');
   });
   it('explains the steps, and says nothing about a level line', () => {
     const o = { name: 'fixed 4%', income, starts: incomeStarts([ss], 5), ages };

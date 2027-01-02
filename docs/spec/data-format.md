@@ -130,6 +130,8 @@ Written by `research/export_reference.py`; read by the Vitest suite. Each file:
   `startYear`; `capeUS` and `capeEx` are today's values).
 - `horizon` is `H0`. `income` and `oneOff` are indexed by year from now and have `horizon + 10`
   entries (the 10-year minimum looks that far ahead); missing entries are 0.
+- `incomeNominal` (same indexing) and `assumedInflation` are present only in the cases with income that
+  does not rise with inflation (spec section 5); missing means none, and 0.025.
 - `stockShare` is a number, or an array of `horizon` numbers when a glide is used.
 - `shock` may also carry `gradStart` (0.10), `halfShare` (0.5) and `drawdown` (0.20); missing keys
   take those defaults. The rule-v1 default is `enabled: false`, `variant: "graduated"` (spec

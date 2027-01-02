@@ -5,10 +5,12 @@ import {
   nextBalance,
   nominalReturn,
   portfolioReturn,
+  realIncome,
   settleSpending,
   settleWithdrawal,
   stockShareAt,
 } from './components';
+import { DEFAULT_ASSUMED_INFLATION } from './defaults';
 import { returnFor, ruleFor } from './rules';
 import type { RealizedYear, Rule, RuleContext } from './rules';
 import type {
@@ -48,6 +50,7 @@ export function runPath(
   const signal: ValuationSignal = path.kind === 'historical' ? signalOf(inputs) : 'us';
   const rows: YearRow[] = [];
   let P = inputs.portfolio;
+  let priceLevel = 1;
   let last: RealizedYear | null = null;
   let last2: RealizedYear | null = null;
   let failed = false;
@@ -67,6 +70,7 @@ export function runPath(
       H0,
       H: horizonAt(H0, k),
       balance: P,
+      priceLevel,
       stockShare: s,
       capeUS,
       capeEx,
@@ -85,7 +89,7 @@ export function runPath(
       : portfolioReturn(s, inputs.wUS, path.usStock[k], path.exUsStock[k], path.bond[k], inputs.fee, inputs.haircut);
     const inflation = path.inflation[k] ?? 0;
     const nominal = nominalReturn(real, inflation);
-    const income = at(inputs.income, k);
+    const income = realIncome(inputs, k, priceLevel);
     const oneOff = at(inputs.oneOff, k);
 
     let row: YearRow;
@@ -164,6 +168,8 @@ export function runPath(
     if (opts.stopOnFail && failed) break;
     last2 = last;
     last = { real, nominal, inflation };
+    // The fixed-return path has no inflation of its own, so fixed-dollar income there shrinks at the assumed rate.
+    priceLevel *= 1 + (path.kind === 'fixed' ? (inputs.assumedInflation ?? DEFAULT_ASSUMED_INFLATION) : inflation);
     P = endBalance;
   }
 

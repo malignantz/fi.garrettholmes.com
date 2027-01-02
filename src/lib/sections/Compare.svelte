@@ -27,7 +27,7 @@
   import { leaders, outcome, outcomesFor, pickRank, rankOrder, rankWords } from './parts/compareYears';
   import type { Outcome } from './parts/compareYears';
   import { ruleText } from './parts/rules';
-  import { fixedLineNote, incomeMarks, incomeStarts } from './parts/spendingSteps';
+  import { fixedLineNote, incomeMarks, incomeStarts, incomeTotal } from './parts/spendingSteps';
   import { planStreams } from '../../engine/plan';
   import { money, percent } from '../format';
   import { RATE_LIMITS } from '../persist/strategy';
@@ -175,7 +175,7 @@
   ]);
   const fixedNote = $derived.by(() => {
     const spend = view.rival === 'fixed' && view.measure === 'spend' ? entries.find((e) => e.rule === 'fixed')?.spend?.[at] : undefined;
-    return spend ? fixedLineNote({ name: short('fixed').toLowerCase(), spend, income: streams.income, starts, ages }) : null;
+    return spend ? fixedLineNote({ name: short('fixed').toLowerCase(), spend, income: incomeTotal(streams.recurring), shrinking: !!streams.incomeNominal, starts, ages }) : null;
   });
   const readOrder = $derived([...lines].reverse());
   let ageIndex = $state<number | null>(null);

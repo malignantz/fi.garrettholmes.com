@@ -3,6 +3,7 @@
 // and this engine agree to the cent. Do not "simplify" the arithmetic here.
 import { CENT_TOLERANCE, DEFAULT_SHOCK, MIN_YEARS_LEFT, RETURN_CONSTANTS } from './defaults';
 import type {
+  EngineInputs,
   CollarParams,
   GuardrailParams,
   ReturnParts,
@@ -102,6 +103,25 @@ export function presentValue(
 /** PV of a single by-year series (same discounting as presentValue). */
 export function presentValueOf(values: readonly number[], k: number, H: number, r: number): number {
   return presentValue(values, [], k, H, r);
+}
+
+/** PV at the start of year k of income that does not rise with inflation; `level` is the price level then (1 today). */
+export function nominalPresentValue(
+  nominal: readonly number[] | undefined,
+  k: number,
+  H: number,
+  r: number,
+  inflation: number,
+  level: number,
+): number {
+  if (!nominal || nominal.length === 0) return 0;
+  return presentValue(nominal, [], k, H, (1 + r) * (1 + inflation) - 1) / level;
+}
+
+/** Recurring income received in year k, real $: indexed income plus fixed-dollar income at that year's prices. */
+export function realIncome(inputs: Pick<EngineInputs, 'income' | 'incomeNominal'>, k: number, level: number): number {
+  const indexed = at(inputs.income, k);
+  return inputs.incomeNominal ? indexed + at(inputs.incomeNominal, k) / level : indexed;
 }
 
 // --- Section 6: total for the year ---------------------------------------------------------

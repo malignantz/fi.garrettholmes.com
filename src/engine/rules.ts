@@ -11,16 +11,18 @@ import {
   guardrailInput,
   bonusOf,
   estimateReturn,
+  nominalPresentValue,
   onBasis,
   paymentFactor,
   presentValue,
+  realIncome,
   shockSpend,
   shockStatus,
   targetSpending,
   totalWealth,
   updateBase,
 } from './components';
-import { DEFAULT_FIXED, DEFAULT_GK, DEFAULT_VANGUARD, DEFAULT_VPW } from './defaults';
+import { DEFAULT_ASSUMED_INFLATION, DEFAULT_FIXED, DEFAULT_GK, DEFAULT_VANGUARD, DEFAULT_VPW } from './defaults';
 import type {
   EngineInputs,
   FixedParams,
@@ -60,6 +62,8 @@ export interface RuleContext {
   H: number;
   /** Start-of-year balance before the withdrawal, real $. */
   balance: number;
+  /** Price level at the start of the year, 1 in year 0. Only income that does not rise with inflation reads it. */
+  priceLevel: number;
   /** Stock share this year. */
   stockShare: number;
   /** Valuation readings for r this year. */
@@ -156,12 +160,15 @@ export function combinedDecide(
   P: number,
   r: number,
   st: CombinedState,
+  priceLevel = 1,
 ): SpendDecision {
-  const pv = presentValue(inputs.income, inputs.oneOff, k, H, r);
+  const pv =
+    presentValue(inputs.income, inputs.oneOff, k, H, r) +
+    nominalPresentValue(inputs.incomeNominal, k, H, r, inputs.assumedInflation ?? DEFAULT_ASSUMED_INFLATION, priceLevel);
   const wealth = totalWealth(P, pv);
   const factor = paymentFactor(r, H);
   const target = targetSpending(wealth, factor, inputs.tilt);
-  const available = moneyAvailable(P, at(inputs.income, k), at(inputs.oneOff, k));
+  const available = moneyAvailable(P, realIncome(inputs, k, priceLevel), at(inputs.oneOff, k));
   const c = applyCollar(target, st.spendPrev, inputs.collar, available);
   // Guardrails test the collar's value, or last year's spending when the collar is off (rule 1.0.0).
   const total = inputs.guardrails.enabled
@@ -210,7 +217,7 @@ export const combinedRule: Rule<CombinedState> = {
       ret1 = onBasis(basis, ctx.last.real, ctx.last.nominal);
     }
     const st: CombinedState = { ...state, ret1, ret2 };
-    const d = combinedDecide(ctx.inputs, ctx.k, ctx.H, ctx.balance, ctx.ret.r, st);
+    const d = combinedDecide(ctx.inputs, ctx.k, ctx.H, ctx.balance, ctx.ret.r, st, ctx.priceLevel);
     const peak = st.peak === null ? ctx.balance : Math.max(st.peak, ctx.balance);
     return {
       decision: d,

@@ -5,6 +5,7 @@
   import Table from './Table.svelte';
   import { repoFile } from '../toc';
   import { inflationForLastYear } from '../../lib/january/carry';
+  import { DEFAULT_ASSUMED_INFLATION } from '../../engine/defaults';
   import defaultsJson from '../../data/defaults.json';
 
   interface Props {
@@ -97,6 +98,11 @@ H = max(plan-to age₁ − age₁, plan-to age₂ − age₂, {minYearsLeft})  t
   </p>
   <p>The rule turns all of this into one lump: its present value at the assumed return.</p>
   <pre class="formula"><code>PV = Σ (income[j] + oneOff[j]) ÷ (1 + r)^j      for j = 0 … H − 1</code></pre>
+  <p>
+    Income can also be marked as not rising with inflation, as many pensions do not. It then pays the same
+    number of dollars every year. Past start years divide it by the price rises of their own years; looking
+    ahead, the rule assumes {pct(DEFAULT_ASSUMED_INFLATION, 1)} a year unless you change it.
+  </p>
   <p>
     Counting the present value from the first year means the rule spends future money before it arrives: Social
     Security, pensions and dated one-offs raise this year’s spending decades before they are paid, and the

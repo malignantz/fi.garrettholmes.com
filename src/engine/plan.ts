@@ -7,7 +7,7 @@ import { endBalances, decadeAverages, percentilesByAge, representativeBadYear, r
 import { compareRules } from './compare';
 import type { CompareEntry, CompareOptions } from './compare';
 import { planYears } from './components';
-import { DEFAULT_COLLAR, DEFAULT_GUARDRAILS, DEFAULT_SHOCK } from './defaults';
+import { DEFAULT_ASSUMED_INFLATION, DEFAULT_COLLAR, DEFAULT_GUARDRAILS, DEFAULT_SHOCK } from './defaults';
 import { MARKET_DEFAULTS } from './market';
 import type { MarketDefaults } from './market';
 import { replayStartYear, simulateFixed, simulateHistorical } from './simulate';
@@ -59,7 +59,10 @@ export interface SocialSecurityPlan {
 export interface IncomeRow {
   /** Label shown to the user. */
   label: string;
-  /** Amount per year, today's dollars (negative values act as a recurring cost). */
+  /**
+   * Amount per year, today's dollars (negative values act as a recurring cost). When `risesWithInflation`
+   * is false, the plain dollars paid each year instead.
+   */
   amount: number;
   /** Whose age dates the stream. */
   person: 1 | 2;
@@ -69,6 +72,8 @@ export interface IncomeRow {
   endAge: number | null;
   /** Share counted on (0..1); default 1. */
   countedShare: number;
+  /** Goes up with prices every year (default). When false it stays at the same dollars, so it buys less each year. */
+  risesWithInflation: boolean;
 }
 
 export interface OneOffRow {
@@ -180,6 +185,8 @@ export interface Plan {
   socialSecurity: { person1: SocialSecurityPlan; person2: SocialSecurityPlan };
   /** Other recurring income rows. */
   otherIncome: IncomeRow[];
+  /** Yearly inflation assumed ahead for income that does not rise with it (decimal). */
+  assumedInflation: number;
   /** Dated one-off rows. */
   oneOffs: OneOffRow[];
   /** Returning-user ("January") fields; all null in a first year. */
@@ -212,6 +219,7 @@ export const PLAN_LIMITS = Object.freeze({
   oneOffAmount: [-1e10, 1e10],
   year: [1900, 2300],
   inflation: [-0.5, 2],
+  assumedInflation: [0, 0.1],
   statementReturn: [-0.99, 10],
   maxIncomeRows: [0, 50],
   maxOneOffRows: [0, 100],
@@ -264,6 +272,7 @@ export function defaultPlan(currentYear: number, market: MarketDefaults = MARKET
       person2: defaultSocialSecurity(),
     },
     otherIncome: [],
+    assumedInflation: DEFAULT_ASSUMED_INFLATION,
     oneOffs: [],
     january: {
       lastYearBase: null,
@@ -498,6 +507,7 @@ export function sanitizePlan(raw: unknown, currentYear?: number): { plan: Plan; 
           startAge,
           endAge,
           countedShare: f.num(row.countedShare, `${field}.countedShare`, 1, PLAN_LIMITS.share),
+          risesWithInflation: f.bool(row.risesWithInflation, `${field}.risesWithInflation`, true),
         });
       });
     }
@@ -571,6 +581,7 @@ export function sanitizePlan(raw: unknown, currentYear?: number): { plan: Plan; 
     taxRate: f.num(input.taxRate, 'taxRate', d.taxRate, PLAN_LIMITS.taxRate),
     socialSecurity,
     otherIncome,
+    assumedInflation: f.num(input.assumedInflation, 'assumedInflation', d.assumedInflation, PLAN_LIMITS.assumedInflation),
     oneOffs,
     january,
   };
@@ -625,8 +636,10 @@ export interface PlanStreams {
   recurring: StreamInput[];
   /** One-off rows as single-entry streams. */
   oneOffs: StreamInput[];
-  /** income[j]: sum of the recurring streams. */
+  /** income[j]: sum of the recurring streams that rise with inflation. */
   income: number[];
+  /** Sum of the streams that do not, in the dollars of the year they are paid; absent when there are none. */
+  incomeNominal?: number[];
   /** oneOff[j]: signed sum of the one-offs. */
   oneOff: number[];
   /** Warnings (rows ignored and why). */
@@ -650,16 +663,22 @@ export function planStreams(plan: Plan): PlanStreams {
       values: streamValues(12 * s.monthlyBenefitAtClaim, s.countedShare, person.age, s.claimAge, null, len),
     });
   }
+  let incomeNominal: number[] | undefined;
   plan.otherIncome.forEach((row, i) => {
     const person = row.person === 2 ? plan.person2 : plan.person1;
     if (!person) {
       warnings.push({ field: `otherIncome[${i}].person`, message: 'person 2 is not in the plan; row ignored', level: 'note' });
       return;
     }
-    recurring.push({
-      label: row.label,
-      values: streamValues(row.amount, row.countedShare, person.age, row.startAge, row.endAge, len),
-    });
+    const paid = streamValues(row.amount, row.countedShare, person.age, row.startAge, row.endAge, len);
+    if (row.risesWithInflation) {
+      recurring.push({ label: row.label, values: paid });
+      return;
+    }
+    incomeNominal ??= new Array<number>(len).fill(0);
+    for (let j = 0; j < len; j++) incomeNominal[j] += paid[j];
+    const g = 1 + plan.assumedInflation;
+    recurring.push({ label: row.label, values: paid.map((x, j) => x / g ** j), fixedDollars: row.amount * row.countedShare });
   });
   const oneOffs: StreamInput[] = [];
   const oneOff = new Array<number>(len).fill(0);
@@ -679,8 +698,8 @@ export function planStreams(plan: Plan): PlanStreams {
     oneOff[j] += row.amount;
   });
   const income = new Array<number>(len).fill(0);
-  for (const s of recurring) for (let j = 0; j < len; j++) income[j] += s.values[j];
-  return { recurring, oneOffs, income, oneOff, warnings };
+  for (const s of recurring) if (s.fixedDollars === undefined) for (let j = 0; j < len; j++) income[j] += s.values[j];
+  return { recurring, oneOffs, income, ...(incomeNominal ? { incomeNominal } : {}), oneOff, warnings };
 }
 
 export interface PlanInputsOptions {
@@ -738,6 +757,7 @@ export function planToEngine(plan: Plan, opts: PlanInputsOptions = {}): PlanEngi
     haircut: plan.haircut,
     returnOverride: plan.returnOverride,
     income: st.income,
+    ...(st.incomeNominal ? { incomeNominal: st.incomeNominal, assumedInflation: plan.assumedInflation } : {}),
     oneOff: st.oneOff,
     floor: F,
     tilt: plan.tilt,

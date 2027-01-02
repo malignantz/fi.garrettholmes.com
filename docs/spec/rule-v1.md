@@ -32,7 +32,9 @@ cuts, are answered in the sections below; section 17 is the index.
 | `s` | Share of the portfolio in stocks this year (default 1.0); `1 - s` is in bonds |
 | `rBond` | Assumed real return on bonds. The engine's default and every reference case use 0.02; the page pre-fills the dated value in `src/data/defaults.json` (0.025 as of December 2026, the 10-year TIPS yield of 2.89% rounded down). It matters only when `s < 1` |
 | `fee` | Annual fees as a share of the portfolio (default 0.001) |
-| `income[j]` | Recurring outside income expected in year `k + j`, in today's dollars, already multiplied by its counted share (section 5) |
+| `income[j]` | Recurring outside income expected in year `k + j`, in today's dollars, already multiplied by its counted share (section 5). Income that rises with inflation only |
+| `incomeNominal[j]` | Recurring income that does not rise with inflation, in the dollars of the year it is paid, already multiplied by its counted share (section 5); absent when there is none |
+| `g` | Assumed yearly inflation, default 0.025. Read only to value `incomeNominal` ahead and on the fixed-return path |
 | `oneOff[j]` | Dated one-off amounts in year `k + j`, signed: positive is money arriving, negative is a cost |
 | `F` | Floor: the lowest total yearly spending the plan accepts. `0` when the floor switch is off |
 | `tilt` | Lifetime tilt, default 1.00 (options 1.05, 1.10) |
@@ -108,6 +110,32 @@ PV = sum_j (income[k + j] + oneOff[k + j]) / (1 + r)^j
 ```
 
 Year `j = 0` is included and is not discounted (start-of-year receipts).
+
+### Income that does not rise with inflation
+
+Many pensions and annuities pay the same number of dollars every year. Such a stream goes into
+`incomeNominal` instead of `income`. Its amount is the number of dollars paid in each year it pays,
+whenever that is: an income of 20,000 that starts in 15 years pays 20,000 dollars of that time, which
+buy less than 20,000 today. Social Security always rises with inflation.
+
+`C_k` is the price level at the start of year `k`, with `C_0 = 1`. On a historical path it is the
+product of `1 + inflation` over the years `0 .. k-1`; on the fixed-return path it is `(1 + g)^k`.
+Outside income received in year `k`, in today's dollars, is
+
+```
+income_k = income[k] + incomeNominal[k] / C_k
+```
+
+and every later section that reads this year's `income[k]` (the money available, the withdrawal, the
+comparison rules) reads `income_k`. The rule does not know future inflation, so looking ahead it
+assumes `g` a year from today's prices:
+
+```
+PV = (the sum above) + (1 / C_k) * sum_j incomeNominal[k + j] / ((1 + r) * (1 + g))^j
+```
+
+In January mode the amount is left as typed from year to year; only amounts that rise with prices are
+raised. With no such income every result is the same as before it was added (question 27).
 
 ## 6. Total for the year
 
@@ -354,7 +382,7 @@ labelled as partial. Reference cases that run past 2020 (the 60-year 1966 cases 
 
 **Fixed-return path.** Every year's real return equals that year's `r` (so fees are already inside
 it; no haircut), CAPE inputs stay at today's values, inflation is 0 (so the nominal return equals
-the real return) and no shocks occur. With a stock-share glide, `r` changes from year to year and
+the real return; income that does not rise with inflation still shrinks by `g` a year, section 5) and no shocks occur. With a stock-share glide, `r` changes from year to year and
 the path uses each year's own `r_k` (questions 3 and 15). With tilt 1.00 the total is level until
 the ten-year minimum horizon begins, that is for `k = 0 .. H0 - 10`; after that the rule keeps
 planning for 10 more years, so the total falls by 4% to 9% a year over the last nine years
@@ -495,7 +523,8 @@ except where a reference case sets its own values (CAPE 39.8 / 21.5, `rBond` 0.0
 ## 17. The spec questions and where they are answered
 
 `docs/research/spec-questions.md` lists 23 questions raised while the two implementations were
-written; questions 24 to 26 came with the limit on cuts (version 1.1.0). Each is answered above:
+written; questions 24 to 26 came with the limit on cuts (version 1.1.0),
+and question 27 with fixed-dollar income. Each is answered above:
 
 | Question | Section | Answer in short |
 | --- | --- | --- |
@@ -525,3 +554,4 @@ written; questions 24 to 26 came with the limit on cuts (version 1.1.0). Each is
 | 24. Limit on cuts and the shock rule | 8 | limit first, shock rule after; the shock rule's cut is not stopped (48.9% with `graduated`) |
 | 25. How the amount the limit adds is shown | 6 | its own line, `spend` minus the same year with the limit off; not part of the bonus |
 | 26. Limit on cuts when the money runs low | 6, 9 | never above `A`, the money available; the floor still wins upward |
+| 27. Income that does not rise with inflation | 5 | paid in the dollars of its year, divided by the path's own price level; valued ahead at `g` |

@@ -223,7 +223,8 @@ describe('shareable link', () => {
         person1: { mode: 'known', monthlyBenefitAtClaim: 2400, claimAge: 70, countedShare: 0.75 },
         person2: { mode: 'known', monthlyBenefitAtClaim: 1500, claimAge: 62, countedShare: 0.8 },
       },
-      otherIncome: [{ label: 'Rent from the flat — £', amount: 12_000, person: 1, startAge: 52, endAge: 70, countedShare: 1 }],
+      otherIncome: [{ label: 'Rent from the flat — £', amount: 12_000, person: 1, startAge: 52, endAge: 70, countedShare: 1, risesWithInflation: false }],
+      assumedInflation: 0.03,
       oneOffs: [{ label: 'New roof', amount: -25_000, year: 2030 }],
       taxRate: 0.15,
     };

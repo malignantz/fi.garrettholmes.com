@@ -37,6 +37,7 @@ RULE_VERSION = "1.1.0"  # docs/spec/rule-v1.md; must equal RULE_VERSION in src/e
 
 MONEY_EPS = 0.005  # half a cent, sections 9 and 12
 R_EPS = 1e-9       # section 3: |r| < 1e-9 is the r = 0 limit
+ASSUMED_INFLATION = 0.025  # section 5: how fast prices are assumed to rise, for income that does not rise with them
 
 
 # ---------------------------------------------------------------------------------------------
@@ -211,6 +212,26 @@ def present_value(r: float, H: int, income: list[float], oneOff: list[float], k:
     return pv
 
 
+def nominal_pv(r: float, g: float, H: int, nominal: list[float] | None, k: int, level: float) -> float:
+    """Section 5: PV at the start of year k of income that does not rise with inflation. `level` is the
+    price level at the start of year k (1 today); prices are assumed to rise g a year from there."""
+    if not nominal:
+        return 0.0
+    return present_value((1.0 + r) * (1.0 + g) - 1.0, H, nominal, [], k) / level
+
+
+def real_income(plan: dict, k: int, level: float) -> float:
+    """Section 5: income received in year k in today's dollars, fixed-dollar income included."""
+    return at(plan["income"], k) + at(plan.get("incomeNominal") or [], k) / level
+
+
+def next_level(plan: dict, m: dict, level: float) -> float:
+    """Section 5: the price level a year later: that year's inflation, or the assumed rate on the
+    fixed-return path."""
+    g = plan.get("assumedInflation", ASSUMED_INFLATION) if m.get("fixed") else m["inflation"]
+    return level * (1.0 + g)
+
+
 def collar_floor(spendPrev: float | None, collar: dict, available: float | None = None) -> float | None:
     """Section 6: the lowest total the limit on cuts allows, min(spendPrev * (1 - maxCut), A), or None
     when the collar is off, has no limit on cuts, or there is no last year."""
@@ -324,18 +345,20 @@ def decide(ctx: dict) -> dict:
 
     ctx keys: P, H, capeUS, capeEx, wUS, s, rBond, fee, override, signal, income, oneOff, k,
     F, tilt, baseGrowth, baseCapShare, shock, collar, guardrails, basePrev, spendPrev,
-    retPrev, retPrev2, inDrawdown.
+    retPrev, retPrev2, inDrawdown; optional incomeNominal, assumedInflation, level (price level).
     """
     ret = assumed_return(ctx["capeUS"], ctx["capeEx"], ctx["wUS"], ctx["s"], ctx["rBond"], ctx["fee"],
                          ctx.get("override"), ctx.get("signal", "us"))
     r = ret["r"]
     H = ctx["H"]
+    level = ctx.get("level", 1.0)
     pv = present_value(r, H, ctx["income"], ctx["oneOff"], ctx["k"])
+    pv += nominal_pv(r, ctx.get("assumedInflation", ASSUMED_INFLATION), H, ctx.get("incomeNominal"), ctx["k"], level)
     W = max(ctx["P"] + pv, 0.0)
     factor = annuity_factor(r, H)
     target = W * factor * ctx["tilt"]
     spendPrev = ctx.get("spendPrev")
-    available = max(ctx["P"] + at(ctx["income"], ctx["k"]) + at(ctx["oneOff"], ctx["k"]), 0.0)
+    available = max(ctx["P"] + real_income(ctx, ctx["k"], level) + at(ctx["oneOff"], ctx["k"]), 0.0)
     c = apply_collar(target, spendPrev, ctx["collar"], available)
     g = ctx["guardrails"]
     T = apply_guardrails(target, guardrail_input(target, c, spendPrev, ctx["collar"]), spendPrev, g) if g.get("enabled") else c
@@ -367,9 +390,10 @@ def this_year(inputs: dict) -> dict:
         "shock": p["shock"], "collar": p["collar"], "guardrails": p["guardrails"],
         "basePrev": p.get("basePrev"), "spendPrev": p.get("spendPrev"),
         "retPrev": p.get("retPrev"), "retPrev2": p.get("retPrev2"), "inDrawdown": in_dd,
+        "incomeNominal": p.get("incomeNominal"), "assumedInflation": p.get("assumedInflation", ASSUMED_INFLATION),
     }
     d = decide(ctx)
-    need = d["spend"] - at(p["income"], 0) - at(p["oneOff"], 0)
+    need = d["spend"] - real_income(p, 0, 1.0) - at(p["oneOff"], 0)
     d["withdrawal"] = min(need, P)
     return d
 
@@ -436,6 +460,7 @@ def simulate_combined(plan: dict, market: list[dict], y0: int | None = None) -> 
     dd = plan["shock"].get("drawdown", 0.20)
     basis = plan["shock"].get("basis", "nominal")
     P = plan["portfolio"]
+    level = 1.0
     rows = []
     for k, m in enumerate(market):
         s = stock_share(plan, k)
@@ -448,9 +473,10 @@ def simulate_combined(plan: dict, market: list[dict], y0: int | None = None) -> 
             "tilt": plan["tilt"], "baseGrowth": plan["baseGrowth"], "baseCapShare": plan["baseCapShare"],
             "shock": plan["shock"], "collar": plan["collar"], "guardrails": plan["guardrails"],
             "basePrev": basePrev, "spendPrev": spendPrev, "retPrev": retPrev, "retPrev2": retPrev2,
-            "inDrawdown": in_dd,
+            "inDrawdown": in_dd, "incomeNominal": plan.get("incomeNominal"),
+            "assumedInflation": plan.get("assumedInflation", ASSUMED_INFLATION), "level": level,
         })
-        inc = at(plan["income"], k)
+        inc = real_income(plan, k, level)
         one = at(plan["oneOff"], k)
         need = d["spend"] - inc - one
         withdrawal = min(need, P)
@@ -479,6 +505,7 @@ def simulate_combined(plan: dict, market: list[dict], y0: int | None = None) -> 
         retPrev = nominalReturn if basis == "nominal" else realReturn
         basePrev = d["base"]
         spendPrev = d["spend"]
+        level = next_level(plan, m, level)
         P = endBalance
     return rows
 
@@ -558,6 +585,7 @@ def simulate_comparison(plan: dict, market: list[dict]) -> list[dict]:
     P = plan["portfolio"]
     state: dict = {}
     infl_prev = nom_prev = None
+    level = 1.0
     vpw_age = plan.get("youngerAge", plan["age"])  # VPW uses the younger person's age
     rows = []
     for k, m in enumerate(market):
@@ -573,7 +601,7 @@ def simulate_comparison(plan: dict, market: list[dict]) -> list[dict]:
         nominalReturn = (1.0 + realReturn) * (1.0 + m["inflation"]) - 1.0
         sched, state = comparison_step(rule, prm, {"k": k, "H0": H0, "P": P, "s": s, "infl": infl_prev,
                                                    "nomRet": nom_prev, "age": vpw_age + k}, state)
-        inc = at(plan["income"], k)
+        inc = real_income(plan, k, level)
         one = at(plan["oneOff"], k)
         available = max(P + one, 0.0)
         w = min(sched, available)
@@ -588,6 +616,7 @@ def simulate_comparison(plan: dict, market: list[dict]) -> list[dict]:
         })
         infl_prev = m["inflation"]
         nom_prev = nominalReturn
+        level = next_level(plan, m, level)
         P = endBalance
     return rows
 

@@ -55,7 +55,7 @@ function ss(p: Plan, who: 'person1' | 'person2'): string {
 function incomeRows(p: Plan): string {
   if (p.otherIncome.length === 0) return 'none';
   return p.otherIncome
-    .map((r) => `${r.label || 'unnamed'} ${money(r.amount)} a year from ${r.startAge}${r.endAge === null ? '' : ` to ${r.endAge}`}`)
+    .map((r) => `${r.label || 'unnamed'} ${money(r.amount)} a year from ${r.startAge}${r.endAge === null ? '' : ` to ${r.endAge}`}${r.risesWithInflation ? '' : ', not rising with inflation'}`)
     .join('; ');
 }
 
@@ -87,6 +87,8 @@ const FIELDS: Field[] = [
   { key: 'ss1', label: 'Social Security', read: (p) => ss(p, 'person1') },
   { key: 'ss2', label: 'Partner’s Social Security', read: (p) => ss(p, 'person2') },
   { key: 'otherIncome', label: 'Other income', read: incomeRows },
+  // Read by the rule only when some income does not rise with inflation.
+  { key: 'assumedInflation', label: 'Inflation assumed ahead', read: (p) => (p.otherIncome.some((r) => !r.risesWithInflation) ? pct(p.assumedInflation) : 'not used') },
   { key: 'oneOffs', label: 'One-offs', read: oneOffRows },
   { key: 'jBase', label: 'Last year’s base', read: (p) => opt(p.january.lastYearBase, (v) => money(v)) },
   { key: 'jInfl', label: 'Last year’s inflation', read: (p) => opt(p.january.lastYearInflation, pct) },

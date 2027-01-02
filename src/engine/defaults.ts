@@ -89,6 +89,9 @@ export const MIN_YEARS_LEFT = 10;
 /** Tolerance used for the floor and ran-out tests (spec section 9), dollars. */
 export const CENT_TOLERANCE = 0.005;
 
+/** How fast prices are assumed to rise, for income that does not rise with them (spec section 5). */
+export const DEFAULT_ASSUMED_INFLATION = 0.025;
+
 /** The combined-rule inputs a caller may leave out. */
 export type EngineInputsInit = Omit<
   EngineInputs,

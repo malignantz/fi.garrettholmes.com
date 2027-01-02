@@ -184,12 +184,30 @@ describe('plan -> engine conversion', () => {
     const p = plan({ person1: { age: 50, planToAge: 90 } });
     p.socialSecurity = { ...p.socialSecurity, person1: { ...p.socialSecurity.person1, mode: 'none' } };
     p.otherIncome = [
-      { label: 'Rental', amount: 12000, person: 1, startAge: 52, endAge: 55, countedShare: 0.5 },
-      { label: 'Theirs', amount: 999, person: 2, startAge: 0, endAge: null, countedShare: 1 },
+      { label: 'Rental', amount: 12000, person: 1, startAge: 52, endAge: 55, countedShare: 0.5, risesWithInflation: true },
+      { label: 'Theirs', amount: 999, person: 2, startAge: 0, endAge: null, countedShare: 1, risesWithInflation: true },
     ];
     const s = planStreams(p);
     expect(s.income.slice(0, 7)).toEqual([0, 0, 6000, 6000, 6000, 0, 0]);
     expect(s.warnings.map((w) => w.field)).toEqual(['otherIncome[1].person']);
+  });
+
+  it('income that does not rise with inflation is kept in the dollars paid, and shown at the assumed inflation', () => {
+    const p = plan({ person1: { age: 50, planToAge: 90 } });
+    p.socialSecurity = { ...p.socialSecurity, person1: { ...p.socialSecurity.person1, mode: 'none' } };
+    const row = { label: 'Pension', amount: 10000, person: 1 as const, startAge: 51, endAge: 54, countedShare: 0.5, risesWithInflation: false };
+    p.otherIncome = [row, { ...row, label: 'Rental', risesWithInflation: true }];
+    p.assumedInflation = 0.03;
+    const s = planStreams(p);
+    expect(s.income.slice(0, 5)).toEqual([0, 5000, 5000, 5000, 0]);
+    expect(s.incomeNominal?.slice(0, 5)).toEqual([0, 5000, 5000, 5000, 0]);
+    expect(s.recurring[0].fixedDollars).toBe(5000);
+    expect(s.recurring[0].values[2]).toBeCloseTo(5000 / 1.03 ** 2, 9);
+    expect(s.recurring[1].fixedDollars).toBeUndefined();
+    expect(planToEngine(p).inputs).toMatchObject({ incomeNominal: s.incomeNominal, assumedInflation: 0.03 });
+    // A plan saved before the switch existed has rows that rise.
+    const { risesWithInflation: _, ...old } = row;
+    expect(sanitizePlan({ ...p, otherIncome: [old] }).plan.otherIncome[0].risesWithInflation).toBe(true);
   });
 
   it('one-offs are placed by calendar year', () => {

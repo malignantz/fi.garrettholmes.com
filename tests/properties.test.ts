@@ -369,7 +369,8 @@ describe('the worker handler passes every plan field through', () => {
       person1: { mode: 'known', monthlyBenefitAtClaim: 2600, claimAge: 68, countedShare: 0.7 },
       person2: { mode: 'known', monthlyBenefitAtClaim: 1400, claimAge: 64, countedShare: 0.9 },
     };
-    p.otherIncome = [{ label: 'Pension', amount: 9000, person: 2, startAge: 60, endAge: 85, countedShare: 0.95 }];
+    p.otherIncome = [{ label: 'Pension', amount: 9000, person: 2, startAge: 60, endAge: 85, countedShare: 0.95, risesWithInflation: false }];
+    p.assumedInflation = 0.03;
     p.oneOffs = [{ label: 'Roof', amount: -25000, year: 2029 }];
     p.cutLimit = { on: true, maxCut: 0.2 };
     p.january = { lastYearBase: 50000, lastYearInflation: 0.031, lastYearReturn: -0.12, returnYearBefore: 0.18, inflationYearBefore: 0.04, peakBalance: 1_900_000, lastYearSpend: 70000, lastYearPlanned: 95000 };

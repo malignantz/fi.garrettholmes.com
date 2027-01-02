@@ -135,6 +135,14 @@ def path_cases(data) -> list[dict]:
     cases.append(hist("oneoffs-1966", base(oneOff=one), 1966, data))
     inc = R.add_arrays(R.social_security(40, 70), R.income_stream(40, 70, 24_000.0, 40, 55))
     cases.append(hist("income-ends-1937", base(income=inc), 1937, data))
+    # Income that does not rise with inflation (section 5): a pension of 24,000 from 60, kept at that many
+    # dollars, through deflation (1929), high inflation (1966) and a partial window (1986).
+    pension = R.income_stream(40, 70, 24_000.0, 60, None)
+    for y in (1929, 1966, 1986):
+        cases.append(hist(f"income-not-indexed-{y}", base(incomeNominal=pension), y, data))
+    now = R.income_stream(65, 45, 30_000.0, 65, None)
+    cases.append(hist("income-not-indexed-now-age65-1966", base(age=65, horizon=35, incomeNominal=now, assumedInflation=0.04),
+                      1966, data))
     # Limit on cuts (rule 1.1.0, on by default): 1951 is the start year of 1.0.0's largest cut (39.0%
     # in 2009); the limit holds 2009 at 75% of 2008. Off, the same year reproduces rule 1.0.0.
     cases.append(hist("default-1951", base(), 1951, data))
@@ -164,10 +172,14 @@ def path_cases(data) -> list[dict]:
     cases.append(fixed("fixed-default", base()))
     cases.append(fixed("fixed-tilt105", base(tilt=1.05)))
     cases.append(fixed("fixed-no-ss", base(ss=False)))
+    cases.append(fixed("fixed-income-not-indexed", base(incomeNominal=pension)))
     for rule in ("fixed", "vanguard", "gk", "vpw"):
         for y in (1929, 1966, 1921):
             plan = base(rule=rule, ruleParams=dict(R.COMPARISON_DEFAULTS[rule]))
             cases.append(hist(f"{rule}-{y}", plan, y, data))
+    for rule in ("fixed", "vpw"):
+        cases.append(hist(f"{rule}-income-not-indexed-1966",
+                          base(rule=rule, ruleParams=dict(R.COMPARISON_DEFAULTS[rule]), incomeNominal=pension), 1966, data))
     cases.append(hist("gk-cap006-1966", base(rule="gk", ruleParams={**R.COMPARISON_DEFAULTS["gk"], "inflationCap": 0.06}),
                       1966, data))
     cases.append(hist("vpw-stocks60-age65-1966",
@@ -236,6 +248,9 @@ def this_year_cases() -> list[dict]:
     one3 = [0.0] * 70
     one3[0] = -1_200_000.0
     c.append(ty("one-off-cost-exceeds-portfolio-floor-off", oneOff=one3, floor=0.0))
+    pension = R.income_stream(40, 70, 24_000.0, 40, None)  # paid from this year, never raised
+    c.append(ty("income-not-indexed-now", incomeNominal=pension))
+    c.append(ty("income-not-indexed-later-4pct", incomeNominal=R.income_stream(40, 70, 24_000.0, 60, None), assumedInflation=0.04))
     c.append(ty("two-person-horizon-52", age=45, horizon=52))
     c.append(ty("horizon-below-minimum", age=94, horizon=6))
     c.append(ty("age65-ss-now-soon", age=65, horizon=35))

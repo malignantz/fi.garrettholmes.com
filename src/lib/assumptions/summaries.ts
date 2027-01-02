@@ -47,7 +47,7 @@ export function incomeSummary(p: Plan): string {
   if (rows.length === 0) return 'none';
   if (rows.length === 1) {
     const r = rows[0];
-    return `${r.label || 'income'}, ${moneyCompact(r.amount)} a year from ${r.startAge}${r.endAge === null ? '' : ` to ${r.endAge}`}`;
+    return `${r.label || 'income'}, ${moneyCompact(r.amount)} a year from ${r.startAge}${r.endAge === null ? '' : ` to ${r.endAge}`}${r.risesWithInflation ? '' : ', not rising with inflation'}`;
   }
   const list = rows.slice(0, 3).map((r) => r.label || 'income');
   return `${rows.length} rows: ${list.join(', ')}${rows.length > 3 ? '…' : ''}`;

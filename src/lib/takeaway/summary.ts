@@ -52,7 +52,8 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
     const who = plan.person2 ? (i === 0 ? 'your' : 'your partner’s') : '';
     income.push(`${who ? who + ' ' : ''}Social Security of ${money(s.monthlyBenefitAtClaim, 10)} a month from ${s.claimAge}, counted at ${percentShort(s.countedShare, 0)}`);
   });
-  if (plan.otherIncome.length > 0) income.push(count(plan.otherIncome.length, 'other income row', 'other income rows'));
+  const level = plan.otherIncome.filter((r) => !r.risesWithInflation).length;
+  if (plan.otherIncome.length > 0) income.push(`${count(plan.otherIncome.length, 'other income row', 'other income rows')}${level ? ` (${level} not rising with inflation)` : ''}`);
   if (plan.oneOffs.length > 0) income.push(count(plan.oneOffs.length, 'dated one-off', 'dated one-offs'));
   if (income.length > 0) parts.push(`It counts on ${list(income)}.`);
 

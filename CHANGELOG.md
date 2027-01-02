@@ -4,6 +4,14 @@ Versions of the withdrawal rule (`RULE_VERSION` in `src/engine/VERSION.ts`). The
 `docs/spec/rule-v1.md`. Saved plans and links carry the version they were made with. A change that
 can move a number on the page gets a new version and an entry here.
 
+## 2027-01-01, still 1.1.0: income that does not rise with inflation
+
+Each row of other income now has a "Rises with inflation" switch, on by default. Switched off, the row
+pays the same dollars every year, so it buys less each year: past start years use the inflation of
+their own years, and looking ahead the page assumes 2.5% a year, which the reader can change. Nothing
+moves for a plan that leaves the switch on, and every earlier reference case is unchanged, so the
+version stays 1.1.0 and older plans and links open without a notice.
+
 ## 1.1.0 — 2026-12-31
 
 **A limit on cuts, on by default.** From the second year, planned spending may not fall more than 25%
