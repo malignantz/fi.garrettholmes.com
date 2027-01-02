@@ -442,7 +442,7 @@
           <h3 class="group-title">Files</h3>
           <label class="check">
             <input type="checkbox" bind:checked={includeEarnings} />
-            <span>Include my Social Security earnings record{#if !hasEarnings} <span class="muted">(none pasted)</span>{/if}</span>
+            <span>Include my Social Security earnings record{#if !hasEarnings}{' '}<span class="muted">(none pasted)</span>{/if}</span>
           </label>
           <div class="actions">
             <button type="button" class="button" onclick={exportThis}>Export this plan</button>
@@ -539,7 +539,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 14px var(--gutter) 24px;
-    background: var(--surface);
+    background: var(--surface-over);
     color: var(--ink);
     border-radius: 24px 24px 0 0;
     box-shadow: var(--lift-over);
@@ -594,6 +594,7 @@
   .group {
     padding: 12px 0;
     border-top: 1px solid var(--rule);
+    border-bottom: 0;
   }
   .group-title {
     font-family: var(--sans);
@@ -616,6 +617,7 @@
     margin: 0;
   }
   .button.danger {
+    background: var(--well);
     border-color: var(--bad);
     color: var(--bad);
     font-weight: 600;
@@ -676,6 +678,9 @@
     align-items: center;
     gap: 10px;
     min-height: 44px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    line-height: 1.35;
     cursor: pointer;
   }
   .check input {

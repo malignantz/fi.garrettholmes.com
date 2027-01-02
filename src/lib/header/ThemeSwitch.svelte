@@ -34,7 +34,7 @@
     box-shadow: var(--sink);
   }
   .word {
-    color: var(--muted);
+    color: color-mix(in srgb, var(--ink) 82%, var(--stone));
     font-weight: 400;
   }
   /* Day, night, or half of each when the device decides. */

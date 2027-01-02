@@ -197,7 +197,7 @@
   const statusWord = (s: LogEntry['status']) => (s === 'shock' ? 'shock year' : s === 'recovery' ? 'recovery year' : 'normal');
 </script>
 
-<section class="january" aria-labelledby={`${uid}-title`}>
+<section class="january sheet" aria-labelledby={`${uid}-title`}>
   <h2 id={`${uid}-title`}>January check-in</h2>
   <p class="lead">Set Portfolio to this January’s balance, then fill in last year’s figures here.</p>
 
@@ -451,9 +451,15 @@
 
 <style>
   .january {
-    margin: 0 0 2rem;
-    padding: 1.5rem 0 1.75rem;
-    border-bottom: 1px solid var(--rule);
+    position: relative;
+    z-index: 1;
+    margin: 14px 0 0;
+    padding: 1.1rem 16px 1.25rem;
+  }
+  @media (min-width: 720px) {
+    .january {
+      padding-inline: 28px;
+    }
   }
   h2 {
     margin-bottom: 0.4rem;
@@ -538,7 +544,7 @@
   .key-line {
     display: inline-block;
     width: 16px;
-    border-top: 2px solid var(--ink);
+    border-top: 2px solid var(--base);
   }
   .spark svg {
     display: block;

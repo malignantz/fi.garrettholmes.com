@@ -279,4 +279,12 @@
       align-content: flex-start;
     }
   }
+
+  /* At these widths VISTA's longer key takes a second line; the room is kept for every strategy. */
+  @media (min-width: 720px) and (max-width: 1199px) {
+    .controls {
+      min-height: 73px;
+      align-content: flex-start;
+    }
+  }
 </style>

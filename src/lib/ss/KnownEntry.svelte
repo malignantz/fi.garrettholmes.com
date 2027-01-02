@@ -67,7 +67,4 @@
   .known-row {
     margin-top: 0.75rem;
   }
-  select.text-input {
-    appearance: auto;
-  }
 </style>

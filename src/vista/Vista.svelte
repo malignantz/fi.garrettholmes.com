@@ -30,7 +30,7 @@
   <h1>VISTA</h1>
   <p class="intro">Know the most you could commit to fixed costs, and spend the rest as a bonus that moves with markets.</p>
   <p class="small muted">VISTA stands for Valuation-Informed Spending Through Amortization: the year’s figure comes from spreading your money over the years left, and from how expensive stocks are.</p>
-  <p><a class="button" href="../#strategy=combined">Try it with your numbers</a></p>
+  <p><a class="button primary" href="../#strategy=combined">Try it with your numbers</a></p>
 
   <section aria-labelledby="idea">
     <h2 id="idea">The idea</h2>
@@ -113,7 +113,7 @@
   </section>
 
   <p class="end">
-    <a class="button" href="../#strategy=combined">Try it with your numbers</a>
+    <a class="button primary" href="../#strategy=combined">Try it with your numbers</a>
     <a href="../methodology/#the-rule">The exact rule, step by step</a>
   </p>
 </main>
@@ -158,17 +158,29 @@
   .figure {
     font-family: var(--display);
     font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.2rem);
+    font-weight: 750;
+    font-variant-numeric: proportional-nums lining-nums;
+    letter-spacing: -0.03em;
     line-height: 1.1;
     margin: 0.5rem 0;
   }
   .figure span {
     font-family: var(--sans);
     font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
   }
   .split-bar {
     display: flex;
     gap: 2px;
-    height: 14px;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .split-base,
+  .split-bonus {
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28);
   }
   .split-base {
     background: var(--base);

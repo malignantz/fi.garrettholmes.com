@@ -73,9 +73,10 @@
   }
   .m-toc {
     max-width: var(--m-measure);
-    border-top: 2px solid var(--ink);
-    border-bottom: 1px solid var(--rule);
-    padding: 0.75rem 0 1rem;
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: var(--lift-sheet);
+    padding: 1rem 1.25rem 1.1rem;
     margin: 1.5rem 0 2.5rem;
   }
   .m-toc-title {
@@ -180,7 +181,7 @@
   .m-doc :global(blockquote) {
     margin: 1rem 0;
     padding: 0.25rem 0 0.25rem 1rem;
-    border-left: 3px solid var(--line);
+    color: var(--muted);
   }
   .m-doc :global(.m-callout) {
     max-width: var(--m-measure);

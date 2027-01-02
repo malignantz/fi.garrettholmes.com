@@ -247,7 +247,7 @@
     background: #17587a;
   }
   .sw-bonus {
-    background: #7c8b12;
+    background: #717f0e;
   }
   h2 {
     font-family: var(--sans);

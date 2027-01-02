@@ -24,40 +24,70 @@ exact, calm, nothing that sells.
 
 ## Look
 
-A worksheet printed on good paper, not a dashboard. Warm paper background, dark ink, thin rules,
-generous type, very little chrome. But a worksheet that answers the hand: the controls and the
-picture are on the same screen and the picture moves while a slider does. No gradients, no drop-shadow cards, no icons used as decoration.
+A long view. The default strategy is called VISTA, and a plan is a long look ahead over ground that
+others have crossed before. The place is Trail Ridge in Rocky Mountain National Park, looking west
+over Forest Canyon to the Continental Divide. Light mode is nine in the morning in clear haze; dark
+mode is blue hour, after the sun has gone. The palette comes from what is there: haze and rock,
+lake blue, map lichen, the red leaves of avens, moss campion.
 
-Colour carries meaning and is used for nothing else:
+One rule decides how anything new is drawn: **what you look at is far, what you touch is near.**
+
+- **Far:** the sky, and the picture on it. The answer stands straight on the sky. Behind the chosen
+  year the range of all start years recedes as hills, paler the further off: the 90th percentile,
+  then the median, then the 10th. The hills are the data on the same axes as the bars, with crisp
+  crest lines. Never draw a hill, a cloud or a ridge that is not a number.
+- **Near:** sheets (`.sheet`) with a lit top edge and a shadow. The setup lies on top, Assumptions
+  is tucked under it, and the picker and the open panel are sheets too. A sheet that lies over
+  another, such as the plans menu, uses `--surface-over`.
+
+Light always comes from above (`--lift-*` and `--sink` in `src/app.css`). Hover lifts, press sinks.
+
+| Control | Form |
+| --- | --- |
+| Strategy and other one-of-several choices | raised stone in a hollow; the chosen one is dark and near |
+| Button | raised stone; primary is `--near`; disabled lies flat with a dashed edge |
+| Number field | hollow, pressed into the sheet, large figures |
+| Slider | hollow groove, filled up to a round raised thumb |
+| Tick box, switch | hollow that a dark stone fills |
+| Tabs | sheets behind one another; the open one comes forward and joins its panel |
+| Disclosure | round stone with a chevron that turns |
+| Start year | the ridge line of start years, with a marker to drag |
+
+Focus is a solid ring in the focus colour on every control, whatever its form.
+
+Colour carries meaning in every chart and is used for nothing else there:
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Paper (page background) | `#f8f5ee` | `#131715` |
-| Surface (inputs, tables) | `#fffdf8` | `#1a201d` |
-| Ink | `#1c2320` | `#ebe7df` |
-| Muted ink | `#5a635e` | `#a3aba5` |
-| Rule lines | `#e2dcd0` | `#2c3430` |
-| **Base** (the steadier part; only the floor and the limit on cuts hold) | pine `#1f5d4c` | `#5dbb9d` |
-| **Bonus** (the part that flexes) | amber `#bc8017` (was `#c2841a`, 2.9:1 on paper; darkened to reach 3:1 for graphics) | `#e4b351` |
-| Floor line | ink, dashed | ink, dashed |
-| Bad case, warnings, failures | brick `#a5412d` | `#e58a73` |
-| Comparison rules (4% rule and others) | slate `#56697f` | `#9db0c7` |
-| Focus ring | `#1b6fd0` | `#7db4ff` |
+| Sky, overhead to horizon | `#c9dbe6` to `#eaf1f4` | `#0f1c28` to `#1d2f3d` |
+| Sheet | `#fbfdfd` | `#283d4c` |
+| Ink | `#142833` | `#edf4f6` |
+| Muted ink | `#47606d` | `#b0c3cd` |
+| Control edges | `#607c8b` | `#839aa7` |
+| Chosen controls, slider fill | `#1b3f50` | `#bcd3de` |
+| Hills, far to near | `#c8d9e3`, `#aec5d1`, `#8dabba` | `#375365`, `#294252`, `#172733` |
+| **Base** (the steadier part; only the base and the limit on cuts hold) | lake blue `#17587a` | `#6cb9dc` |
+| **Bonus** (the part that flexes) | lichen `#717f0e` | `#c9cf62` |
+| Bad case, warnings, failures | avens red `#a82f27` | `#f5988a` |
+| Comparison rules (4% rule and others) | campion `#7a4f82` | `#cbaad6` |
+| Focus ring | `#0b62c9` | `#8fc4ff` |
 
-Base is always pine and bonus is always amber, everywhere: the hero bar, the replay bars, the legend
-swatches, the print page. A reader who learns the two colours at the top can read every chart.
-Every colour pair used for text must pass WCAG AA (4.5:1); never rely on colour alone (the floor is
-dashed, failures are marked with a symbol and a word).
+Base is always blue and bonus is always lichen, everywhere: the split bar, the picture, the replay
+bars, the legend swatches, the print page. A reader who learns the two colours at the top can read
+every chart. Text passes WCAG AA (4.5:1) on whatever it lies on, sky included; control edges and
+chart marks pass 3:1. Never rely on colour alone: the base line is dashed, and a year not paid in
+full is marked with a cross and a word.
 
 Type: two families, both served from this site (bundled with the build; no font service).
 
-- **Fraunces** (variable) for the hero number and headings.
-- **A plain humanist sans** with tabular lining figures for everything else. First choice
-  Atkinson Hyperlegible Next (variable); if its tabular figures are missing, IBM Plex Sans.
-- All numbers in tables, inputs and charts use `font-variant-numeric: tabular-nums lining-nums`.
+- **Mona Sans** (variable, set wide) for the answers and headings. Its tabular zero is slashed, so
+  the large figures use proportional numerals.
+- **Atkinson Hyperlegible Next** (variable) for everything else.
+- Numbers in tables, inputs and charts use `font-variant-numeric: tabular-nums lining-nums`.
 - Body text 17px on phones and 18px from 720px wide; line length at most about 70 characters.
 
-Light and dark follow the system setting, with a manual switch remembered in local storage.
+Light and dark follow the system setting, with a manual switch remembered in local storage. Print is
+always black on white, without shadows or sky.
 
 ## Layout
 
@@ -76,7 +106,9 @@ the top:
    them, one line on when the money ran out or, with no failures, the lowest single year; then the
    balance left and the caveat. A status line appears only when something is unusual. Rounded to the
    nearest $100. Changing a strategy or a slider moves nothing (D49).
-5. **The picture.** Yearly spending had the plan started in a past year, and under it history as a
+5. **The picture.** Yearly spending had the plan started in a past year, in front of the hills of
+   all start years, with its key below it. The axis makes room for the hills and keeps its top while
+   years are compared, so bars can be judged against each other (`sceneTop`). Under it, history as a
    slider: one small bar per start year, taller for a better market to retire into, coloured by
    how the strategy did. The worst and best start years are named above their bars and can be clicked.
    A switch puts the bars in time order or from worst to best; dragging, the arrows and Play follow it.
@@ -87,8 +119,8 @@ the top:
 7. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
-Base and bonus, and the pine/amber split, appear only when that strategy is chosen; the others are
-drawn in slate. What the strategy is and how it compares is on its own page, `/vista/`.
+Base and bonus, and their two colours, appear only when that strategy is chosen; the others are
+drawn in campion. What the strategy is and how it compares is on its own page, `/vista/`.
 
 On a phone the order is the same. While the answer is out of sight, a bar pinned to the bottom keeps
 the year's number and a small copy of the picture, so a dragged slider always moves something visible.
@@ -117,8 +149,8 @@ Hand-built SVG, no chart library. Shared rules:
   text outside the SVG so screen readers get it too.
 - Bands are the 10th to 90th percentile of the historical start years, with the median as a line.
   The legend says "10th percentile (9 in 10 start years did better)" in those words.
-- The floor is a dashed ink line, labelled on the chart. The "returns equal the assumed rate" path
-  is a thin pine line. The 4% rule is a slate line.
+- The base is a dashed ink line, labelled on the chart. The "returns equal the assumed rate" path
+  is a thin line in the base blue. The 4% rule is a campion line.
 - Charts must stay readable at 340px wide.
 
 ## Words

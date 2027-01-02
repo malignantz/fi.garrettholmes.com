@@ -99,7 +99,7 @@
     flex: none;
     min-height: 46px;
     padding: 0 16px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--crest);
     border-bottom: 0;
     border-radius: 14px 14px 0 0;
     background: linear-gradient(var(--tab-top), var(--tab));

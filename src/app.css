@@ -33,11 +33,13 @@
   --sky: #c9dbe6;
   --paper: #eaf1f4;
   --surface: #fbfdfd;
+  /* A sheet that lies over another sheet. */
+  --surface-over: #ffffff;
   --ink: #142833;
   --muted: #47606d;
   --rule: #d3dfe5;
   /* Control edges need 3:1 against the haze and the sheets; the rule colour is too faint for that. */
-  --line: #6d8796;
+  --line: #607c8b;
   /* Nearest of all: a chosen control, and the filled part of a slider. */
   --foot: #1b3f50;
   --near: #1b3f50;
@@ -53,14 +55,14 @@
   --hill-near: #8dabba;
   --crest: #4b6878;
   --base: #17587a;
-  --bonus: #7c8b12;
-  --bad: #b2352c;
+  --bonus: #717f0e;
+  --bad: #a82f27;
   --compare: #7a4f82;
   --focus: #0b62c9;
   --wash: rgba(23, 66, 88, 0.06);
   --base-wash: rgba(23, 88, 122, 0.1);
-  --bad-wash: rgba(178, 53, 44, 0.09);
-  --bonus-wash: rgba(124, 139, 18, 0.15);
+  --bad-wash: rgba(168, 47, 39, 0.09);
+  --bonus-wash: rgba(113, 127, 14, 0.15);
   /* Start-year strip, "85% to 100%" cells: chosen so the digits pass 4.5:1 in each theme. */
   --strip-high-bg: color-mix(in srgb, var(--base) 80%, var(--surface));
   --strip-high-ink: #ffffff;
@@ -91,12 +93,13 @@
     --sky: #0f1c28;
     --paper: #1d2f3d;
     --surface: #283d4c;
+    --surface-over: #2e4454;
     --ink: #edf4f6;
     --muted: #b0c3cd;
     --rule: #3b5160;
     --line: #839aa7;
     --foot: #0f1c28;
-  --near: #bcd3de;
+    --near: #bcd3de;
     --near-top: #e4f0f5;
     --near-ink: #10222e;
     --stone-top: #456073;
@@ -117,8 +120,8 @@
     --bonus-wash: rgba(201, 207, 98, 0.13);
     --strip-high-bg: color-mix(in srgb, var(--base) 78%, var(--surface));
     --strip-high-ink: #10222e;
-  --tab-top: #22333f;
-  --tab: #182733;
+    --tab-top: #22333f;
+    --tab: #182733;
     --lit: rgba(222, 240, 250, 0.2);
     --lift-stone: inset 0 1px 0 var(--lit), 0 1px 1px rgba(4, 12, 19, 0.5), 0 3px 6px -1px rgba(4, 12, 19, 0.45);
     --lift-high: inset 0 1px 0 rgba(222, 240, 250, 0.3), 0 2px 2px rgba(4, 12, 19, 0.5), 0 8px 14px -3px rgba(4, 12, 19, 0.6);
@@ -134,6 +137,7 @@
   --sky: #0f1c28;
   --paper: #1d2f3d;
   --surface: #283d4c;
+  --surface-over: #2e4454;
   --ink: #edf4f6;
   --muted: #b0c3cd;
   --rule: #3b5160;
@@ -474,6 +478,11 @@ input:is([type='checkbox'], [type='radio']):disabled {
 .text-input:focus {
   background: var(--stone-top);
 }
+.text-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 select.text-input {
   background: linear-gradient(var(--stone-top), var(--stone));
   box-shadow: var(--lift-stone);
@@ -498,7 +507,7 @@ select.text-input {
   display: none;
 }
 .field-note {
-  margin: 4px 0 0;
+  margin: 4px 0 10px;
   font-size: 0.85rem;
   color: var(--muted);
 }
@@ -627,6 +636,9 @@ select.text-input {
   font-size: 0.8rem;
   color: var(--muted);
   min-width: 2em;
+}
+.switch-row > .hint-toggle {
+  margin-top: 0;
 }
 .switch-field .hint {
   margin-left: 62px;
@@ -825,7 +837,7 @@ input[type='range']:focus-visible {
 
 /* Dated market values */
 .dated {
-  margin: 4px 0 0;
+  margin: 4px 0 10px;
   font-size: 0.85rem;
   color: var(--muted);
   line-height: 1.45;
@@ -1156,6 +1168,7 @@ tbody tr:last-child > * {
 }
 @media print {
   :root,
+  :root:not([data-theme='light']),
   :root[data-theme='dark'] {
     color-scheme: light;
     --sky: #fff;
@@ -1176,8 +1189,8 @@ tbody tr:last-child > * {
     --rule: #ccc;
     --line: #888;
     --base: #17587a;
-    --bonus: #7c8b12;
-    --bad: #b2352c;
+    --bonus: #717f0e;
+    --bad: #a82f27;
     --compare: #7a4f82;
     --lift-stone: none;
     --lift-high: none;
@@ -1186,6 +1199,7 @@ tbody tr:last-child > * {
     --lift-over: none;
     --sink: none;
   }
+  html,
   body {
     background: #fff;
     font-size: 11pt;
