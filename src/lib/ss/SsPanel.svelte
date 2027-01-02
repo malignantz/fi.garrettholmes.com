@@ -150,7 +150,7 @@
   .panel-head {
     font-family: var(--sans);
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     margin: 0;
   }
   .lead {
@@ -159,7 +159,7 @@
   .methods {
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--window);
     margin: 0 0 1rem;
     padding: 0;
     min-width: 0;
@@ -182,7 +182,7 @@
     width: 18px;
     height: 18px;
     flex: none;
-    accent-color: var(--ink);
+    accent-color: var(--on);
   }
   .method:has(input:focus-visible) {
     outline: 3px solid var(--focus);
@@ -193,7 +193,7 @@
   }
   .method.checked {
     background: var(--wash);
-    box-shadow: inset 3px 0 0 var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .method-text {
     display: flex;

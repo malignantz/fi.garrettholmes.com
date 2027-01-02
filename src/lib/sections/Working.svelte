@@ -287,10 +287,13 @@
     white-space: nowrap;
   }
   .w-key .w-val {
-    font-weight: 700;
+    font-weight: 600;
   }
   .w-key {
     background: linear-gradient(var(--wash), var(--wash));
+    margin-inline: -10px;
+    padding-inline: 10px;
+    border-radius: 3px;
   }
   @media (min-width: 720px) {
     .working li {

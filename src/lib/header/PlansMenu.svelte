@@ -328,7 +328,7 @@
   >
     <span class="sr-only">Saved plans. Open plan:</span>
     <span class="plans-name">{app.active.name}</span>
-    {#if app.unsaved}<span class="plans-unsaved"><span aria-hidden="true">●</span> not saved</span>{/if}
+    {#if app.unsaved}<span class="plans-unsaved"><span aria-hidden="true">●</span> <span class="plans-words">not saved</span></span>{/if}
     <span class="caret" aria-hidden="true">▾</span>
   </button>
 
@@ -442,7 +442,7 @@
           <h3 class="group-title">Files</h3>
           <label class="check">
             <input type="checkbox" bind:checked={includeEarnings} />
-            <span>Include my Social Security earnings record{#if !hasEarnings} <span class="muted">(none pasted)</span>{/if}</span>
+            <span>Include my Social Security earnings record{#if !hasEarnings}{" "}<span class="muted">(none pasted)</span>{/if}</span>
           </label>
           <div class="actions">
             <button type="button" class="button" onclick={exportThis}>Export this plan</button>
@@ -487,18 +487,34 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45em;
-    min-height: 44px;
+    min-height: 40px;
     max-width: 62vw;
-    padding: 0 10px;
-    border: 1px solid var(--line);
+    padding: 0 12px;
+    border: 0;
     border-radius: var(--radius);
-    background: var(--surface);
+    background: linear-gradient(var(--cap-hi), var(--cap) 60%);
+    box-shadow: var(--raised);
+    margin-bottom: 3px;
     color: var(--ink);
     cursor: pointer;
     font-size: 0.92rem;
   }
   .plans-trigger:hover {
-    background: var(--wash);
+    background: var(--cap-hover);
+  }
+  .plans-trigger:active,
+  .plans-trigger[aria-expanded='true'] {
+    transform: translateY(var(--travel));
+    background: var(--on);
+    color: var(--on-ink);
+    box-shadow: var(--down);
+  }
+  .plans-trigger[aria-expanded='true'] :is(.caret, .plans-unsaved),
+  .plans-trigger:active :is(.caret, .plans-unsaved) {
+    color: inherit;
+  }
+  .plans-trigger[aria-expanded='true'] .caret {
+    transform: rotate(180deg);
   }
   .plans-name {
     overflow: hidden;
@@ -511,8 +527,22 @@
     color: var(--bad);
     font-size: 0.82rem;
   }
+  /* A phone has room for the mark only; the words stay for a screen reader. */
+  @media (max-width: 719px) {
+    .plans-trigger {
+      min-height: 44px;
+      max-width: calc(100vw - 2 * var(--gutter) - 198px);
+    }
+    .plans-words {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
   .caret {
-    color: var(--muted);
+    color: var(--ink);
   }
   .plans-backdrop {
     position: fixed;
@@ -533,9 +563,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 14px var(--gutter) 24px;
-    background: var(--paper);
+    background: linear-gradient(var(--case-top), var(--plate) 60px);
     color: var(--ink);
-    border-top: 2px solid var(--ink);
+    border-radius: 12px 12px 0 0;
+    box-shadow: inset 0 1px 0 var(--lit-strong), 0 0 0 1px var(--line), 0 -6px 20px var(--shade);
     text-align: left;
   }
   @media (min-width: 720px) {
@@ -550,9 +581,8 @@
       top: calc(100% + 6px);
       width: min(420px, 92vw);
       max-height: min(80vh, 760px);
-      border: 1px solid var(--line);
-      border-top: 2px solid var(--ink);
-      border-radius: var(--radius);
+      border-radius: 9px;
+      box-shadow: inset 0 1px 0 var(--lit-strong), 0 0 0 1px var(--line), 0 3px 0 1px var(--cap-side), 0 16px 30px -4px var(--shade);
       padding: 14px 18px 18px;
     }
   }
@@ -583,20 +613,19 @@
     gap: 0 12px;
     padding: 4px 10px;
     margin: 0 0 10px;
-    border-left: 3px solid var(--base);
-    background: var(--base-wash);
+    border-radius: var(--radius);
+    background: var(--window);
+    box-shadow: var(--recess);
   }
   .group {
     padding: 12px 0;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+    box-shadow: inset 0 1px 0 var(--lit);
   }
   .group-title {
-    font-family: var(--sans);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 600;
     margin: 0 0 8px;
   }
   .actions,
@@ -611,18 +640,9 @@
     width: auto;
     margin: 0;
   }
-  .button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .button.primary {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-    font-weight: 600;
-  }
+
+
   .button.danger {
-    border-color: var(--bad);
     color: var(--bad);
     font-weight: 600;
   }
@@ -639,7 +659,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
   .plan-open {
     flex: 1;
@@ -707,9 +727,9 @@
     margin: auto;
     padding: 0;
     border: 1px solid var(--line);
-    border-top: 2px solid var(--ink);
-    border-radius: var(--radius);
+    border-radius: 10px;
     background: var(--paper);
+    box-shadow: 0 20px 50px var(--shade);
     color: var(--ink);
   }
   .compare-dialog::backdrop {

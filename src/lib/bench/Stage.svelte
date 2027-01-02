@@ -95,6 +95,7 @@
 
   {#if line && bundle}
     <IncomeNote link />
+    <div class="window screen">
     <PathChart {line} horizon={bundle.horizon} {startAge} {floor} {split} {top} {label} bind:index describedby="stage-readout" />
     <p class="readout" id="stage-readout" aria-live={playing ? 'off' : 'polite'}>
       {#if sel !== null}
@@ -107,6 +108,7 @@
         {#if line.partial}The data end after {plural(line.spend.length, 'year')}, so this start year is drawn but not counted above.{/if}
       {/if}
     </p>
+    </div>
 
     <div class="picker">
       <div class="picker-head">
@@ -142,9 +144,10 @@
 
 <style>
   .stage {
-    margin: 20px 0 36px;
-    padding-top: 12px;
+    margin: 16px 0 26px;
+    padding-top: 14px;
     border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--lit);
   }
   .stage-head {
     display: flex;
@@ -154,13 +157,22 @@
     gap: 0 24px;
   }
   h2 {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     margin: 0;
+  }
+  .screen {
+    padding: 8px 10px 6px;
+  }
+  .stage :global(.income-note) {
+    margin: 2px 0 8px;
+    max-width: none;
   }
   .readout {
     min-height: 3.1em;
-    margin: 4px 0 8px;
-    font-size: 0.95rem;
+    margin: 0;
+    padding: 6px 6px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 0.97rem;
     line-height: 1.5;
     max-width: none;
     font-variant-numeric: tabular-nums lining-nums;
@@ -168,6 +180,9 @@
   .bad {
     color: var(--bad);
     font-weight: 600;
+  }
+  .picker {
+    margin-top: 14px;
   }
   .picker-head {
     display: flex;
@@ -192,7 +207,7 @@
   }
   .key {
     list-style: none;
-    margin: 2px 0 0;
+    margin: 6px 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -204,6 +219,7 @@
     width: 10px;
     height: 10px;
     margin-right: 6px;
+    border-radius: 2px;
     background: var(--base);
   }
   .swatch.plain {
@@ -219,21 +235,28 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-top: 10px;
   }
+  @media (max-width: 719px) {
+    .controls .place {
+      margin-left: 0;
+    }
+  }
   .place {
-    margin: 0 8px;
+    margin: 0 10px;
     font-size: 0.95rem;
     font-variant-numeric: tabular-nums lining-nums;
   }
   .square {
-    min-width: 44px;
+    min-width: 46px;
+    font-size: 1.35rem;
+    line-height: 1;
     padding-inline: 0;
     justify-content: center;
   }
   .play {
-    min-width: 5em;
+    min-width: 6em;
     justify-content: center;
   }
   /* Keep the same height whichever strategy or start year is shown. */

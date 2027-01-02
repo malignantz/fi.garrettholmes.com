@@ -52,7 +52,7 @@
   .strip-rows {
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--window);
   }
   .strip-row {
     position: relative;
@@ -110,8 +110,8 @@
   }
   .chosen {
     background: var(--base-wash);
-    font-weight: 700;
-    box-shadow: inset 3px 0 0 var(--base);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--base);
   }
   .chosen .strip-bar > span {
     opacity: 1;

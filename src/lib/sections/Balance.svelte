@@ -130,7 +130,7 @@
   .sub {
     font-family: var(--sans);
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     margin: 1.5rem 0 0.5rem;
   }
   .figures {

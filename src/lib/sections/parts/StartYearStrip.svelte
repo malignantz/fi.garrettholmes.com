@@ -151,7 +151,7 @@
     height: 34px;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 2px;
+    border-radius: 3px;
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums lining-nums;
     cursor: pointer;
@@ -166,7 +166,7 @@
   .cell.selected {
     outline: 2px solid var(--ink);
     outline-offset: 1px;
-    font-weight: 700;
+    font-weight: 600;
   }
   .cell:focus-visible {
     outline: 3px solid var(--focus);
@@ -178,7 +178,7 @@
     right: 3px;
     font-size: 0.8rem;
     line-height: 1.1;
-    font-weight: 700;
+    font-weight: 600;
   }
   /* One hue, light to dark: the darker, the higher the lowest year held. */
   .c-top {
@@ -190,13 +190,13 @@
     color: var(--strip-high-ink);
   }
   .c-mid {
-    background: color-mix(in srgb, var(--base) 42%, var(--surface));
+    background: color-mix(in srgb, var(--base) 42%, var(--window));
   }
   .c-low {
-    background: color-mix(in srgb, var(--base) 14%, var(--surface));
+    background: color-mix(in srgb, var(--base) 14%, var(--window));
   }
   .c-floor {
-    background: var(--surface);
+    background: var(--window);
     border-color: var(--line);
   }
   .c-fail {

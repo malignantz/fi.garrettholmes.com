@@ -6,7 +6,7 @@
   import Dial from './Dial.svelte';
   import StrategyPicker from './StrategyPicker.svelte';
   import { RATE_LIMITS } from '../persist/strategy';
-  import { AGE_STOPS, PORTFOLIO_STOPS, RATE_STOPS } from './steps';
+  import { AGE_SCALE, AGE_STOPS, PORTFOLIO_SCALE, PORTFOLIO_STOPS, RATE_SCALE, RATE_STOPS } from './steps';
 
   const p = $derived(app.plan);
   const pastPlanTo = $derived(!p.person2 && p.person1.age >= p.person1.planToAge);
@@ -54,6 +54,7 @@
       label="Portfolio"
       value={p.portfolio}
       stops={PORTFOLIO_STOPS}
+      {...PORTFOLIO_SCALE}
       min={PLAN_LIMITS.portfolio[0]}
       max={PLAN_LIMITS.portfolio[1]}
       parse={(t) => parseMoney(t)}
@@ -65,6 +66,7 @@
       label="Your age"
       value={p.person1.age}
       stops={AGE_STOPS}
+      {...AGE_SCALE}
       min={PLAN_LIMITS.age[0]}
       max={PLAN_LIMITS.age[1]}
       parse={(t) => parseNumber(t)}
@@ -80,6 +82,7 @@
           label="Starting rate"
           value={app.rate}
           stops={RATE_STOPS}
+          {...RATE_SCALE}
           min={RATE_LIMITS[0]}
           max={RATE_LIMITS[1]}
           parse={(t) => parsePercent(t)}
@@ -111,6 +114,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-height: 44px;
   }
   h2 {
     font-size: 1.25rem;
@@ -128,14 +132,14 @@
   /* As tall as a dial with its note. */
   .no-dial {
     box-sizing: border-box;
-    min-height: 123px;
+    min-height: 145px;
     margin: 0;
-    padding: 14px 0 0;
+    padding: 16px 0 0;
   }
   .amounts {
     display: grid;
-    gap: 0 40px;
-    margin-top: 10px;
+    gap: 2px 44px;
+    margin-top: 6px;
   }
   .head-actions {
     display: inline-flex;
@@ -144,7 +148,7 @@
   @media (min-width: 720px) {
     .amounts {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      margin-top: 16px;
+      margin-top: 8px;
     }
   }
   .no-dial .link-button {

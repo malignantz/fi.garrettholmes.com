@@ -132,10 +132,10 @@
   h3 {
     font-family: var(--sans);
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 600;
   }
   .big {
-    font-family: var(--serif);
+    font-weight: 600;
     font-size: 2rem;
     line-height: 1.2;
     margin: 0.25rem 0 0.25rem;

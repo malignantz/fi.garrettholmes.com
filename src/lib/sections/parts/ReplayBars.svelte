@@ -147,7 +147,7 @@
   .mark-bad {
     fill: var(--bad);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
   }
   .floor {
     stroke: var(--ink);

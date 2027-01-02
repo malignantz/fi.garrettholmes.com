@@ -35,23 +35,22 @@
 
 <style>
   .site-header {
-    border-bottom: 1px solid var(--rule);
+    background: linear-gradient(var(--case-top), var(--case));
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 var(--lit);
   }
   .header-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 20px;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
   .brand {
-    font-family: var(--serif);
-    font-weight: 650;
-    font-size: 1.3rem;
-    font-variation-settings: 'opsz' 36;
+    font-weight: 600;
+    font-size: 1.35rem;
     text-decoration: none;
-    letter-spacing: -0.01em;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -60,7 +59,7 @@
   .header-links {
     display: flex;
     align-items: center;
-    gap: 4px 14px;
+    gap: 4px 16px;
     flex-wrap: wrap;
   }
   .header-links :global(.header-button) {
@@ -72,19 +71,62 @@
     border: 0;
     background: none;
     cursor: pointer;
-    font-size: 0.92rem;
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 0.2em;
-  }
-  .header-links :global([aria-current]) {
-    font-weight: 700;
+    font-size: 0.97rem;
+    font-weight: 500;
     text-decoration: none;
+  }
+  .header-links :global(a.header-button) {
+    position: relative;
+  }
+  /* The page you are on has its marker filled in, like the band chosen on a receiver. */
+  .header-links :global(a.header-button::after) {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 5px;
+    height: 4px;
+    border-radius: 2px;
+  }
+  .header-links :global(a.header-button:hover::after) {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .header-links :global(a.header-button[aria-current]::after) {
+    background: var(--on);
   }
   .plans-slot {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  /* On a phone the plans key sits in the corner beside the name, so the header is two rows. */
+  @media (max-width: 719px) {
+    .header-inner {
+      position: relative;
+      gap: 0 20px;
+      padding-top: 4px;
+    }
+    .brand {
+      font-size: 1.2rem;
+    }
+    .header-links {
+      width: 100%;
+      justify-content: space-between;
+      gap: 0 8px;
+    }
+    .header-links :global(a.header-button) {
+      font-size: 0.92rem;
+    }
+    .plans-slot {
+      position: absolute;
+      top: 4px;
+      right: var(--gutter);
+    }
+  }
+  @media (max-width: 399px) {
+    .header-links :global(.theme-switch .muted) {
+      display: none;
+    }
   }
   @media (min-width: 720px) {
     .brand {

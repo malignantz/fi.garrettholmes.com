@@ -463,15 +463,7 @@
     font-size: 0.95rem;
   }
   .pick select {
-    min-height: 46px;
     min-width: 12rem;
-    padding: 0 10px;
-    font: inherit;
-    font-weight: 400;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
   }
   .bad {
     color: var(--bad);
@@ -489,7 +481,7 @@
   .sub {
     font-family: var(--sans);
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     margin: 0.5rem 0 0.25rem;
   }
   .key {
@@ -509,7 +501,7 @@
     gap: 2px;
   }
   .rule-name {
-    font-weight: 700;
+    font-weight: 600;
     display: flex;
     align-items: center;
     gap: 6px;

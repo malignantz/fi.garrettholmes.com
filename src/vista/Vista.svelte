@@ -27,6 +27,7 @@
 <a class="skip-link" href="#main">Skip to the content</a>
 <Header page="vista" />
 <main class="page showcase" id="main">
+<div class="sheet window">
   <h1>VISTA</h1>
   <p class="intro">Know the most you could commit to fixed costs, and spend the rest as a bonus that moves with markets.</p>
   <p class="small muted">VISTA stands for Valuation-Informed Spending Through Amortization: the year’s figure comes from spreading your money over the years left, and from how expensive stocks are.</p>
@@ -116,20 +117,28 @@
     <a class="button" href="../#strategy=combined">Try it with your numbers</a>
     <a href="../methodology/#the-rule">The exact rule, step by step</a>
   </p>
+</div>
 </main>
 <Footer root="../" />
 
 <style>
   .showcase {
-    padding-top: 2rem;
-    max-width: 52rem;
+    max-width: 54rem;
+  }
+  .sheet {
+    margin: 14px 0 0;
+    padding: 1.5rem 18px 2.5rem;
+  }
+  @media (min-width: 720px) {
+    .sheet {
+      padding: 2rem 40px 3rem;
+    }
   }
   h1 {
     font-size: clamp(2.2rem, 1.5rem + 3vw, 3.4rem);
     margin-bottom: 0.4rem;
   }
   .intro {
-    font-family: var(--serif);
     font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
     line-height: 1.4;
     max-width: 34ch;
@@ -156,13 +165,11 @@
     margin-bottom: 0.6rem;
   }
   .figure {
-    font-family: var(--serif);
     font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.2rem);
     line-height: 1.1;
     margin: 0.5rem 0;
   }
   .figure span {
-    font-family: var(--sans);
     font-size: 1rem;
   }
   .split-bar {
@@ -194,7 +201,7 @@
   }
   .own th,
   .own td {
-    font-weight: 700;
+    font-weight: 600;
   }
   .end {
     display: flex;

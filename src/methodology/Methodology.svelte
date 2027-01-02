@@ -8,13 +8,23 @@
 <a class="skip-link" href="#main">Skip to the content</a>
 <Header page="methodology" />
 <main class="page methodology" id="main">
+<div class="sheet window">
   <Content />
+</div>
 </main>
 <Footer root="../" />
 
 <style>
   .methodology {
-    padding-top: 2rem;
-    max-width: 52rem;
+    max-width: 54rem;
+  }
+  .sheet {
+    margin: 14px 0 0;
+    padding: 1.5rem 18px 2.5rem;
+  }
+  @media (min-width: 720px) {
+    .sheet {
+      padding: 2rem 40px 3rem;
+    }
   }
 </style>

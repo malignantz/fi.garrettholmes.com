@@ -78,34 +78,49 @@
 </div>
 
 <style>
+  /* The window below opens up into the tab that is chosen; the others are caps to press. */
   .tabs {
     position: relative;
+    z-index: 1;
     display: flex;
-    gap: 4px;
+    gap: 7px;
     overflow-x: auto;
     scrollbar-width: none;
-    border-bottom: 2px solid var(--ink);
+    padding: 4px 14px 0;
+    margin-bottom: -1px;
   }
   .tabs button {
     flex: none;
-    min-height: 46px;
-    padding: 0 14px;
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
-    background: var(--surface);
-    font-size: 0.95rem;
+    min-height: 44px;
+    margin-bottom: 7px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: var(--radius);
+    background: linear-gradient(var(--cap-hi), var(--cap) 60%);
+    box-shadow: var(--raised);
+    font-size: 0.97rem;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
   }
   .tabs button:hover {
-    background: var(--wash);
+    background: var(--cap-hover);
+    transform: translateY(1px);
+    box-shadow: var(--raised-hover);
   }
-  .tabs button[aria-selected='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
+  .tabs button:active {
+    transform: translateY(var(--travel));
+    box-shadow: var(--down);
+  }
+  .tabs button[aria-selected='true'],
+  .tabs button[aria-selected='true']:hover,
+  .tabs button[aria-selected='true']:active {
+    margin-bottom: 0;
+    padding-bottom: 5px;
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(var(--shade-soft), transparent 7px), var(--window);
+    box-shadow: inset 1px 1px 0 var(--line), inset -1px 0 0 var(--line);
+    transform: none;
   }
   .tabs button:focus-visible {
     outline: 3px solid var(--focus);
@@ -114,9 +129,28 @@
   /* A short panel still fills the screen, so changing tabs never pulls the page up. */
   .panel:not([hidden]) {
     min-height: 100vh;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--window);
+    box-shadow: inset 0 0 0 1px var(--line), 0 1px 0 var(--lit);
+  }
+  @media (min-width: 720px) {
+    .panel:not([hidden]) {
+      padding: 0 28px;
+    }
+  }
+  @media (max-width: 719px) {
+    .tabs {
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: calc(var(--gutter) + 10px);
+    }
+  }
+  /* On the white of the window a slot is cut less deep. */
+  .panel :global(.segmented) {
+    background: color-mix(in srgb, var(--well) 45%, var(--window));
   }
   .panel :global(.section:first-child) {
     border-top: 0;
-    padding-top: 1.5rem;
+    padding-top: 1.25rem;
   }
 </style>

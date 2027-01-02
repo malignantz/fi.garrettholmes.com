@@ -97,6 +97,6 @@
     padding-top: 16px;
   }
   main {
-    padding-top: 20px;
+    padding-top: 8px;
   }
 </style>

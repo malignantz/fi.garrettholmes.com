@@ -264,7 +264,7 @@
     color: var(--muted);
   }
   .dec-mid {
-    font-family: var(--serif);
+    font-weight: 600;
     font-size: 1.25rem;
   }
   .dec-range {

@@ -317,7 +317,7 @@
     padding: 4px 8px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--window);
     color: var(--ink);
     font: inherit;
     text-align: right;

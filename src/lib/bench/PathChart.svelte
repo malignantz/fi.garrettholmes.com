@@ -25,8 +25,8 @@
   let { line, horizon, startAge, floor, split, top, label, index = $bindable(null), describedby }: Props = $props();
 
   let w = $state(0);
-  const height = $derived(w < 560 ? 220 : 270);
-  const m = $derived({ t: 14, r: 2, b: 26, l: w < 560 ? 44 : 50 });
+  const height = $derived(w < 560 ? 216 : 262);
+  const m = $derived({ t: 14, r: 4, b: 24, l: w < 560 ? 44 : 50 });
   const n = $derived(line.spend.length);
   const slot = $derived((w - m.l - m.r) / Math.max(1, horizon));
   const bw = $derived(Math.max(1, slot - (slot > 7 ? 2 : 1)));
@@ -140,7 +140,7 @@
   .mark-bad {
     fill: var(--bad);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
   }
   .floor {
     stroke: var(--ink);

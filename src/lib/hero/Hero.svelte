@@ -76,7 +76,7 @@
 
 <section class="answer" id="answer" aria-label="The answer" bind:this={heroEl}>
   <div class="answers">
-    <div class="tested">
+    <div class="tested window">
       <h1 id="hero-title">{most ? 'What fixed costs could you carry?' : 'How often would it have worked?'}</h1>
       <p class="big tabular">
         {#if !counted.length || !app.floorKnown}…{:else if most}{moneyHero(app.floor)}<small> a year</small>{:else}{percent(worked / counted.length, 0)}{/if}
@@ -87,7 +87,7 @@
       <p class="test">{#if most && counted.length && app.floorKnown && app.floor <= 0}In at least one past start year there would have been a year with nothing to spend. A large one-off cost can do that, and so can a long wait for income.{:else if most}The most you could commit to housing, food, insurance and transport, rising with prices every year to age {app.plan.person1.age + planHorizon(app.plan)}.{:else}{test}{/if}</p>
     </div>
 
-    <div class="spend">
+    <div class="spend window">
       <h2>What could you spend this year?</h2>
       <p class="hero-figure big tabular">{moneyHero(spend)}</p>
       <div class={['split-bar', { off: !app.combined }]} aria-hidden="true">
@@ -143,16 +143,19 @@
 
 <style>
   .answer {
-    padding-top: 24px;
+    padding-top: 14px;
   }
   .answers {
     display: grid;
-    gap: 22px 56px;
+    gap: 12px 16px;
+  }
+  .answers > div {
+    min-width: 0;
+    padding: 14px 16px 14px;
   }
   h1,
   h2 {
-    font-family: var(--sans);
-    font-size: 1rem;
+    font-size: 1.02rem;
     font-weight: 600;
     letter-spacing: 0;
     line-height: 1.4;
@@ -164,19 +167,18 @@
   }
   .big {
     margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(2.5rem, 2rem + 2vw, 3.4rem);
+    font-size: clamp(2.7rem, 2.1rem + 2vw, 3.5rem);
     font-weight: 600;
-    font-variation-settings: 'opsz' 144;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
     white-space: nowrap;
   }
   .tested .big {
     font-size: clamp(3.9rem, 2.9rem + 4vw, 5.5rem);
-    line-height: 1;
+    line-height: 0.98;
   }
   .tested .big small {
+    margin-left: 0.3em;
     font-size: 0.3em;
     letter-spacing: 0;
   }
@@ -217,9 +219,12 @@
   }
   .split-bar {
     display: flex;
-    height: 12px;
-    background: var(--rule);
-    margin: 6px 0 8px;
+    height: 14px;
+    padding: 3px;
+    border-radius: 7px;
+    background: var(--shade-soft);
+    box-shadow: inset 0 1px 2px var(--shade), 0 0 0 1px var(--line);
+    margin: 8px 1px 10px;
   }
   /* The other strategies have no split; the space stays so that nothing below moves. */
   .split-bar.off {
@@ -227,30 +232,34 @@
   }
   .split-base {
     background: var(--base);
+    border-radius: 4px 0 0 4px;
   }
   .split-bonus {
     background: var(--bonus);
-    border-left: 2px solid var(--paper);
+    border-radius: 0 4px 4px 0;
+    border-left: 2px solid var(--window);
   }
   .detail {
-    margin: 14px 0 6px;
+    margin: 12px 0 4px;
     /* Room for the longer wording, when some start years failed. */
     min-height: 4lh;
   }
   .hero-caution {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     line-height: 1.5;
     color: var(--muted);
   }
   .hero-status {
     margin: 10px 0 0;
-    padding-left: 12px;
-    border-left: 3px solid var(--base);
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--window);
     font-size: 0.95rem;
   }
   .hero-status-alert {
-    border-left-color: var(--bad);
+    border-color: var(--bad);
   }
   @media (max-width: 359px) {
     /* The count and the failures take two lines here. */
@@ -268,7 +277,6 @@
   @media (min-width: 720px) {
     .answers {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
     }
     .detail {
       min-height: 2lh;
@@ -281,8 +289,8 @@
     left: 0;
     right: 0;
     z-index: 50;
-    background: var(--paper);
-    border-top: 1px solid var(--line);
+    background: linear-gradient(var(--cap-hi), var(--plate) 50%);
+    box-shadow: 0 -1px 0 var(--line), 0 -4px 10px var(--shade-soft);
     transform: translateY(110%);
     transition: transform 0.18s ease;
     visibility: hidden;
@@ -299,7 +307,6 @@
     padding-bottom: 8px;
   }
   .pinned-number {
-    font-family: var(--serif);
     font-size: 1.5rem;
     font-weight: 600;
     white-space: nowrap;
@@ -310,6 +317,10 @@
   .pinned-path {
     flex: 1;
     min-width: 0;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: var(--window);
+    box-shadow: var(--recess);
   }
   .pinned-rest {
     font-size: 0.85rem;

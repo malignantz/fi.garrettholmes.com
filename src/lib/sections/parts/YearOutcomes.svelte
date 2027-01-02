@@ -96,7 +96,7 @@
   }
   .own,
   .option.on .name {
-    font-weight: 700;
+    font-weight: 600;
   }
   .own .cell {
     font-weight: 400;
@@ -111,7 +111,7 @@
     width: 18px;
     height: 18px;
     flex: none;
-    accent-color: var(--ink);
+    accent-color: var(--on);
   }
   .own .name {
     padding-left: 26px;

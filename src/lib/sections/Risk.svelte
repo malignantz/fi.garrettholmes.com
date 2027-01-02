@@ -223,7 +223,7 @@
     margin: 0;
   }
   .v {
-    font-family: var(--serif);
+    font-weight: 600;
     font-size: 1.5rem;
     line-height: 1.25;
     font-variant-numeric: tabular-nums lining-nums;
@@ -245,7 +245,7 @@
   .sub {
     font-family: var(--sans);
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     margin: 1.5rem 0 0.25rem;
   }
 </style>

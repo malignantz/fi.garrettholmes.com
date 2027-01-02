@@ -29,8 +29,9 @@
 
 <style>
   .site-footer {
-    border-top: 2px solid var(--ink);
-    margin-top: 3rem;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--lit);
+    margin-top: 2rem;
     padding: 1.5rem 0 3rem;
     font-size: 0.95rem;
   }

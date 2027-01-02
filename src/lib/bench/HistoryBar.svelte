@@ -1,7 +1,9 @@
 <!--
   The start years as a slider: one bar each, as tall as the market was good to a retiree who started
   then (`levelRate`), in the order they came or from worst to best. Drag, tap or use the arrow keys.
-  The worst and the best are named above their bars, and the names are buttons.
+  The worst and the best are named above their bars, and the names are buttons. The bars stand on an
+  engraved scale with a line for every start year, and the one chosen is read through the glass
+  cursor of a slide rule: a hairline over the bar, and a grip under it with the year.
 -->
 <script lang="ts">
   import type { PathLine } from '../worker/protocol';
@@ -20,14 +22,14 @@
   }
   let { lines, order, floor, split, year, onpick }: Props = $props();
 
-  const H = 126;
-  const TOP = 8;
-  const BASE = 100;
+  const H = 136;
+  const TOP = 12;
+  const BASE = 98;
   const LABEL = 92;
   const PARTIAL = 6;
   let w = $state(0);
   let el: HTMLElement | undefined = $state();
-  let dragging = false;
+  let dragging = $state(false);
 
   const shown = $derived(inOrder(lines, order));
   const ranked = $derived(inOrder(lines, 'market'));
@@ -38,7 +40,7 @@
   const highest = $derived(ranked[ranked.length - 1]?.levelRate ?? 0);
   const tall = (l: PathLine) => (l.partial || highest <= 0 ? PARTIAL : Math.max(3, ((BASE - TOP) * l.levelRate) / highest));
   const firstPartial = $derived(shown.findIndex((l) => l.partial));
-  const tagX = $derived(Math.min(w - 22, Math.max(22, xs[index] ?? 0)));
+  const tagX = $derived(Math.min(w - 25, Math.max(25, xs[index] ?? 0)));
 
   const ends = $derived.by(() => {
     if (ranked.length < 2 || w <= 0) return [];
@@ -56,8 +58,12 @@
       order === 'time'
         ? shown.flatMap((l, i) => (l.startYear % (w < 560 ? 40 : 20) === 0 ? [{ text: String(l.startYear), x: xs[i] }] : []))
         : [25, 50, 75].map((q) => ({ text: q === 50 ? 'Middle' : `${q}th percentile`, x: xs[Math.round((q / 100) * (shown.length - 1))] ?? 0 }));
-    return all.filter((t) => Math.abs(t.x - tagX) > 26 + t.text.length * 3.2);
+    return all.filter((t) => Math.abs(t.x - tagX) > 30 + t.text.length * 3.2);
   });
+
+  /** One line for each start year, longer at each decade, or at each tenth place in the ranking. */
+  const scale = $derived(shown.map((l, i) => `M${xs[i].toFixed(1)} ${BASE + 2}v${(order === 'time' ? l.startYear : i) % 10 === 0 ? 8 : 4}`).join(''));
+  const glass = $derived(Math.max(20, slot + 10));
 
   const valueText = $derived.by(() => {
     if (!now) return '';
@@ -80,15 +86,16 @@
   }
 </script>
 
+<div class="tuner">
 <div class="ends">
   {#each ends as e (e.word)}
     <button type="button" class="end" style:left={`${e.at - LABEL / 2}px`} style:width={`${LABEL}px`} aria-pressed={year === e.line.startYear} onclick={() => onpick(e.line.startYear)}>
-      {e.word} <span class="end-year">{e.line.startYear}</span>
+      <span class="flag">{e.word} <strong>{e.line.startYear}</strong></span>
     </button>
   {/each}
 </div>
 <div
-  class="history"
+  class={['history', 'window', { dragging }]}
   role="slider"
   tabindex="0"
   aria-label={order === 'time' ? 'Start year' : 'Start year, from the worst market to the best'}
@@ -122,20 +129,32 @@
       {#each ends as e (e.word)}
         <path class="lead" d={`M${Math.abs(e.at - e.x) < LABEL / 2 ? e.x : e.at} 0V3H${e.x}V${Math.max(3, BASE - tall(e.line) - 1)}`} />
       {/each}
-      <line class="axis" x1="0" x2={w} y1={BASE + 0.5} y2={BASE + 0.5} />
+      <path class="scale" d={scale} />
       {#each ticks as t (t.text)}
-        <text class="tick" x={Math.min(w - 14, Math.max(14, t.x))} y={BASE + 18} text-anchor="middle">{t.text}</text>
+        <text class="tick" x={Math.min(w - 14, Math.max(14, t.x))} y={BASE + 24} text-anchor="middle">{t.text}</text>
       {/each}
       {#if now}
-        <line class="thumb" x1={xs[index]} x2={xs[index]} y1={BASE - tall(now)} y2={BASE + 6} />
-        <rect class="tag" x={tagX - 22} y={BASE + 5} width="44" height="20" rx="3" />
-        <text class="tag-text" x={tagX} y={BASE + 19.5} text-anchor="middle">{now.startYear}</text>
+        <g class="cursor" style:transform={`translateX(${xs[index]}px)`}>
+          <rect class="glass" x={-glass / 2} y="2" width={glass} height={BASE + 8} rx="3" />
+          <line class="hair" x1="0" x2="0" y1="2" y2={BASE + 10} />
+        </g>
+        <g class="cursor" style:transform={`translateX(${tagX}px)`}>
+          <rect class="grip-side" x="-25" y={BASE + 11} width="50" height="25" rx="5" />
+          <rect class="grip" x="-25" y={BASE + 8} width="50" height="25" rx="5" />
+          <path class="grip-top" d={`M-20.5 ${BASE + 9}h41`} />
+          <text class="tag-text" y={BASE + 25.5} text-anchor="middle">{now.startYear}</text>
+        </g>
       {/if}
     </svg>
   {/if}
 </div>
+</div>
 
 <style>
+  /* Both rows share one width, so a name stands over its bar. */
+  .tuner {
+    padding: 0 0 2px;
+  }
   .ends {
     position: relative;
     height: 44px;
@@ -144,11 +163,10 @@
     position: absolute;
     bottom: 0;
     height: 44px;
-    padding: 0 0 3px;
+    padding: 0 0 4px;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    gap: 0.3em;
     border: 0;
     background: none;
     color: var(--ink);
@@ -157,20 +175,31 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .end-year {
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .flag {
+    padding: 2px 8px 3px;
+    border-radius: 4px;
+    background: linear-gradient(var(--cap-hi), var(--cap));
+    box-shadow: var(--raised-low);
   }
-  .end[aria-pressed='true'] .end-year {
-    text-decoration: none;
+  .flag strong {
+    font-weight: 600;
+  }
+  .end:hover .flag {
+    background: var(--cap-hover);
+  }
+  .end:active .flag,
+  .end[aria-pressed='true'] .flag {
+    background: var(--on);
+    color: var(--on-ink);
+    box-shadow: var(--down);
+    transform: translateY(1px);
   }
   .lead {
     fill: none;
     stroke: var(--muted);
   }
   .history {
-    min-height: 126px;
+    min-height: 136px;
     cursor: ew-resize;
     touch-action: pan-y;
     user-select: none;
@@ -202,23 +231,52 @@
   .partial {
     fill: var(--wash);
   }
-  .axis {
-    stroke: var(--line);
+  .scale {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1;
   }
   .tick {
-    font-size: 11px;
+    font-size: 12px;
+    font-weight: 500;
     fill: var(--muted);
   }
-  .thumb {
-    stroke: var(--ink);
-    stroke-width: 2;
+  .cursor {
+    transition: transform 0.14s ease-out;
   }
-  .tag {
-    fill: var(--ink);
+  .dragging .cursor {
+    transition: none;
+  }
+  .glass {
+    fill: var(--glass);
+    stroke: var(--ink);
+    stroke-width: 1.25;
+  }
+  .hair {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .grip-side {
+    fill: var(--on-side);
+  }
+  .grip {
+    fill: var(--on);
+  }
+  .grip-top {
+    stroke: var(--on-ink);
+    opacity: 0.45;
   }
   .tag-text {
-    font-size: 12.5px;
-    font-weight: 700;
-    fill: var(--paper);
+    font-size: 14.5px;
+    font-weight: 600;
+    fill: var(--on-ink);
+  }
+  .history:hover .grip {
+    fill: color-mix(in srgb, var(--on) 86%, var(--on-ink));
+  }
+  .dragging .grip,
+  .dragging .grip-top,
+  .dragging .tag-text {
+    transform: translateY(2px);
   }
 </style>
