@@ -293,7 +293,7 @@
   .detail {
     margin: 14px 0 6px;
     /* Room for the longer wording, when some start years failed. */
-    min-height: 4lh;
+    min-height: 5lh;
   }
   .detail strong {
     font-weight: 700;

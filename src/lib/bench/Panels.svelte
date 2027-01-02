@@ -147,7 +147,7 @@
   }
   /* A short panel still fills the screen, so changing tabs never pulls the page up. */
   .panel:not([hidden]) {
-    min-height: 100vh;
+    min-height: calc(100vh - 32px);
   }
   .panel :global(.section:first-child) {
     border-top: 0;

@@ -24,36 +24,64 @@ exact, calm, nothing that sells.
 
 ## Look
 
-A worksheet printed on good paper, not a dashboard. Warm paper background, dark ink, thin rules,
-generous type, very little chrome. But a worksheet that answers the hand: the controls and the
-picture are on the same screen and the picture moves while a slider does. No gradients, no drop-shadow cards, no icons used as decoration.
+A well-made instrument you can handle. One light shines from above, and every surface has a fixed
+height under it, so what can be touched is plain before it is tried:
 
-Colour carries meaning and is used for nothing else:
+| Surface | What it is for | How it is drawn |
+| --- | --- | --- |
+| Ground | the page itself; text only | flat |
+| Sheet | the setup, the picture, the panels, the other pages | light edge on top, one wide soft shadow |
+| Well | anything that holds a typed value or that something slides in | sunk: inner shadow along the top, 3:1 edge |
+| Cap | anything to press, pick or drag | raised: light top edge, close shadow, 3:1 edge |
+| Floating | the saved-plans menu, help, dialogs | the deepest shadow |
+
+A flat thing cannot be pressed. Notices are tinted blocks without a shadow. A cap lifts 1px on hover,
+sinks 1px when pressed, and loses its shadow and gets a dashed edge when disabled. Focus is always a
+3px ring.
+
+The answer sits on a full-width **plum field**, the page's one large area of colour. Behind the
+figures it carries a faint drawing of how kind the market was to each past start year, the same
+heights as the start-year bars below. Nothing else is on that field but the answer and its caveat.
+
+Plum also means "on": the chosen strategy, tab, switch, slider and start year. It never describes a
+result. The other colours carry meaning and are used for nothing else:
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Paper (page background) | `#f8f5ee` | `#131715` |
-| Surface (inputs, tables) | `#fffdf8` | `#1a201d` |
-| Ink | `#1c2320` | `#ebe7df` |
-| Muted ink | `#5a635e` | `#a3aba5` |
-| Rule lines | `#e2dcd0` | `#2c3430` |
-| **Base** (the steadier part; only the floor and the limit on cuts hold) | pine `#1f5d4c` | `#5dbb9d` |
-| **Bonus** (the part that flexes) | amber `#bc8017` (was `#c2841a`, 2.9:1 on paper; darkened to reach 3:1 for graphics) | `#e4b351` |
+| Ground | `#e7e0e8` | `#161018` |
+| Sheet (`--paper`) | `#fdfbfd` | `#241b27` |
+| Well (`--surface`) | `#f0eaf1` | `#17111a` |
+| Cap | `#ffffff` | `#403244` |
+| Ink / muted ink | `#26131f` / `#665563` | `#f4edf4` / `#bcaebd` |
+| Rules / control edges | `#e2d8e2` / `#8b7787` | `#3a2e3e` / `#8d7b91` |
+| Plum field | `#571444` | `#5a1a48` |
+| On, chosen (`--accent`) | plum `#86205f` | `#e48fc4` |
+| **Base** (the steadier part; only the floor and the limit on cuts hold) | petrol `#0f6c88` | `#55b6d0` |
+| **Bonus** (the part that flexes) | amber `#bf7200` | `#f0a93f` |
 | Floor line | ink, dashed | ink, dashed |
-| Bad case, warnings, failures | brick `#a5412d` | `#e58a73` |
-| Comparison rules (4% rule and others) | slate `#56697f` | `#9db0c7` |
-| Focus ring | `#1b6fd0` | `#7db4ff` |
+| Failures and warnings | crimson `#c41f3a` | `#ff7f85` |
+| Strategies with no base and bonus, comparisons | indigo `#5560a8` | `#a3abee` |
+| Focus ring | `#0a5fd6` | `#8dbbff` |
 
-Base is always pine and bonus is always amber, everywhere: the hero bar, the replay bars, the legend
-swatches, the print page. A reader who learns the two colours at the top can read every chart.
-Every colour pair used for text must pass WCAG AA (4.5:1); never rely on colour alone (the floor is
-dashed, failures are marked with a symbol and a word).
+Base is always petrol and bonus is always amber: the strategy drawings, the answer bar, the charts,
+the legends and the print page. Text passes 4.5:1, control edges and chart marks 3:1, on every
+surface they are used on. Nothing rests on colour alone: the floor is dashed, a failed year has a
+cross over its bar, and a failed start year has a line cut through it.
+
+Each strategy is chosen by a small drawing of what it does: thirty years of spending from a 1929
+start. The heights in `src/lib/bench/shapes.ts` are checked against the engine by
+`shapes.test.ts`, so they stay true if the rules change.
+
+Corners belong to the kind of object: sheets 18px, trays 14px, caps 10px, wells 8px. No uppercase
+labels, no coloured stripe down the side of a block, no icons used as decoration.
+
+Motion is short and physical: the selected cap glides to its new place, bars settle, a pressed cap
+goes down. Numbers do not animate. With reduced motion asked for, nothing moves.
 
 Type: two families, both served from this site (bundled with the build; no font service).
 
-- **Fraunces** (variable) for the hero number and headings.
-- **A plain humanist sans** with tabular lining figures for everything else. First choice
-  Atkinson Hyperlegible Next (variable); if its tabular figures are missing, IBM Plex Sans.
+- **Familjen Grotesk** (variable) for the large figures and headings.
+- **Atkinson Hyperlegible Next** (variable) for everything else.
 - All numbers in tables, inputs and charts use `font-variant-numeric: tabular-nums lining-nums`.
 - Body text 17px on phones and 18px from 720px wide; line length at most about 70 characters.
 
@@ -87,8 +115,8 @@ the top:
 7. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
-Base and bonus, and the pine/amber split, appear only when that strategy is chosen; the others are
-drawn in slate. What the strategy is and how it compares is on its own page, `/vista/`.
+Base and bonus, and the petrol/amber split, appear only when that strategy is chosen; the others are
+drawn in indigo. What the strategy is and how it compares is on its own page, `/vista/`.
 
 On a phone the order is the same. While the answer is out of sight, a bar pinned to the bottom keeps
 the year's number and a small copy of the picture, so a dragged slider always moves something visible.
@@ -118,7 +146,7 @@ Hand-built SVG, no chart library. Shared rules:
 - Bands are the 10th to 90th percentile of the historical start years, with the median as a line.
   The legend says "10th percentile (9 in 10 start years did better)" in those words.
 - The floor is a dashed ink line, labelled on the chart. The "returns equal the assumed rate" path
-  is a thin pine line. The 4% rule is a slate line.
+  is a thin petrol line. The 4% rule is an indigo line.
 - Charts must stay readable at 340px wide.
 
 ## Words

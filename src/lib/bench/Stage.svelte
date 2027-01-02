@@ -297,11 +297,11 @@
   }
   /* Keep the same height whichever strategy or start year is shown. */
   .stage-head {
-    min-height: 30px;
+    min-height: 34px;
   }
   @media (max-width: 719px) {
     .stage-head {
-      min-height: 80px;
+      min-height: 82px;
       align-content: flex-start;
     }
     .readout {

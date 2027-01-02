@@ -429,9 +429,53 @@ select {
   text-decoration-thickness: 2px;
 }
 
-input[type='checkbox'],
-input[type='radio'] {
-  accent-color: var(--accent);
+/* A tick box or a radio left in the open is a small well; on, it fills with plum. */
+:where(input[type='checkbox'], input[type='radio']) {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: inset 0 2px 3px var(--edge);
+  cursor: pointer;
+}
+:where(input[type='radio']) {
+  border-radius: 50%;
+}
+:where(input[type='checkbox'], input[type='radio']):hover {
+  border-color: var(--accent);
+}
+:where(input[type='radio']):checked {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 5px, transparent 5.5px), var(--paper);
+}
+:where(input[type='checkbox']):checked {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: none;
+}
+:where(input[type='checkbox']):checked::before {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 12px;
+  margin: 2px auto 0;
+  border: solid var(--on-accent);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(42deg);
+}
+:where(input[type='checkbox'], input[type='radio']):disabled {
+  border-style: dashed;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  :where(input[type='checkbox'], input[type='radio']) {
+    appearance: auto;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------- */

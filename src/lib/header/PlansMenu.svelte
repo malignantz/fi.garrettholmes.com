@@ -442,7 +442,7 @@
           <h3 class="group-title">Files</h3>
           <label class="check">
             <input type="checkbox" bind:checked={includeEarnings} />
-            <span>Include my Social Security earnings record{#if !hasEarnings} <span class="muted">(none pasted)</span>{/if}</span>
+            <span>Include my Social Security earnings record{#if !hasEarnings}{' '}<span class="muted">(none pasted)</span>{/if}</span>
           </label>
           <div class="actions">
             <button type="button" class="button" onclick={exportThis}>Export this plan</button>
@@ -503,6 +503,26 @@
     white-space: nowrap;
     color: var(--bad);
     font-size: 0.82rem;
+  }
+  /* On a phone the state goes under the name, so that the row of links still fits. */
+  @media (max-width: 719px) {
+    .plans-trigger {
+      display: grid;
+      grid-template-columns: minmax(0, auto) auto;
+      gap: 0 6px;
+      align-content: center;
+      max-width: 34vw;
+      line-height: 1.15;
+    }
+    .plans-unsaved {
+      grid-row: 2;
+      font-size: 0.72rem;
+    }
+    .caret {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
   }
   .caret {
     width: 11px;
