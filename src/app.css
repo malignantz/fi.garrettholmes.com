@@ -20,6 +20,7 @@
   color-scheme: light;
   /* Celadon ground, porcelain slabs, pale clay controls. */
   --ground: #b9ccc1;
+  --ground-hi: #d2e0d7;
   --tray: #a9bfb3;
   --paper: #f4f7f2;
   --surface: #fdfefb;
@@ -29,6 +30,7 @@
   --line: #6c7d74;
   /* Bare clay: the body of every control, its raised rim, its outline and its thickness. */
   --clay: #ebe3d8;
+  --clay-top: #f5efe6;
   --clay-hi: #fbf7f0;
   --clay-edge: #6f5745;
   --clay-side: #b39a84;
@@ -56,7 +58,6 @@
   --strip-high-ink: var(--ink);
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%233b2c21' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 1.5 7 5 3.5 8.5'/%3E%3C/svg%3E");
   --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%233b2c21' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7 8.5 3.5'/%3E%3C/svg%3E");
-  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%235b3a22'%3E%3Ccircle cx='169' cy='81' r='0.9' opacity='0.18'/%3E%3Ccircle cx='41' cy='278' r='0.6' opacity='0.4'/%3E%3Ccircle cx='302' cy='33' r='1.1' opacity='0.28'/%3E%3Ccircle cx='23' cy='48' r='0.9' opacity='0.55'/%3E%3Ccircle cx='39' cy='127' r='0.6' opacity='0.55'/%3E%3Ccircle cx='34' cy='293' r='0.6' opacity='0.28'/%3E%3Ccircle cx='302' cy='35' r='1.1' opacity='0.55'/%3E%3Ccircle cx='29' cy='117' r='0.6' opacity='0.28'/%3E%3Ccircle cx='152' cy='218' r='0.7' opacity='0.18'/%3E%3Ccircle cx='296' cy='161' r='1.1' opacity='0.28'/%3E%3Ccircle cx='56' cy='301' r='1.1' opacity='0.28'/%3E%3Ccircle cx='194' cy='53' r='1.1' opacity='0.18'/%3E%3Ccircle cx='292' cy='34' r='1.1' opacity='0.28'/%3E%3Ccircle cx='258' cy='276' r='0.9' opacity='0.4'/%3E%3Ccircle cx='242' cy='303' r='0.9' opacity='0.4'/%3E%3Ccircle cx='157' cy='131' r='0.7' opacity='0.28'/%3E%3Ccircle cx='45' cy='298' r='0.8' opacity='0.55'/%3E%3Ccircle cx='179' cy='233' r='0.8' opacity='0.18'/%3E%3Ccircle cx='64' cy='266' r='0.9' opacity='0.28'/%3E%3Ccircle cx='179' cy='81' r='0.9' opacity='0.55'/%3E%3Ccircle cx='24' cy='43' r='1.1' opacity='0.4'/%3E%3Ccircle cx='178' cy='183' r='1.1' opacity='0.55'/%3E%3Ccircle cx='300' cy='237' r='0.6' opacity='0.18'/%3E%3Ccircle cx='142' cy='246' r='1.5' opacity='0.18'/%3E%3Ccircle cx='35' cy='162' r='1.5' opacity='0.55'/%3E%3Ccircle cx='149' cy='201' r='1.5' opacity='0.4'/%3E%3Ccircle cx='15' cy='240' r='0.8' opacity='0.28'/%3E%3Ccircle cx='316' cy='63' r='0.9' opacity='0.18'/%3E%3Ccircle cx='115' cy='151' r='0.7' opacity='0.28'/%3E%3Ccircle cx='207' cy='204' r='0.9' opacity='0.18'/%3E%3Ccircle cx='89' cy='233' r='0.9' opacity='0.4'/%3E%3Ccircle cx='74' cy='224' r='1.1' opacity='0.4'/%3E%3Ccircle cx='216' cy='187' r='1.5' opacity='0.55'/%3E%3Ccircle cx='122' cy='81' r='0.6' opacity='0.28'/%3E%3Ccircle cx='81' cy='122' r='1.5' opacity='0.28'/%3E%3Ccircle cx='10' cy='252' r='1.1' opacity='0.28'/%3E%3Ccircle cx='138' cy='148' r='0.6' opacity='0.28'/%3E%3Ccircle cx='218' cy='277' r='0.8' opacity='0.4'/%3E%3Ccircle cx='68' cy='267' r='1.1' opacity='0.18'/%3E%3Ccircle cx='237' cy='290' r='0.9' opacity='0.55'/%3E%3Ccircle cx='208' cy='205' r='0.6' opacity='0.55'/%3E%3Ccircle cx='209' cy='35' r='0.7' opacity='0.18'/%3E%3Ccircle cx='110' cy='229' r='0.7' opacity='0.18'/%3E%3Ccircle cx='178' cy='311' r='0.6' opacity='0.18'/%3E%3Ccircle cx='4' cy='294' r='0.7' opacity='0.18'/%3E%3Ccircle cx='190' cy='17' r='0.6' opacity='0.28'/%3E%3C/svg%3E");
 
   --base-wash: color-mix(in srgb, var(--base) 11%, transparent);
   --bad-wash: color-mix(in srgb, var(--bad) 11%, transparent);
@@ -90,6 +91,7 @@
     color-scheme: dark;
     /* Tenmoku: a near-black iron glaze that breaks to rust on every edge. */
     --ground: #17100d;
+  --ground-hi: #33231b;
     --tray: #100a08;
     --paper: #271c17;
     --surface: #150e0b;
@@ -97,7 +99,8 @@
     --muted: #c3b2a3;
     --rule: #46352b;
     --line: #98816f;
-    --clay: #4b3a30;
+    --clay: #46362c;
+  --clay-top: #514036;
     --clay-hi: #86684f;
     --clay-edge: #a68a74;
     --clay-side: #2f221b;
@@ -124,7 +127,6 @@
     --strip-high-ink: #14100d;
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23f5ece2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 1.5 7 5 3.5 8.5'/%3E%3C/svg%3E");
   --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23f5ece2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7 8.5 3.5'/%3E%3C/svg%3E");
-  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%23a4592b'%3E%3Ccircle cx='196' cy='80' r='1.5' opacity='0.4'/%3E%3Ccircle cx='181' cy='312' r='0.8' opacity='0.55'/%3E%3Ccircle cx='66' cy='63' r='0.9' opacity='0.55'/%3E%3Ccircle cx='249' cy='251' r='0.8' opacity='0.18'/%3E%3Ccircle cx='77' cy='56' r='1.5' opacity='0.4'/%3E%3Ccircle cx='139' cy='249' r='1.5' opacity='0.28'/%3E%3Ccircle cx='268' cy='15' r='0.7' opacity='0.4'/%3E%3Ccircle cx='79' cy='282' r='0.6' opacity='0.4'/%3E%3Ccircle cx='50' cy='137' r='1.1' opacity='0.4'/%3E%3Ccircle cx='89' cy='186' r='0.7' opacity='0.4'/%3E%3Ccircle cx='118' cy='103' r='0.7' opacity='0.55'/%3E%3Ccircle cx='120' cy='106' r='1.1' opacity='0.55'/%3E%3Ccircle cx='186' cy='18' r='0.6' opacity='0.4'/%3E%3Ccircle cx='245' cy='136' r='0.7' opacity='0.4'/%3E%3Ccircle cx='232' cy='182' r='0.8' opacity='0.18'/%3E%3Ccircle cx='116' cy='56' r='0.7' opacity='0.55'/%3E%3Ccircle cx='104' cy='176' r='0.7' opacity='0.55'/%3E%3Ccircle cx='316' cy='4' r='0.9' opacity='0.4'/%3E%3Ccircle cx='47' cy='65' r='0.9' opacity='0.28'/%3E%3Ccircle cx='248' cy='95' r='0.9' opacity='0.4'/%3E%3Ccircle cx='48' cy='206' r='0.9' opacity='0.55'/%3E%3Ccircle cx='47' cy='85' r='0.7' opacity='0.28'/%3E%3Ccircle cx='18' cy='81' r='1.1' opacity='0.55'/%3E%3Ccircle cx='78' cy='309' r='0.9' opacity='0.4'/%3E%3Ccircle cx='83' cy='284' r='1.1' opacity='0.28'/%3E%3Ccircle cx='14' cy='11' r='1.5' opacity='0.18'/%3E%3Ccircle cx='273' cy='75' r='0.9' opacity='0.28'/%3E%3Ccircle cx='112' cy='18' r='0.8' opacity='0.28'/%3E%3Ccircle cx='153' cy='260' r='0.7' opacity='0.4'/%3E%3Ccircle cx='136' cy='282' r='0.9' opacity='0.28'/%3E%3Ccircle cx='35' cy='185' r='0.9' opacity='0.55'/%3E%3Ccircle cx='260' cy='70' r='1.1' opacity='0.28'/%3E%3Ccircle cx='272' cy='265' r='0.6' opacity='0.55'/%3E%3Ccircle cx='97' cy='315' r='0.6' opacity='0.28'/%3E%3Ccircle cx='92' cy='76' r='0.9' opacity='0.18'/%3E%3Ccircle cx='288' cy='35' r='0.8' opacity='0.55'/%3E%3Ccircle cx='58' cy='290' r='0.6' opacity='0.28'/%3E%3Ccircle cx='101' cy='145' r='0.6' opacity='0.18'/%3E%3Ccircle cx='263' cy='235' r='1.1' opacity='0.18'/%3E%3Ccircle cx='36' cy='230' r='0.8' opacity='0.28'/%3E%3Ccircle cx='145' cy='235' r='1.1' opacity='0.55'/%3E%3Ccircle cx='263' cy='130' r='1.5' opacity='0.4'/%3E%3Ccircle cx='290' cy='107' r='0.9' opacity='0.28'/%3E%3Ccircle cx='217' cy='66' r='0.9' opacity='0.55'/%3E%3Ccircle cx='165' cy='41' r='1.5' opacity='0.28'/%3E%3Ccircle cx='223' cy='41' r='0.7' opacity='0.4'/%3E%3C/svg%3E");
     --slab-rim: #9c5a31;
   }
 }
@@ -132,6 +134,7 @@
   color-scheme: dark;
   /* Tenmoku: a near-black iron glaze that breaks to rust on every edge. */
   --ground: #17100d;
+  --ground-hi: #33231b;
   --tray: #100a08;
   --paper: #271c17;
   --surface: #150e0b;
@@ -139,7 +142,8 @@
   --muted: #c3b2a3;
   --rule: #46352b;
   --line: #98816f;
-  --clay: #4b3a30;
+  --clay: #46362c;
+  --clay-top: #514036;
   --clay-hi: #86684f;
   --clay-edge: #a68a74;
   --clay-side: #2f221b;
@@ -166,7 +170,6 @@
   --strip-high-ink: #14100d;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23f5ece2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 1.5 7 5 3.5 8.5'/%3E%3C/svg%3E");
   --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23f5ece2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7 8.5 3.5'/%3E%3C/svg%3E");
-  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%23a4592b'%3E%3Ccircle cx='196' cy='80' r='1.5' opacity='0.4'/%3E%3Ccircle cx='181' cy='312' r='0.8' opacity='0.55'/%3E%3Ccircle cx='66' cy='63' r='0.9' opacity='0.55'/%3E%3Ccircle cx='249' cy='251' r='0.8' opacity='0.18'/%3E%3Ccircle cx='77' cy='56' r='1.5' opacity='0.4'/%3E%3Ccircle cx='139' cy='249' r='1.5' opacity='0.28'/%3E%3Ccircle cx='268' cy='15' r='0.7' opacity='0.4'/%3E%3Ccircle cx='79' cy='282' r='0.6' opacity='0.4'/%3E%3Ccircle cx='50' cy='137' r='1.1' opacity='0.4'/%3E%3Ccircle cx='89' cy='186' r='0.7' opacity='0.4'/%3E%3Ccircle cx='118' cy='103' r='0.7' opacity='0.55'/%3E%3Ccircle cx='120' cy='106' r='1.1' opacity='0.55'/%3E%3Ccircle cx='186' cy='18' r='0.6' opacity='0.4'/%3E%3Ccircle cx='245' cy='136' r='0.7' opacity='0.4'/%3E%3Ccircle cx='232' cy='182' r='0.8' opacity='0.18'/%3E%3Ccircle cx='116' cy='56' r='0.7' opacity='0.55'/%3E%3Ccircle cx='104' cy='176' r='0.7' opacity='0.55'/%3E%3Ccircle cx='316' cy='4' r='0.9' opacity='0.4'/%3E%3Ccircle cx='47' cy='65' r='0.9' opacity='0.28'/%3E%3Ccircle cx='248' cy='95' r='0.9' opacity='0.4'/%3E%3Ccircle cx='48' cy='206' r='0.9' opacity='0.55'/%3E%3Ccircle cx='47' cy='85' r='0.7' opacity='0.28'/%3E%3Ccircle cx='18' cy='81' r='1.1' opacity='0.55'/%3E%3Ccircle cx='78' cy='309' r='0.9' opacity='0.4'/%3E%3Ccircle cx='83' cy='284' r='1.1' opacity='0.28'/%3E%3Ccircle cx='14' cy='11' r='1.5' opacity='0.18'/%3E%3Ccircle cx='273' cy='75' r='0.9' opacity='0.28'/%3E%3Ccircle cx='112' cy='18' r='0.8' opacity='0.28'/%3E%3Ccircle cx='153' cy='260' r='0.7' opacity='0.4'/%3E%3Ccircle cx='136' cy='282' r='0.9' opacity='0.28'/%3E%3Ccircle cx='35' cy='185' r='0.9' opacity='0.55'/%3E%3Ccircle cx='260' cy='70' r='1.1' opacity='0.28'/%3E%3Ccircle cx='272' cy='265' r='0.6' opacity='0.55'/%3E%3Ccircle cx='97' cy='315' r='0.6' opacity='0.28'/%3E%3Ccircle cx='92' cy='76' r='0.9' opacity='0.18'/%3E%3Ccircle cx='288' cy='35' r='0.8' opacity='0.55'/%3E%3Ccircle cx='58' cy='290' r='0.6' opacity='0.28'/%3E%3Ccircle cx='101' cy='145' r='0.6' opacity='0.18'/%3E%3Ccircle cx='263' cy='235' r='1.1' opacity='0.18'/%3E%3Ccircle cx='36' cy='230' r='0.8' opacity='0.28'/%3E%3Ccircle cx='145' cy='235' r='1.1' opacity='0.55'/%3E%3Ccircle cx='263' cy='130' r='1.5' opacity='0.4'/%3E%3Ccircle cx='290' cy='107' r='0.9' opacity='0.28'/%3E%3Ccircle cx='217' cy='66' r='0.9' opacity='0.55'/%3E%3Ccircle cx='165' cy='41' r='1.5' opacity='0.28'/%3E%3Ccircle cx='223' cy='41' r='0.7' opacity='0.4'/%3E%3C/svg%3E");
   --slab-rim: #9c5a31;
 }
 
@@ -184,7 +187,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--ground) var(--speckle);
+  background: radial-gradient(1100px 620px at 50% -140px, var(--ground-hi), transparent) no-repeat, var(--ground);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 17px;
@@ -315,7 +318,7 @@ button {
   padding: 0 16px;
   border: 0;
   border-radius: var(--radius);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--clay-hi) 55%, var(--clay)), var(--clay) 45%);
+  background: linear-gradient(to bottom, var(--clay-top), var(--clay) 45%);
   box-shadow: var(--raised);
   color: var(--clay-ink);
   cursor: pointer;
@@ -367,7 +370,7 @@ button {
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--radius);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--clay-hi) 55%, var(--clay)), var(--clay) 45%);
+  background: linear-gradient(to bottom, var(--clay-top), var(--clay) 45%);
   color: var(--clay-ink);
   transition:
     color 0.16s ease-out 0.04s,
@@ -660,7 +663,7 @@ fieldset.field > .field-head legend {
   clear: both;
 }
 .seg-option {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -801,6 +804,11 @@ input[type='range']:focus-visible {
   border-left: 2px dotted var(--ink);
   transform: translateX(-1px);
   pointer-events: none;
+  /* Passes behind the bead. */
+  z-index: -1;
+}
+.slider-track {
+  isolation: isolate;
 }
 .slider-mark-label {
   position: absolute;
@@ -852,9 +860,49 @@ option {
   background: var(--surface);
   color: var(--ink);
 }
-input[type='checkbox'],
-input[type='radio'] {
-  accent-color: var(--glaze);
+/* A small square tile, glazed when ticked. */
+input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px 6px 5px 7px;
+  background: var(--clay-top);
+  box-shadow:
+    inset 0 1px 0 var(--clay-hi),
+    inset 0 0 0 1px var(--clay-edge),
+    0 2px 0 var(--clay-edge);
+  cursor: pointer;
+  color: var(--glaze-ink);
+}
+input[type='checkbox']:hover {
+  background: var(--clay-hi);
+}
+input[type='checkbox']:active {
+  transform: translateY(1px);
+}
+input[type='checkbox']:checked {
+  background: var(--glaze);
+}
+input[type='checkbox']:checked::before {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 12px;
+  margin: 3px 0 0 8px;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: rotate(42deg);
+}
+input[type='checkbox']:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: default;
+}
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    appearance: auto;
+  }
 }
 
 /* Dated market values */
@@ -908,11 +956,6 @@ input[type='radio'] {
 }
 .group[open] > summary::after {
   transform: rotate(90deg);
-}
-.group-label {
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 0.18em;
 }
 .group-label {
   display: block;
@@ -1015,6 +1058,7 @@ main > .notice {
   height: 0.8em;
   border-radius: 2px;
   flex: none;
+  margin-right: 0.3em;
   vertical-align: -0.05em;
 }
 .swatch-base {
@@ -1158,7 +1202,6 @@ tbody tr:last-child > * {
   :root[data-theme='dark'] {
     color-scheme: light;
     --ground: #fff;
-    --speckle: none;
     --paper: #fff;
     --surface: #fff;
     --slab: 0 0 0 1px #888;

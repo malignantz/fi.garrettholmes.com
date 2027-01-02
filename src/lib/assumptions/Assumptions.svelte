@@ -52,7 +52,7 @@
   .assumptions {
     margin-top: 10px;
     border-radius: var(--radius-slab);
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--clay-hi) 55%, var(--clay)), var(--clay) 46px);
+    background: linear-gradient(to bottom, var(--clay-top), var(--clay) 46px);
     color: var(--clay-ink);
     box-shadow: var(--raised);
   }

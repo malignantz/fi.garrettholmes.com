@@ -144,7 +144,7 @@
   /* As tall as a dial with its note. */
   .no-dial {
     box-sizing: border-box;
-    min-height: 137px;
+    min-height: 135px;
     margin: 0;
     padding: 12px 0 0;
   }

@@ -91,15 +91,30 @@
   @media (max-width: 719px) {
     .header-inner {
       position: relative;
-      gap: 2px 20px;
+      gap: 7px 10px;
     }
     .header-links {
       gap: 4px 13px;
     }
+    .header-links :global(.plans-trigger) {
+      padding-inline: 11px;
+    }
     .header-links :global(.theme-switch) {
       position: absolute;
-      top: 8px;
+      top: 5px;
       right: var(--gutter);
+    }
+  }
+  @media (max-width: 379px) {
+    .header-links {
+      gap: 4px 10px;
+    }
+    .header-links :global(a.header-button) {
+      padding: 0;
+      font-size: 0.86rem;
+    }
+    .header-links :global(.plans-trigger) {
+      padding-inline: 9px;
     }
   }
   @media (min-width: 720px) {

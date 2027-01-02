@@ -181,7 +181,7 @@
     letter-spacing: 0;
   }
   .verdict {
-    margin: 2px 0 0;
+    margin: 7px 0 0;
     font-size: 1.05rem;
   }
   .bad {
@@ -237,7 +237,7 @@
     border-left: 2px solid var(--paper);
   }
   .detail {
-    margin: 12px 0 6px;
+    margin: 8px 0 6px;
     /* Room for the longer wording, when some start years failed. */
     min-height: 4lh;
   }
@@ -266,6 +266,12 @@
   }
   @media (max-width: 719px) {
     /* Room for the two rows that VISTA needs. */
+    .answer {
+      margin: 12px 0;
+    }
+    .detail {
+      min-height: 5lh;
+    }
     .facts {
       min-height: 6.2rem;
       align-content: flex-start;

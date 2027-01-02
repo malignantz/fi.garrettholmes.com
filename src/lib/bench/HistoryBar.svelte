@@ -22,14 +22,15 @@
   }
   let { lines, order, floor, split, year, onpick }: Props = $props();
 
-  const H = 146;
+  let w = $state(0);
   const TOP = 24;
-  const BASE = 112;
   const RAIL = 22;
-  const LIFT = 14;
+  const LIFT = 18;
+  /** The line the tiles stand on; lower, for taller tiles, where there is room across. */
+  const BASE = $derived(w < 560 ? 114 : 146);
+  const H = $derived(BASE + 34);
   const LABEL = 92;
   const PARTIAL = 6;
-  let w = $state(0);
   let el: HTMLElement | undefined = $state();
   let dragging = $state(false);
   let over = $state<number | null>(null);
@@ -45,11 +46,16 @@
   const tall = (l: PathLine) => (l.partial || highest <= 0 ? PARTIAL : Math.max(3, ((BASE - TOP) * l.levelRate) / highest));
   const firstPartial = $derived(shown.findIndex((l) => l.partial));
   const tagX = $derived(Math.min(w - 29, Math.max(29, xs[index] ?? 0)));
-  const nowX = $derived(Math.min(w - 9, Math.max(9, xs[index] ?? 0)));
+  /** Half the width of the tile drawn forward. */
+  const big = $derived(w < 560 ? 9 : 13);
+  const nowX = $derived(Math.min(w - big, Math.max(big, xs[index] ?? 0)));
+  /** The glaze on that tile stops at a wavering line, as it does on every other piece. */
+  const dipped = (h: number, b: number) =>
+    `M${-b} ${BASE - h + 2}Q${-b} ${BASE - h} ${-b + 2} ${BASE - h}H${b - 2}Q${b} ${BASE - h} ${b} ${BASE - h + 2}V${BASE}C${b * 0.72} ${BASE + 1} ${b * 0.55} ${BASE + 4} ${b * 0.2} ${BASE + 3}S${-b * 0.4} ${BASE - 1} ${-b} ${BASE + 1}Z`;
   /** Where each start year stands now, so a new order slides the tiles instead of redrawing them. */
   const place = $derived(new Map(shown.map((l, i) => [l.startYear, i])));
   const swell = (x: number, at: number, reach: number) => Math.max(0, 1 - Math.abs(x - at) / reach) ** 2;
-  const lift = (x: number) => Math.max((LIFT - 3) * swell(x, nowX, 46), over === null || dragging ? 0 : 8 * swell(x, over, 30));
+  const lift = (x: number) => Math.max((LIFT - 3) * swell(x, nowX, 64), over === null || dragging ? 0 : 11 * swell(x, over, 44));
 
   const ends = $derived.by(() => {
     if (ranked.length < 2 || w <= 0) return [];
@@ -130,6 +136,9 @@
         <linearGradient id={`${uid}rail`} x2="0" y2="1">
           <stop offset="0" class="s-hi" /><stop offset=".09" class="s-hi" /><stop offset=".14" class="s-clay" /><stop offset=".78" class="s-clay" /><stop offset=".82" class="s-side" /><stop offset="1" class="s-side" />
         </linearGradient>
+        <linearGradient id={`${uid}deep`} x2="0" y2="1">
+          <stop offset="0" class="s-thin" /><stop offset=".3" class="s-none" /><stop offset=".45" class="s-none" /><stop offset="1" class="s-deep" />
+        </linearGradient>
         <linearGradient id={`${uid}tag`} x2="0" y2="1">
           <stop offset="0" class="s-ghi" /><stop offset=".07" class="s-ghi" /><stop offset=".2" class="s-glaze" /><stop offset="1" class="s-glo" />
         </linearGradient>
@@ -148,6 +157,7 @@
         <g class={['tile', o, { plain: !split, faint: l.partial, gone: i === undefined }]} style:transform={`translate(${x}px, ${-lift(x + slot / 2)}px)`}>
           <rect class="foot" y={BASE} width={tw} height={LIFT + 2} />
           <rect class="glaze" y={BASE - h} width={tw} height={h} />
+          <rect class="depth" y={BASE - h} width={tw} height={h} fill={`url(#${uid}deep)`} />
           <rect class="rim" y={BASE - h} width={tw} height={Math.min(1.5, h)} />
           {#if o === 'fail' && !l.partial}<path class="crack" d={`M0 ${BASE - h * 0.72}L${tw * 0.6} ${BASE - h * 0.6}L${tw * 0.35} ${BASE - h * 0.44}L${tw} ${BASE - h * 0.3}`} />{/if}
         </g>
@@ -160,12 +170,13 @@
         {const h = $derived(tall(now))}
         {const o = $derived(outcome(now, floor))}
         <g class={['tile now', o, { plain: !split, faint: now.partial }]} style:transform={`translate(${nowX}px, ${-LIFT}px)`}>
-          <rect class="cast" x="-8" y={BASE - h + 4} width="21" height={h + LIFT} rx="2" />
-          <rect class="foot" x="-9" y={BASE - 2} width="18" height={LIFT + 4} />
-          <rect class="glaze" x="-9" y={BASE - h} width="18" height={h} rx="1.5" />
-          <rect class="rim" x="-9" y={BASE - h} width="18" height={Math.min(2, h)} rx="1" />
-          <rect class="outline" x="-9" y={BASE - h} width="18" height={h + LIFT + 2} rx="1.5" />
-          {#if o === 'fail' && h > 18}<text class="cross" y={BASE - h + 17} text-anchor="middle">×</text>{/if}
+          <rect class="cast" x={2 - big} y={BASE - h + 5} width={big * 2 + 3} height={h + LIFT} rx="3" />
+          <rect class="foot" x={-big} y={BASE - 2} width={big * 2} height={LIFT + 4} />
+          <path class="glaze" d={dipped(h, big)} />
+          <path class="depth" d={dipped(h, big)} fill={`url(#${uid}deep)`} />
+          <rect class="rim" x={1 - big} y={BASE - h} width={big * 2 - 2} height={Math.min(2, h)} rx="1" />
+          <rect class="outline" x={-big} y={BASE - h} width={big * 2} height={h + LIFT + 2} rx="2" />
+          {#if o === 'fail' && h > 18}<text class="cross" y={BASE - h + 19} text-anchor="middle">×</text>{/if}
         </g>
       {/if}
       <rect class="under" x="2" y={BASE + 4} width={w - 4} height={RAIL + 1} rx="5" />
@@ -233,11 +244,16 @@
     stroke: var(--muted);
   }
   .history {
-    min-height: 146px;
+    min-height: 148px;
     cursor: grab;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
+  }
+  @media (min-width: 720px) {
+    .history {
+      min-height: 180px;
+    }
   }
   .history:active {
     cursor: grabbing;
@@ -282,6 +298,9 @@
   .glaze {
     fill: var(--c);
   }
+  .depth {
+    pointer-events: none;
+  }
   .rim {
     fill: var(--c-hi);
   }
@@ -297,7 +316,7 @@
     stroke-width: 1.2;
   }
   .cross {
-    font-size: 15px;
+    font-size: 19px;
     font-weight: 800;
     fill: var(--paper);
   }
@@ -322,6 +341,19 @@
   }
   .rail {
     stroke: var(--clay-edge);
+  }
+  /* Glaze lies thin near the top edge and pools toward the foot. */
+  .s-thin {
+    stop-color: #fff;
+    stop-opacity: 0.16;
+  }
+  .s-none {
+    stop-color: #000;
+    stop-opacity: 0;
+  }
+  .s-deep {
+    stop-color: #000;
+    stop-opacity: 0.26;
   }
   .s-hi {
     stop-color: var(--clay-hi);

@@ -68,15 +68,16 @@
   }
   @media (max-width: 559px) {
     .line {
-      min-height: 3.2em;
+      min-height: 2lh;
+      font-size: 0.9rem;
     }
     .strategy {
       gap: 7px;
     }
     label {
       min-height: 46px;
-      padding: 0 11px 4px;
-      font-size: 0.95rem;
+      padding: 0 9px 4px;
+      font-size: 0.9rem;
     }
   }
 </style>

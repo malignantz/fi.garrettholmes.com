@@ -268,6 +268,13 @@
   .stage-head {
     min-height: 30px;
   }
+  @media (min-width: 1100px) {
+    /* Every wording fits on one line here. */
+    .readout {
+      min-height: 1lh;
+      margin-bottom: 2px;
+    }
+  }
   @media (max-width: 719px) {
     .stage-head {
       min-height: 80px;
