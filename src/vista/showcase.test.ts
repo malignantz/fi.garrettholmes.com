@@ -39,6 +39,11 @@ describe('the base and bonus page', () => {
     expect(s.noPrices.change).toBeCloseTo(0.091, 2);
     expect(by.vanguard.steps.early).toBeCloseTo(1_590_776, -1);
     expect(by.gk.steps.early).toBeCloseTo(1_548_967, -1);
+    // "it keeps a base you can budget around"
+    expect(by.combined.belowBase).toBe(0);
+    expect(by.vpw.belowBase).toBeGreaterThan(by.gk.belowBase);
+    expect(by.gk.belowBase).toBeGreaterThan(by.vanguard.belowBase);
+    expect(by.vanguard.belowBase).toBeGreaterThan(0);
     // "the balance at the end is usually the smallest of the five"
     for (const r of s.rows) if (r.rule !== 'combined') expect(r.end).toBeGreaterThan(by.combined.end);
   });

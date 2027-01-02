@@ -24,6 +24,7 @@
   const highest = Math.max(...s.rows.map((r) => r.average));
   const shock = p.shock.on;
   const by = Object.fromEntries(s.rows.map((r) => [r.rule, r.steps]));
+  const row = Object.fromEntries(s.rows.map((r) => [r.rule, r]));
   const change = (x: { change: number }) => percentShort(x.change, 0);
 </script>
 
@@ -110,11 +111,11 @@
     </p>
     <ul>
       <li><details class="fold"><summary>More of the money comes while you can use it.</summary><p>VISTA would typically have spent {moneyCompact(by.combined.early)} by age 70, against {moneyCompact(by.vanguard.early)} for Vanguard and {moneyCompact(by.gk.early)} for Guyton-Klinger. Of people alive at 40 in the US, about 57% reach 80. In <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6890525" rel="noopener">a 17-year Swedish study</a>, leisure activity of every kind fell faster after about 70.</p></details></li>
-      <li><details class="fold"><summary>A bad year matters more than a great one.</summary><p>Each extra dollar adds less than the one before (<a href="https://eprints.lse.ac.uk/19745" rel="noopener">surveys from many countries</a>). So VISTA gives up some of the highest years for a higher worst year.</p></details></li>
+      <li><details class="fold"><summary>It keeps a base you can budget around.</summary><p>Extra dollars matter less the more you have (<a href="https://eprints.lse.ac.uk/19745" rel="noopener">surveys from many countries</a>), and a budget has to work in the worst year too. So VISTA gives up some of the highest years to hold up the lowest. With VPW, spending would have gone below {money(s.floor)} at some point in {row.vpw.belowBase} of {s.record.windows} start years, and as low as {money(row.vpw.lowest)}. With Guyton-Klinger it was {row.gk.belowBase}, with Vanguard {row.vanguard.belowBase}, and with VISTA {row.combined.belowBase}. VISTA’s base is set to what the past allowed, so a worse future could still break it.</p></details></li>
       <li><details class="fold"><summary>Counting stock prices makes it steadier.</summary><p>When prices drop, the return it assumes goes up, which softens the cut. Spending would have moved {change(by.combined)} in an average year, against {change(s.noPrices)} with one fixed assumption. It barely changed how much was spent by 70, and it did not prevent failures. Spending early comes from spreading the money over the years left.</p></details></li>
       <li><details class="fold"><summary>Did it add up to more enjoyment?</summary>
         <p>I think so, for one person retiring at 40. On a common scale of how much each extra dollar adds, with each year weighed by the odds of being alive, you could have spent about 9% less every year with VISTA and done as well as with Vanguard, or 12% less and done as well as with Guyton-Klinger. For a couple it was about 7% and 9%.</p>
-        <p>VPW came out about level, but with a far lower worst year. If every year to 100 counts the same, VISTA’s lead over Vanguard and Guyton-Klinger is gone. Nothing is counted for money left to others. <a href={repoFile('docs/research/b9-smoothness.md')} rel="noopener">The study</a> has the details.</p>
+        <p>Cuts also hurt in their own right. If a fall counts twice, the lead for one person is about 6% over Vanguard, 10% over Guyton-Klinger and 5% over VPW, which is otherwise about level. If every year to 100 counts the same, VISTA’s lead over Vanguard and Guyton-Klinger is gone. Nothing is counted for money left to others. <a href={repoFile('docs/research/b9-smoothness.md')} rel="noopener">The study</a> has the details.</p>
       </details></li>
     </ul>
   </section>

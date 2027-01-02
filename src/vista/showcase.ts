@@ -17,6 +17,8 @@ export interface ShowcaseRow {
   end: number;
   /** Lowest single year of any start year. */
   lowest: number;
+  /** Start years with at least one year of spending below the base. */
+  belowBase: number;
   cut: LargestCut | null;
   steps: Steps;
 }
@@ -81,6 +83,7 @@ export function showcase(year: number): Showcase {
       average: e.summary.lifetime.median,
       end: e.summary.endBalance.median,
       lowest: e.summary.lowestYear.worst,
+      belowBase: (e.run?.paths ?? []).filter((p) => p.rows.some((r) => r.spendActual < effectiveFloor(plan) - 1)).length,
       cut: e.summary.largestCut,
       steps: steps(e.run?.paths ?? []),
     })),

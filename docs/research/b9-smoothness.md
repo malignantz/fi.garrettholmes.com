@@ -58,6 +58,29 @@ the first two rows are -3.7% and -0.6% for Vanguard, and -9.0% and -7.5% for GK 
 
 CAPE's worth in this measure is small (0.3%) until cuts hurt in their own right, then about 2% to 7%.
 
+## Can you budget on it?
+
+Garrett's point on reading the first draft: cuts sting, and a budget has to work in the worst year. VPW's
+gain over VISTA at aversion 2, in the same order as the rows above: -0.3%, -5.2%, -13.1%, -8.8%, -9.0% for
+one person, and +1.5%, -3.3%, -11.4%, -6.9%, -7.8% for a couple. So VPW is level only if a cut hurts no more than
+the lower spending itself. With every year equal and a fall counting twice it is still level (+0.3%).
+
+Start years, of 81, with any year below each level (age 40, no change to returns):
+
+| | Below $30,000 | Below $25,000 | Below $20,000 | Lowest in the typical start year | Lowest of all |
+|---|---|---|---|---|---|
+| VISTA | 0 | 0 | 0 | $36,115 | $30,000 |
+| Vanguard 4% | 12 | 0 | 0 | $38,309 | $25,266 |
+| GK 4% | 34 | 23 | 11 | $32,800 | $17,238 |
+| VPW | 37 | 25 | 18 | $32,202 | $15,207 |
+
+Two cautions. VISTA's zero is by design: $30,000 is a base the record could carry. With returns 1% a year
+lower, VISTA fell below it in 12 start years, typically first at 86 and down to Social Security alone;
+Vanguard did in 24, GK in 43 and VPW in 52, mostly in their 50s. And most low spells were short: VPW's
+typical one totalled 5 years under $30,000.
+
+The page counts against its own worked-out base, so its counts are a little higher.
+
 ## Evidence on cuts
 
 - **A fall in income is felt about twice as strongly as an equal rise**, in German and UK panels
@@ -85,7 +108,8 @@ record. Steadier than amortizing without CAPE, and than VPW. Plans to spend the 
 **Against.** Bumpier than Vanguard and GK. Lower typical lifetime total than Vanguard, GK and VPW. Least left
 for late care or heirs. Its lead depends on weighing late years by the odds of being alive, and on cuts not
 hurting much more than the evidence suggests. Less margin: with returns 1% a year lower it missed its floor in
-12 of 81 start years, where Vanguard and GK from 4% never ran short. VPW is about level if cuts hurt no more than lower spending.
+12 of 81 start years, where Vanguard and GK from 4% never ran short. VPW is about level only if cuts hurt
+no more than lower spending.
 
 **How to tell it.** These studies were used to test and explain VISTA. It was not derived from them.
 

@@ -289,5 +289,6 @@ changes are in `CHANGELOG.md`.
   asked for the justification, with the loss of smoothness listed as a drawback. Tested first: VISTA is
   bumpier than Vanguard and Guyton-Klinger; CAPE makes it steadier than the same rule without CAPE but is
   not why it spends sooner. The page says both, gives the enjoyment result with its conditions, and says
-  the studies were used to check the strategy, not to derive it. Study:
+  the studies were used to check the strategy, not to derive it. Garrett then pointed out that cuts sting
+  and that a budget cannot follow VPW as low as it goes, so the page leads that reason with the base. Study:
   `docs/research/b9-smoothness.md`. No rule changed.

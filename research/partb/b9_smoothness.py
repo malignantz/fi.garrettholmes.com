@@ -121,6 +121,11 @@ def report(title, kw, kind="history"):
               f"{sum(any(r['failed'] for r in x) for x in p.values()):7d}" +
               "".join(show(k, med(x[k] for x in s)) for k in keys) +
               f"{max(x['largest cut'] for x in s):11.1%}{max(x['fall from peak'] for x in s):11.1%}")
+    print(f"\n{'start years with a year below':32s}{'$30,000':>9s}{'$25,000':>9s}{'$20,000':>9s}{'typical low':>13s}{'lowest':>9s}")
+    for n, p in runs.items():
+        lows = [min(r["spendActual"] for r in x) for x in p.values()]
+        print(f"{n:32s}" + "".join(f"{sum(x < lim - 1 for x in lows):9d}" for lim in (30000, 25000, 20000)) +
+              f"{med(lows):13,.0f}{min(lows):9,.0f}")
     others = [n for n in runs if n != "VISTA"]
     for v in ("every year counts the same", "odds either of two is alive", "odds one person is alive"):
         for g in (1.26, 2, 4):
