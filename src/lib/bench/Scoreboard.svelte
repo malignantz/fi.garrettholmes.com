@@ -108,7 +108,7 @@
       <li>Each figure is ranked on its own, so a row is not one real retirement.</li>
       <li>“Succeeded” counts start years in which the strategy paid what it set out to: the base for VISTA, the scheduled amount for the others. VPW spends a share of what is left, so it cannot fail. Judge it by its lowest year.</li>
       <li>“Median year” and “Average year” describe a typical year within a retirement. “Lifetime total” adds up every year.</li>
-      <li>“Left at death” has no best: more left means less was spent.</li>
+      <li>“Left at death” has no best. A strategy that spends less early leaves more money invested, so it can both spend more in total and leave more. The price is lower spending in the early years, which a lifetime total does not show.</li>
       <li>“Largest cut” is the biggest fall from one year to the next.</li>
     </ul>
     {#if n > 0}<p>{pastCaveat(record, app.plan)}</p>{/if}
