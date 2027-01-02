@@ -264,3 +264,10 @@ changes are in `CHANGELOG.md`.
   which Garrett accepted: the smallest plans spend less in the first year ($150,000 at 40: $8,778, was
   $11,172), and their largest one-year cut reaches about a third. The page still warns when a plan
   counts on money to come, because the portfolio would be used up by the time it is due.
+- **D56. The "Studio" look** (Garrett, 2027-01-01). Garrett found the page generic: square, bland
+  buttons and no depth. The cause was the first Look section of the interface brief, which ruled out
+  gradients, shadows and most chrome. Four complete looks were built on branches
+  (`design/look-studio`, `-vista`, `-instrument`, `-open`) and Garrett chose Studio: raised controls,
+  sunk fields, the answer on a plum band, and a small engine-checked drawing of each strategy in its
+  button. The Look section of `docs/design/ui-brief.md` now describes it. Layout, wording and results
+  did not change.
