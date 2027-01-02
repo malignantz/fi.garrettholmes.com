@@ -224,8 +224,8 @@
     background: var(--clay);
     color: var(--clay-ink);
     box-shadow:
-      inset 0 1px 0 var(--clay-hi),
       inset 0 0 0 1px var(--clay-edge),
+      inset 0 2px 0 var(--clay-hi),
       0 2px 0 var(--clay-edge);
     transition: transform 0.09s ease-out;
   }

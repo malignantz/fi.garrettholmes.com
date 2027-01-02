@@ -24,38 +24,55 @@ exact, calm, nothing that sells.
 
 ## Look
 
-A worksheet printed on good paper, not a dashboard. Warm paper background, dark ink, thin rules,
-generous type, very little chrome. But a worksheet that answers the hand: the controls and the
-picture are on the same screen and the picture moves while a slider does. No gradients, no drop-shadow cards, no icons used as decoration.
+A potter's rack of glaze tests. The same recipe (the plan) is fired once for every past start year,
+and each firing leaves one test tile. You run along the rack, a tile lifts out, and you see how that
+year came out. Everything else on the page is made of the same three things: bare clay, glaze and a
+fired white slab.
 
-Colour carries meaning and is used for nothing else:
+**One light, from above.** It decides every edge:
 
-| Role | Light | Dark |
+- **Raised** (anything you press): a pale rim on top, the thickness of the clay below, a short shadow.
+  Pressing it takes the thickness away; nothing around it moves.
+- **Sunk** (anything you type in or slide along): dark under the upper edge.
+- **Slab** (results and panels): porcelain, lying on the ground. Text sits here, never on a pattern.
+- **Glazed means chosen; bare clay means not.** The glaze stops at an uneven drip line above a bare
+  foot, so the chosen one is also a different shape and not only a different colour.
+- **Flat means not a control.** Lids that open a closed part are a strip with a clay chevron.
+
+Shared pieces are variables and classes in `src/app.css` (`--raised`, `--pressed`, `--sunk`, `--slab`,
+`--glazing`, `--drip`). Use them; do not write a new shadow for one control.
+
+Colour carries meaning. The base, bonus, failure and comparison colours are used for nothing else:
+
+| Role | Light (celadon) | Dark (iron brown) |
 | --- | --- | --- |
-| Paper (page background) | `#f8f5ee` | `#131715` |
-| Surface (inputs, tables) | `#fffdf8` | `#1a201d` |
-| Ink | `#1c2320` | `#ebe7df` |
-| Muted ink | `#5a635e` | `#a3aba5` |
-| Rule lines | `#e2dcd0` | `#2c3430` |
-| **Base** (the steadier part; only the floor and the limit on cuts hold) | pine `#1f5d4c` | `#5dbb9d` |
-| **Bonus** (the part that flexes) | amber `#bc8017` (was `#c2841a`, 2.9:1 on paper; darkened to reach 3:1 for graphics) | `#e4b351` |
+| Ground (page) | `#b9ccc1` | `#17100d` |
+| Slab (results, panels) | `#f4f7f2` | `#271c17` |
+| Clay (controls at rest) | `#ebe3d8` | `#46362c` |
+| Glaze (the chosen control, slider fill) | `#1f6150` | `#a5cdbb` |
+| **Base** (the steadier part; only the floor and the limit on cuts hold) | cobalt `#23479a` | `#7ea2ec` |
+| **Bonus** (the part that flexes) | honey `#b4741a` | `#e3ab45` |
+| The bonus fell to nothing in some year | taupe `#7c7268`, with a mark or a word | `#a5978a` |
+| Bad case, warnings, failures | oxblood `#a0321f`, always with a cross or a word | `#f08a6c` |
+| Comparison strategies (4% rule and others) | violet `#75567c` | `#c3a0cb` |
 | Floor line | ink, dashed | ink, dashed |
-| Bad case, warnings, failures | brick `#a5412d` | `#e58a73` |
-| Comparison rules (4% rule and others) | slate `#56697f` | `#9db0c7` |
-| Focus ring | `#1b6fd0` | `#7db4ff` |
+| Focus ring | `#0b57c9` | `#8fc0ff` |
 
-Base is always pine and bonus is always amber, everywhere: the hero bar, the replay bars, the legend
-swatches, the print page. A reader who learns the two colours at the top can read every chart.
-Every colour pair used for text must pass WCAG AA (4.5:1); never rely on colour alone (the floor is
-dashed, failures are marked with a symbol and a word).
+The dark theme is its own glaze and not the light one turned down: the ground is nearly black iron,
+the slabs are brown, and the glaze on a chosen control is pale instead of deep.
 
-Type: two families, both served from this site (bundled with the build; no font service).
+Every colour pair used for text must pass WCAG AA (4.5:1), and the edge or the mark of every control
+3:1; never rely on colour alone (the floor is dashed, failures carry a cross and a word).
 
-- **Fraunces** (variable) for the hero number and headings.
-- **A plain humanist sans** with tabular lining figures for everything else. First choice
-  Atkinson Hyperlegible Next (variable); if its tabular figures are missing, IBM Plex Sans.
-- All numbers in tables, inputs and charts use `font-variant-numeric: tabular-nums lining-nums`.
-- Body text 17px on phones and 18px from 720px wide; line length at most about 70 characters.
+Type: one family, **Commissioner** (variable), served from this site. Headings use its flare axis
+(`'FLAR' 100`), which gives the strokes a cut, tapered end; everything else is the plain cut.
+
+- Numbers in tables, inputs and charts use `font-variant-numeric: tabular-nums lining-nums`. The two
+  large answers use proportional figures.
+- Line length at most about 70 characters.
+
+Movement is short and only answers the hand: tiles swell under the pointer, the chosen one lifts, and
+sorting slides them to their new places. All of it is switched off by `prefers-reduced-motion`.
 
 Light and dark follow the system setting, with a manual switch remembered in local storage.
 
@@ -77,9 +94,9 @@ the top:
    balance left and the caveat. A status line appears only when something is unusual. Rounded to the
    nearest $100. Changing a strategy or a slider moves nothing (D49).
 5. **The picture.** Yearly spending had the plan started in a past year, and under it history as a
-   slider: one small bar per start year, taller for a better market to retire into, coloured by
-   how the strategy did. The worst and best start years are named above their bars and can be clicked.
-   A switch puts the bars in time order or from worst to best; dragging, the arrows and Play follow it.
+   slider, the rack: one tile per start year, taller for a better market to retire into, coloured by
+   how the strategy did. The worst and best start years are named above their tiles and can be clicked.
+   A switch puts the tiles in time order or from worst to best; dragging, the arrows and Play follow it.
 6. **Panels**, one open at a time: Spending, Portfolio, Bad years, Compare strategies, The working
    (VISTA only), Limits, Save and share. Each has a question as heading and its own address
    (`#limits` opens its panel). In a section: one sentence, the picture, one line of caveat, then
@@ -87,8 +104,8 @@ the top:
 7. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
-Base and bonus, and the pine/amber split, appear only when that strategy is chosen; the others are
-drawn in slate. What the strategy is and how it compares is on its own page, `/vista/`.
+Base and bonus, and the cobalt and honey split, appear only when that strategy is chosen; the others are
+drawn in the comparison violet. What the strategy is and how it compares is on its own page, `/vista/`.
 
 On a phone the order is the same. While the answer is out of sight, a bar pinned to the bottom keeps
 the year's number and a small copy of the picture, so a dragged slider always moves something visible.
@@ -118,7 +135,7 @@ Hand-built SVG, no chart library. Shared rules:
 - Bands are the 10th to 90th percentile of the historical start years, with the median as a line.
   The legend says "10th percentile (9 in 10 start years did better)" in those words.
 - The floor is a dashed ink line, labelled on the chart. The "returns equal the assumed rate" path
-  is a thin pine line. The 4% rule is a slate line.
+  is a thin line in the base colour. The 4% rule is a violet line.
 - Charts must stay readable at 340px wide.
 
 ## Words

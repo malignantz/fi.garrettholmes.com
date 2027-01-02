@@ -116,7 +116,7 @@
     background: var(--clay);
     color: var(--clay-ink);
     font-weight: 700;
-    box-shadow: inset 0 1px 0 var(--clay-hi), inset 0 0 0 1px var(--clay-edge);
+    box-shadow: inset 0 0 0 1px var(--clay-edge), inset 0 2px 0 var(--clay-hi);
   }
   .chosen .strip-tag {
     color: inherit;

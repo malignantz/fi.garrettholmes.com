@@ -265,6 +265,10 @@
     }
   }
   @media (max-width: 719px) {
+    /* The longest wording of any strategy, so changing one moves nothing below. */
+    .tested {
+      min-height: 190px;
+    }
     /* Room for the two rows that VISTA needs. */
     .answer {
       margin: 12px 0;

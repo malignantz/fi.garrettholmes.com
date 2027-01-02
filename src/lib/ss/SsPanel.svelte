@@ -80,7 +80,7 @@
     <legend class="sr-only">How to work out the benefit</legend>
     {#each methods as m (m.value)}
       <label class={['method', { checked: method === m.value }]}>
-        <input type="radio" name={`method-${uid}`} value={m.value} checked={method === m.value} onchange={() => (method = m.value)} />
+        <input class="bead" type="radio" name={`method-${uid}`} value={m.value} checked={method === m.value} onchange={() => (method = m.value)} />
         <span class="method-text"><span class="method-label">{m.label}</span><span class="method-note">{m.note}</span></span>
       </label>
     {/each}
@@ -178,12 +178,8 @@
   .method:last-child {
     border-bottom: 0;
   }
-  .method input {
+  .method :global(.bead) {
     margin: 0.2em 0 0;
-    width: 18px;
-    height: 18px;
-    flex: none;
-    accent-color: var(--glaze);
   }
   .method:has(input:focus-visible) {
     outline: 3px solid var(--focus);
@@ -195,7 +191,7 @@
   .method.checked {
     background: var(--clay);
     color: var(--clay-ink);
-    box-shadow: inset 0 1px 0 var(--clay-hi), inset 0 0 0 1px var(--clay-edge);
+    box-shadow: inset 0 0 0 1px var(--clay-edge), inset 0 2px 0 var(--clay-hi);
   }
   .method.checked .method-note {
     color: inherit;

@@ -42,7 +42,7 @@
 
 {#snippet body(o: Outcome)}
   <span class="name">
-    {#if o.rule !== 'combined'}<input type="radio" name={`rival-${uid}`} value={o.rule} checked={o.rule === rival} onchange={() => onrival(o.rule)} />{/if}
+    {#if o.rule !== 'combined'}<input class="bead" type="radio" name={`rival-${uid}`} value={o.rule} checked={o.rule === rival} onchange={() => onrival(o.rule)} />{/if}
     <span class={['key', o.rule === 'combined' ? 'k-own' : o.rule === rival ? 'k-rival' : 'k-rest']} aria-hidden="true"></span>
     <span>
       {ruleText(o.rule, rate).short}
@@ -105,13 +105,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-  input {
-    margin: 0;
-    width: 18px;
-    height: 18px;
-    flex: none;
-    accent-color: var(--ink);
   }
   .own .name {
     padding-left: 26px;

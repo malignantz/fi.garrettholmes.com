@@ -269,18 +269,13 @@
     border-bottom: 1px solid var(--rule);
   }
   .limits summary {
-    cursor: pointer;
-    padding: 10px 8px;
-    min-height: 44px;
-    border-radius: 6px;
-    font-weight: 600;
-  }
-  .limits summary:hover {
-    background: var(--wash);
+    padding: 8px 0;
+    border-top: 0;
+    font-size: 1rem;
   }
   .limits p {
     margin: 0;
-    padding: 0 0 12px 1.1em;
+    padding: 0 0 12px 30px;
   }
   .limits li:last-child {
     border-bottom: 0;

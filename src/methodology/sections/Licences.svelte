@@ -66,9 +66,8 @@
   <h3 id="licences-fonts">Fonts</h3>
   <ul>
     <li>Commissioner, by the Commissioner Project Authors, under the SIL Open Font License 1.1.</li>
-    <li>Atkinson Hyperlegible Next, by the Atkinson Hyperlegible Next Project Authors, under the SIL Open Font License 1.1.</li>
   </ul>
-  <p>Both are served from this site, bundled through the Fontsource packages; no font service is contacted.</p>
+  <p>It is served from this site, bundled through the Fontsource package; no font service is contacted.</p>
 
   <h3 id="licences-thanks">Credits</h3>
   <p>

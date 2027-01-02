@@ -65,7 +65,7 @@
 
   /* One light, from above. Raised pieces show a pale rim, their own thickness and a short shadow;
      hollows are dark under the upper edge. */
-  --raised: inset 0 1px 0 var(--clay-hi), inset 0 0 0 1px var(--clay-edge), 0 3px 0 var(--clay-side), 0 3px 0 1px var(--clay-edge),
+  --raised: inset 0 0 0 1px var(--clay-edge), inset 0 2px 0 var(--clay-hi), 0 3px 0 var(--clay-side), 0 3px 0 1px var(--clay-edge),
     0 6px 8px 1px var(--shade);
   --pressed: inset 0 2px 4px var(--pool), inset 0 0 0 1px var(--clay-edge), 0 1px 0 var(--clay-side), 0 1px 0 1px var(--clay-edge);
   --sunk: inset 0 3px 6px var(--pool), inset 0 0 0 1px var(--clay-edge), 0 1px 0 var(--clay-hi);
@@ -101,7 +101,7 @@
     --line: #98816f;
     --clay: #46362c;
   --clay-top: #514036;
-    --clay-hi: #86684f;
+    --clay-hi: #7d604a;
     --clay-edge: #a68a74;
     --clay-side: #2f221b;
     --clay-ink: #f5ece2;
@@ -144,7 +144,7 @@
   --line: #98816f;
   --clay: #46362c;
   --clay-top: #514036;
-  --clay-hi: #86684f;
+  --clay-hi: #7d604a;
   --clay-edge: #a68a74;
   --clay-side: #2f221b;
   --clay-ink: #f5ece2;
@@ -674,8 +674,8 @@ fieldset.field > .field-head legend {
   font-size: 0.95rem;
   line-height: 1.2;
   box-shadow:
-    inset 0 1px 0 var(--clay-hi),
     inset 0 0 0 1px var(--clay-edge),
+    inset 0 2px 0 var(--clay-hi),
     0 2px 0 var(--clay-edge);
 }
 .seg-option:active {
@@ -700,6 +700,7 @@ fieldset.field > .field-head legend {
   .segmented .seg-option,
   .segmented.small .seg-option {
     min-height: 44px;
+    padding-inline: 6px;
   }
 }
 
@@ -869,8 +870,8 @@ input[type='checkbox'] {
   border-radius: 5px 6px 5px 7px;
   background: var(--clay-top);
   box-shadow:
-    inset 0 1px 0 var(--clay-hi),
     inset 0 0 0 1px var(--clay-edge),
+    inset 0 2px 0 var(--clay-hi),
     0 2px 0 var(--clay-edge);
   cursor: pointer;
   color: var(--glaze-ink);
@@ -899,7 +900,32 @@ input[type='checkbox']:disabled {
   box-shadow: inset 0 0 0 1px var(--line);
   cursor: default;
 }
+/* A single choice in a table row: a round bead of clay, glazed when chosen. */
+.bead {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--clay-top);
+  box-shadow:
+    inset 0 0 0 1px var(--clay-edge),
+    inset 0 2px 0 var(--clay-hi),
+    0 2px 0 var(--clay-edge);
+  cursor: pointer;
+}
+.bead:hover {
+  background: var(--clay-hi);
+}
+.bead:active {
+  transform: translateY(1px);
+}
+.bead:checked {
+  background: radial-gradient(circle, var(--glaze-ink) 0 3.5px, var(--glaze) 4.5px);
+}
 @media (forced-colors: active) {
+  .bead,
   input[type='checkbox'] {
     appearance: auto;
   }
@@ -950,8 +976,8 @@ input[type='checkbox']:disabled {
   border-radius: 50%;
   background: var(--chevron) center / 11px no-repeat, var(--clay);
   box-shadow:
-    inset 0 1px 0 var(--clay-hi),
-    inset 0 0 0 1px var(--clay-edge);
+    inset 0 0 0 1px var(--clay-edge),
+    inset 0 2px 0 var(--clay-hi);
   transition: transform 0.15s ease;
 }
 .group[open] > summary::after {
@@ -1110,6 +1136,7 @@ main > .notice {
   margin-bottom: 0;
 }
 /* A lid: a low strip that says what is under it. Flat, so it never looks like a button. */
+.limits details > summary,
 .data-table > summary,
 .fold > summary {
   cursor: pointer;
@@ -1122,10 +1149,12 @@ main > .notice {
   list-style: none;
   border-top: 1px solid var(--rule);
 }
+.limits details > summary::-webkit-details-marker,
 .data-table > summary::-webkit-details-marker,
 .fold > summary::-webkit-details-marker {
   display: none;
 }
+.limits details > summary::before,
 .data-table > summary::before,
 .fold > summary::before,
 .chev {
@@ -1136,14 +1165,16 @@ main > .notice {
   border-radius: 50%;
   background: var(--chevron) center / 10px no-repeat, var(--clay);
   box-shadow:
-    inset 0 1px 0 var(--clay-hi),
-    inset 0 0 0 1px var(--clay-edge);
+    inset 0 0 0 1px var(--clay-edge),
+    inset 0 2px 0 var(--clay-hi);
   transition: transform 0.15s ease;
 }
+.limits details[open] > summary::before,
 .data-table[open] > summary::before,
 .fold[open] > summary::before {
   transform: rotate(90deg);
 }
+.limits details > summary:hover,
 .data-table > summary:hover,
 .fold > summary:hover {
   background: var(--wash);
