@@ -523,6 +523,9 @@
       grid-row: 1 / span 2;
       align-self: center;
     }
+    .plans-name + .caret {
+      grid-row: 1;
+    }
   }
   .caret {
     width: 11px;
