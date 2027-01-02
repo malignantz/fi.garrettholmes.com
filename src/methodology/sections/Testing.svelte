@@ -4,7 +4,8 @@
 </script>
 
 <section class="m-section" id="testing" aria-labelledby="testing-h">
-  <h2 id="testing-h">How it is tested</h2>
+  <details class="m-fold">
+  <summary><h2 id="testing-h">How it is tested</h2></summary>
   <p>
     For a money tool from an author you do not know, the tests are the credibility, so they are public.
   </p>
@@ -42,4 +43,5 @@ bash research/rebuild.sh       # Python: fetch the sources, rebuild the data,
     that the returns file this page uses is the one the sources produce. The research backtests each give their
     commands at the end of their file in <a href={repoDir('docs/research')} rel="noopener"><code>docs/research/</code></a>.
   </p>
+  </details>
 </section>

@@ -72,10 +72,7 @@
 </script>
 
 <Section id="sensitivity" title="What moves the answer?" {lead}>
-  <p class="small">
-    Each row changes one input and keeps the rest: left is less, right is more. This is this year’s figure only, not how the plan would have
-    fared.
-  </p>
+  <p class="small">One input changed at a time. This year’s figure only.</p>
   <div class="sens" bind:clientWidth={w} style:min-height={`${height}px`}>
     {#if w > 0}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (focusable so the arrow keys can move the readout) -->
@@ -111,7 +108,7 @@
       </svg>
     {/if}
   </div>
-  <Readout id="sens-readout" active={!!sel} hint="Point at a row, or focus the chart and use the up and down arrow keys.">
+  <Readout id="sens-readout" active={!!sel} hint="Point at a row to read it.">
     {#if sel}<strong>{sel.label}.</strong> {sel.words}{/if}
   </Readout>
   <DataTable caption="This year’s figure under each change, today’s dollars" columns={cols} {rows} />

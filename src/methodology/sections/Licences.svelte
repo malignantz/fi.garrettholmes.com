@@ -6,7 +6,8 @@
 </script>
 
 <section class="m-section" id="licences" aria-labelledby="licences-h">
-  <h2 id="licences-h">Licences and credits</h2>
+  <details class="m-fold">
+  <summary><h2 id="licences-h">Licences and credits</h2></summary>
 
   <h3 id="licences-code">The code</h3>
   <p>
@@ -77,4 +78,5 @@
     the published work of William Bengen, Vanguard Research, Jonathan Guyton and William Klinger, and the
     Bogleheads VPW worksheet.
   </p>
+  </details>
 </section>

@@ -30,7 +30,8 @@
 </script>
 
 <section class="m-section" id="the-rule" aria-labelledby="the-rule-h">
-  <h2 id="the-rule-h">The rule, exactly</h2>
+  <details class="m-fold">
+  <summary><h2 id="the-rule-h">The rule, exactly</h2></summary>
   <p>
     The rule is defined in one document, <a href={repoFile('docs/spec/rule-v1.md')} rel="noopener">the
     specification</a>, and the code follows it. This section restates it in readable form. Below each step
@@ -259,4 +260,5 @@ P next year = (P − withdrawal) × (1 + realReturn)</code></pre>
     <li><strong>The return of the year before</strong>, for the recovery year.</li>
   </ul>
   <p>Everything else (age, years left, valuations, income) is read afresh.</p>
+  </details>
 </section>

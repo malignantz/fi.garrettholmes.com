@@ -6,7 +6,7 @@
   import type { RuleName } from '../../engine/types';
   import { app } from '../state/app.svelte';
   import { ruleText } from '../sections/parts/rules';
-  import { SHAPES, SHAPE_START } from './shapes';
+  import { SHAPES } from './shapes';
 
   const RULES: RuleName[] = ['combined', 'fixed', 'vanguard', 'gk', 'vpw'];
   const text = (rule: RuleName) => ruleText(rule, app.rate);
@@ -38,7 +38,6 @@
     {text(app.strategy).line}
     {#if app.combined}<a href="vista/">How it works</a>{/if}
   </p>
-  <p class="shapes-note">Drawn: 30 years of spending from a {SHAPE_START} start.</p>
 </div>
 
 <style>
@@ -146,10 +145,6 @@
   }
   .line {
     font-size: 0.95rem;
-  }
-  .shapes-note {
-    font-size: 0.82rem;
-    color: var(--muted);
   }
   @media (max-width: 719px) {
     .strategy {

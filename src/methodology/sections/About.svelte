@@ -3,7 +3,8 @@
 </script>
 
 <section class="m-section" id="about" aria-labelledby="about-h">
-  <h2 id="about-h">What this is, and what it is not</h2>
+  <details class="m-fold">
+  <summary><h2 id="about-h">What this is, and what it is not</h2></summary>
   <p>
     This is a calculator for one question: if you live off a portfolio, how much could you spend
     this year? You pick one of five written-down strategies. It applies it to the numbers you enter, shows the
@@ -36,10 +37,12 @@
     sale: the international return data it uses may only be used non-commercially. The code is open
     source: <a href={REPO_URL} rel="noopener">{REPO_URL.replace('https://', '')}</a>.
   </p>
+  </details>
 </section>
 
 <section class="m-section" id="privacy" aria-labelledby="privacy-h">
-  <h2 id="privacy-h">What “nothing leaves your device” means</h2>
+  <details class="m-fold">
+  <summary><h2 id="privacy-h">What “nothing leaves your device” means</h2></summary>
   <p>Precisely:</p>
   <ul>
     <li>
@@ -73,4 +76,5 @@
       only if you choose that when exporting.
     </li>
   </ul>
+  </details>
 </section>

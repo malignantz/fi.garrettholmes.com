@@ -6,6 +6,7 @@
   import Footer from './lib/Footer.svelte';
   import Hero from './lib/hero/Hero.svelte';
   import Dials from './lib/bench/Dials.svelte';
+  import Scoreboard from './lib/bench/Scoreboard.svelte';
   import Stage from './lib/bench/Stage.svelte';
   import Panels from './lib/bench/Panels.svelte';
   import { openSection } from './lib/sections/parts/shared.svelte';
@@ -85,6 +86,7 @@
   </div>
   <Hero />
   <div class="page">
+    <Scoreboard />
     <Stage />
     <Panels />
   </div>

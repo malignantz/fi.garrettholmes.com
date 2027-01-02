@@ -6,7 +6,7 @@
     id,
     children,
     active = true,
-    hint = 'Point at the chart, or use the arrow keys, to read a year.',
+    hint = 'Point at the chart to read a year.',
   }: { id: string; children?: Snippet; active?: boolean; hint?: string } = $props();
 </script>
 

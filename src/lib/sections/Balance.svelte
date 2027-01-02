@@ -72,9 +72,9 @@
     <div class={['chart-wrap', { stale: slot.status === 'running' }]}>
       <Legend
         items={[
-          { kind: 'band', label: '10th to 90th percentile of start years' },
+          { kind: 'band', label: 'Middle 80% of start years' },
           { kind: 'median', label: 'Median start year' },
-          { kind: 'fixed', label: `If returns equal the assumed rate, ${percent(r.r, 1)}` },
+          { kind: 'fixed', label: `At the assumed ${percent(r.r, 1)} return` },
         ]}
       />
       <AgeChart
@@ -98,13 +98,13 @@
 
     <h3 class="sub">Left at age {endAge}</h3>
     <div class="figures">
-      <Figure label="10th percentile" value={money(d.endBalances.p10, 1000)} note="9 in 10 start years ended with more" />
+      <Figure label="Poor (1 in 10 left less)" value={money(d.endBalances.p10, 1000)} />
       <Figure label="Median" value={money(d.endBalances.p50, 1000)} />
-      <Figure label="90th percentile" value={money(d.endBalances.p90, 1000)} note="1 in 10 start years ended with more" />
+      <Figure label="Good (1 in 10 left more)" value={money(d.endBalances.p90, 1000)} />
       {#if fixedEnd !== null}<Figure label="At the assumed rate" value={money(fixedEnd, 1000)} />{/if}
     </div>
     <p class="small muted">
-      Past start years only, and they hold just a handful of independent eras.
+      Past start years only: a handful of independent eras.
     </p>
     {#if d.rule === 'combined'}
     <Fold summary={`Why there is money left at age ${endAge}`}>

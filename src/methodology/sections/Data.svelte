@@ -7,7 +7,8 @@
 </script>
 
 <section class="m-section" id="data" aria-labelledby="data-h">
-  <h2 id="data-h">The data</h2>
+  <details class="m-fold">
+  <summary><h2 id="data-h">The data</h2></summary>
   <p>
     The backtest replays past years of returns, one calendar year at a time, from {d.firstYear} to {d.lastYear}.
     All returns are after US inflation, in US dollars. The file is small (one row a year) and ships with the
@@ -125,4 +126,5 @@
     <li><strong>The data ends in {d.lastYear}</strong>, the last year of JST release 6. It is not extended with another source.</li>
     <li><strong>Bonds are US only.</strong> German, Japanese, French and Italian government bonds lost most of their value in wars and inflations; none of that is in the backtest.</li>
   </ul>
+  </details>
 </section>

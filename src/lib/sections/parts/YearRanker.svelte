@@ -4,6 +4,7 @@
   or drag, or the arrow keys), with buttons for the usual percentiles underneath.
 -->
 <script lang="ts">
+  import Fold from '../../ui/Fold.svelte';
   import Segmented from '../../ui/Segmented.svelte';
   import { linear, maxOf, nearestIndex, stepIndex } from '../../charts/scale';
   import { percent } from '../../format';
@@ -85,12 +86,14 @@
       {#each calendar as yr (yr)}<option value={yr}>{yr}</option>{/each}
     </select>
   </label>
-  <p class="small muted note">
+  <Fold summary="What the bars show">
     {#if n > 0}
-      In {years[rank]} the market could have carried a level {percent(rates[rank], 1)} of the starting portfolio a year, {rankWords(rank, n)}. That ranking
-      depends on returns alone, so it favours no strategy. The line across the bars is at {percent(rate, 2).replace(/\.?0+%$/, '%')}.{#if stop !== null && stopRank(stop, n) === rank && stop > 0 && stop < 100 && stop !== 50}{' '}It is the start year nearest the {stop}th percentile.{/if}
+      <p class="small">
+        The level share of the starting portfolio each year’s market could have carried: {percent(rates[rank], 1)} a year in {years[rank]}, {rankWords(rank, n)}. That ranking
+        depends on returns alone, so it favours no strategy. The line across the bars is the starting rate, {percent(rate, 2).replace(/\.?0+%$/, '%')}.{#if stop !== null && stopRank(stop, n) === rank && stop > 0 && stop < 100 && stop !== 50}{' '}It is the start year nearest the {stop}th percentile.{/if}
+      </p>
     {/if}
-  </p>
+  </Fold>
 </div>
 
 <style>
@@ -152,8 +155,5 @@
     align-items: center;
     gap: 10px;
     margin-top: 0.5rem;
-  }
-  .note {
-    margin: 0.5rem 0 0;
   }
 </style>

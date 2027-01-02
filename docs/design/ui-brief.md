@@ -10,9 +10,10 @@ are the contract; this page says how they are met.
 2. Be useful after two edits (portfolio and age), made by dragging or typing. Everything else is pre-filled and sits in labelled
    groups that are closed by default and show their current value while closed.
 3. Recalculate as the reader types. No run button, no results page.
-4. Explain every term in one line, next to the term.
-5. One chart per question. Each chart has a sentence that says what it shows, and a table with the
-   same numbers.
+4. Show as few words as possible (D57). Terms and method are explained behind a click, next to the
+   thing they explain.
+5. One chart per question. Each chart has a heading or one short sentence, and a table with the
+   same numbers behind a click.
 6. Never overstate. Wherever the page says "never failed", it also says how thin that evidence is.
 
 ## Who reads it
@@ -102,18 +103,24 @@ the top:
 4. **The answer.** Two figures side by side: the percentage of start years that succeeded, with
    the count, the number that failed and what success means under it (D48, D51), then what could be spent this year and its short facts. Under
    them, one line on when the money ran out or, with no failures, the lowest single year; then the
-   balance left and the caveat. A status line appears only when something is unusual. Rounded to the
+   short caveat. The full caveat and the margin are in "What this rests on". A status line appears only when something is unusual. Rounded to the
    nearest $100. Changing a strategy or a slider moves nothing (D49).
-5. **The picture.** Yearly spending had the plan started in a past year, and under it history as a
+5. **Every past retirement, compared** (D57). All five strategies over every start year: success,
+   median and average year, lifetime total, lowest year, largest cut and balance left at death, as
+   median, poor (1 in 10) or worst. Each row also chooses that strategy.
+6. **The picture.** Yearly spending had the plan started in a past year, and under it history as a
    slider: one small bar per start year, taller for a better market to retire into, coloured by
    how the strategy did. The worst and best start years are named above their bars and can be clicked.
    A switch puts the bars in time order or from worst to best; dragging, the arrows and Play follow it.
-6. **Panels**, one open at a time: Spending, Portfolio, Bad years, Compare strategies, The working
+7. **Panels**, one open at a time: Spending, Portfolio, Bad years, Compare strategies, The working
    (VISTA only), Limits, Save and share. Each has a question as heading and its own address
-   (`#limits` opens its panel). In a section: one sentence, the picture, one line of caveat, then
+   (`#limits` opens its panel). In a section: at most one sentence, the picture, one line of caveat, then
    closed disclosures. Nothing needed to avoid misreading a result is only behind a disclosure (D42).
-7. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
-   source code link, "nothing you type leaves this device".
+8. **Footer.** One line: nothing typed leaves the device, not advice, and the methodology link.
+   Credits, licences, versions and source are in one disclosure.
+
+The methodology page is a list of closed sections. A link to any anchor opens its section, and
+printing opens them all.
 
 Base and bonus, and the petrol/amber split, appear only when that strategy is chosen; the others are
 drawn in indigo. What the strategy is and how it compares is on its own page, `/vista/`.
@@ -125,8 +132,7 @@ the year's number and a small copy of the picture, so a dragged slider always mo
 
 - Money fields accept `1000000`, `1,000,000`, `$1m`, `1.2m`, `850k`; they format on blur and never
   move the cursor while typing. Percent fields accept `4` or `4%`. Age fields are whole numbers.
-- Every field has a visible label, a one-line explanation (always visible on wide screens, behind a
-  "?" disclosure on phones), a sensible `inputmode`, and a stated range. Out-of-range values are
+- Every field has a visible label, an explanation behind a "?" where it needs one, a sensible `inputmode`, and a stated range. Out-of-range values are
   clamped by the plan sanitiser and the field says what happened; nothing ever shows `NaN`.
 - Sliders (return override, haircut) always have a number field beside them.
 - Pre-filled market values (the two CAPEs, last year's inflation) show their as-of date and source,
@@ -137,14 +143,14 @@ the year's number and a small copy of the picture, so a dragged slider always mo
 
 Hand-built SVG, no chart library. Shared rules:
 
-- A sentence above each chart says what it shows; a `<details>` under it holds the same data as a
+- A heading or short sentence above each chart says what it shows; a `<details>` under it holds the same data as a
   table. The SVG has `role="img"` and a label that states the main result in words.
 - Money on the y-axis in today's dollars, starting at zero. Age on the x-axis, with the calendar
   year shown in the readout.
 - Hovering, touching or arrowing along the chart shows a readout for that age. The readout is plain
   text outside the SVG so screen readers get it too.
 - Bands are the 10th to 90th percentile of the historical start years, with the median as a line.
-  The legend says "10th percentile (9 in 10 start years did better)" in those words.
+  The legend calls the band "Middle 80% of start years".
 - The floor is a dashed ink line, labelled on the chart. The "returns equal the assumed rate" path
   is a thin petrol line. The 4% rule is an indigo line.
 - Charts must stay readable at 340px wide.

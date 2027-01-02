@@ -23,7 +23,8 @@
 </script>
 
 <section class="m-section" id="return-assumption" aria-labelledby="return-h">
-  <h2 id="return-h">Where the return assumption comes from</h2>
+  <details class="m-fold">
+  <summary><h2 id="return-h">Where the return assumption comes from</h2></summary>
   <p>
     The assumed return is the most important input after the portfolio itself, so this section says where
     every part of it comes from, and how far it can be trusted.
@@ -148,4 +149,5 @@
     </p>
   </div>
   <p><strong>Treat the estimate as a cautious planning number, not a forecast.</strong></p>
+  </details>
 </section>

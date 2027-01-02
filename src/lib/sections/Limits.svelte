@@ -37,7 +37,7 @@
   const feeShareOfR = $derived(r.r + p.fee > 0 ? p.fee / (r.r + p.fee) : null);
 </script>
 
-<Section id="limits" title="What this page does not see" lead="Any of these could matter more than the inputs. Open a line to read it.">
+<Section id="limits" title="What this page does not see" lead="Any of these could matter more than the inputs.">
   <h3>How far the past can be trusted</h3>
   <ul class="limits">
     <li>
@@ -52,7 +52,7 @@
       </details>
     </li>
     <li>
-      <details class="fold" open>
+      <details class="fold">
         <summary>The record is thin and comes from survivors.</summary>
         <p>
       The record is {pastRecordWords(sim)}. They overlap heavily: they hold only a handful of independent eras.
@@ -111,7 +111,7 @@
       </details>
     </li>
     <li>
-      <details class="fold" open>
+      <details class="fold">
         <summary>The future can be worse than any past start year.</summary>
         <p>
       “Never failed” here means only that no past start year {(sim?.floor ?? 0) > 0 ? 'would have run below the base' : 'would have run out of money'}, {ssCondition(p)}. The return haircut under “What if the future is worse” shows

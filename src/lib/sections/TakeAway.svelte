@@ -84,20 +84,16 @@
   let summaryField: HTMLTextAreaElement | undefined = $state();
 </script>
 
-<Section id="take-away" title="Take it with you" lead="To print, to share, to work on, or to come back to in January.">
+<Section id="take-away" title="Take it with you">
   <div class="blocks">
   <div class="block">
     <h3>A one-page summary</h3>
-    <p>The figure, the inputs, the working in brief and the past record. Choose “Save as PDF” in the print window to keep a file.</p>
     <button type="button" class="button" onclick={() => window.print()}>Print or save as PDF</button>
   </div>
 
   <div class="block">
     <h3>A link to these inputs</h3>
-    <p>
-      The link holds this plan’s inputs after the # mark, so they are not sent to this site’s server when the link is opened. Anyone
-      with the link can read them. It never includes a pasted earnings record or your yearly log.
-    </p>
+    <p>Anyone with the link can read them.</p>
     <button type="button" class="button" onclick={makeLink}>{link ? 'Make the link again' : 'Make a link'}</button>
     {#if link}
       <div class="copy-row">
@@ -105,13 +101,14 @@
         <input id={`${uid}-link`} class="text-input" type="text" readonly value={link} bind:this={linkField} onfocus={(e) => e.currentTarget.select()} />
         <button type="button" class="button" onclick={() => copy(link, 'link', linkField)}>{copiedWhat === 'link' ? 'Copied' : 'Copy'}</button>
       </div>
+      <p class="small muted">The inputs sit after the # mark, so they are not sent to this site’s server when the link is opened. A pasted earnings record and your yearly log are never included.</p>
       <p class="small muted">It reflects the inputs when you made it; make it again after changes. {link.length.toLocaleString('en-US')} characters.</p>
     {/if}
   </div>
 
   <div class="block">
     <h3>Spreadsheet files</h3>
-    <p>Comma-separated files that open in any spreadsheet. Amounts are in today’s dollars and rates are decimals (0.04 is 4%).</p>
+    <p>CSV, in today’s dollars.</p>
     <div class="buttons">
       {#if app.combined}<button type="button" class="button" onclick={csvWorking}>This year’s working</button>{/if}
       <button type="button" class="button" onclick={csvPercentiles} disabled={!sim}>Spending and balance by age</button>
@@ -123,10 +120,7 @@
   {#if app.combined}
   <div class="block">
     <h3>A reminder for next January</h3>
-    <p>
-      A calendar file for the first Saturday of each January, when the check-in is due. It holds a short note and this site’s
-      address, nothing about your plan, and needs no email address.
-    </p>
+    <p>First Saturday of January. It holds nothing about your plan.</p>
     <button type="button" class="button" onclick={ics}>Download the reminder (.ics)</button>
   </div>
   {/if}

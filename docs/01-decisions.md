@@ -271,3 +271,12 @@ changes are in `CHANGELOG.md`.
   sunk fields, the answer on a plum band, and a small engine-checked drawing of each strategy in its
   button. The Look section of `docs/design/ui-brief.md` now describes it. Layout, wording and results
   did not change.
+- **D57. Fewer words, and every start year at once** (Garrett, 2027-01-01). Garrett asked for long
+  explanations behind a click, and for the strategies to be compared on spending and the balance at
+  death over all retirement periods, not one start year. Explanations, credits and method now sit in
+  closed disclosures; results and a short caveat stay in view (D42 still holds). A table of all five
+  strategies follows the answer. Each median is taken on its own, so a row is not one real retirement;
+  the start years overlap; and a median hides the bad cases, so "Poor (1 in 10)" and "Worst" are one
+  click away. No overall winner is named: money left at death is money not spent. "All start years"
+  left the Compare strategies panel, which now looks at one start year or one strategy. No rule or
+  result changed.

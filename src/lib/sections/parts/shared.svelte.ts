@@ -13,7 +13,7 @@ export const results = $state({
 
 /** What the strategy comparison is showing. Kept here so it survives the section being unmounted. */
 export const comparison = $state({
-  view: 'year' as 'year' | 'strategy' | 'all',
+  view: 'year' as 'year' | 'strategy',
   /** The start year of the "one start year" view. */
   pick: { by: 'stop', q: 0 } as YearPick,
   /** The rule drawn against base and bonus. */

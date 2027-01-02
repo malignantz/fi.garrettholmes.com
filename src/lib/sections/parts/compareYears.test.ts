@@ -3,7 +3,7 @@ import { levelWithdrawalRate } from '../../../engine/aggregates';
 import { defaultPlan } from '../../../engine/plan';
 import type { ReturnsData } from '../../../engine/types';
 import { createHandler } from '../../worker/handler';
-import { leaders, ordinal, outcomesFor, pickRank, rankOrder, rankWords, stopRank, STOPS } from './compareYears';
+import { leaders, ordinal, outcomesFor, pickRank, rankOrder, rankWords, scores, stopRank, STOPS } from './compareYears';
 
 import real from '../../../data/returns.json';
 
@@ -64,5 +64,24 @@ describe('outcomes from the real record', () => {
   it('leaders include near ties', () => {
     const os = outcomesFor(c, 0);
     expect(leaders([{ ...os[0], average: 100 }, { ...os[1], average: 99.7 }, { ...os[2], average: 90 }], (o) => o.average).length).toBe(2);
+  });
+  it('score every strategy over all start years, and poorer views are never better', () => {
+    const [mid, poor, worst] = (['median', 'poor', 'worst'] as const).map((v) => scores(c, v));
+    expect(mid.map((s) => s.rule)).toEqual(c.entries.map((e) => e.rule));
+    c.entries.forEach((e, i) => {
+      expect(mid[i].windows).toBe(e.summary.windows);
+      expect(mid[i].failed).toBe(e.summary.failedCount);
+      expect(mid[i].averageYear).toBeCloseTo(e.summary.lifetime.median, -1);
+      expect(mid[i].end).toBeCloseTo(e.summary.endBalance.median, -1);
+      expect(mid[i].total).toBeCloseTo(mid[i].averageYear * c.ages.length, -1);
+      expect(worst[i].lowest).toBeCloseTo(e.summary.lowestYear.worst, -1);
+      expect(worst[i].cut).toBeCloseTo(e.summary.largestCut?.share ?? 0, 3);
+      for (const k of ['medianYear', 'averageYear', 'total', 'end', 'lowest'] as const) {
+        expect(mid[i][k]).toBeGreaterThanOrEqual(poor[i][k]);
+        expect(poor[i][k]).toBeGreaterThanOrEqual(worst[i][k]);
+      }
+      expect(mid[i].cut).toBeLessThanOrEqual(poor[i].cut);
+      expect(poor[i].cut).toBeLessThanOrEqual(worst[i].cut);
+    });
   });
 });

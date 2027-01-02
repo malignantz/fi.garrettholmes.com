@@ -24,7 +24,7 @@
 
 <!-- The last dial always has a line under it, so changing the strategy moves nothing. -->
 {#snippet pastNote()}At or past the plan-to age of {p.person1.planToAge}, so the plan looks 10 years ahead.{/snippet}
-{#snippet rateNote()}{money(app.rate * p.portfolio)} from the portfolio in the first year{/snippet}
+{#snippet rateNote()}{money(app.rate * p.portfolio)} in the first year{/snippet}
 
 <section class="dials sheet" aria-labelledby="dials-title">
   <div class="dials-head">
@@ -88,7 +88,7 @@
           note={rateNote}
         />
       {:else}
-        <p class="no-dial"><strong>No rate to set.</strong> VPW works out each year’s share from your age and mix.</p>
+        <p class="no-dial"><strong>No rate to set.</strong> Your age and mix decide it.</p>
       {/if}
     {:else if p.floorOn && app.floorSource === 'own'}
       <p class="no-dial">
@@ -96,10 +96,10 @@
         <button type="button" class="link-button" onclick={() => app.floorBackToDefault()}>Work out the most instead</button>
       </p>
     {:else if p.floorOn}
-      <p class="no-dial"><strong>Fixed costs: nothing to enter.</strong> The page works out the most you could carry. The rest is bonus.</p>
+      <p class="no-dial"><strong>Fixed costs: nothing to enter.</strong> The page works out the most you could carry.</p>
     {:else}
       <p class="no-dial">
-        <strong>No base: nothing is set aside for fixed costs.</strong>
+        <strong>No base set.</strong>
         <button type="button" class="link-button" onclick={() => (app.plan.floorOn = true)}>Work out the most</button>
       </p>
     {/if}

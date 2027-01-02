@@ -13,7 +13,6 @@
   import type { Column } from '../ui/table';
   import AgeChart from '../charts/AgeChart.svelte';
   import type { ChartLine } from '../charts/AgeChart.svelte';
-  import IncomeNote from './parts/IncomeNote.svelte';
   import Legend from './parts/Legend.svelte';
   import type { LegendItem } from './parts/Legend.svelte';
   import Readout from './parts/Readout.svelte';
@@ -68,9 +67,9 @@
 
   const legend = $derived.by((): LegendItem[] => {
     const items: LegendItem[] = [
-      { kind: 'band', label: '10th to 90th percentile of start years' },
+      { kind: 'band', label: 'Middle 80% of start years' },
       { kind: 'median', label: 'Median start year' },
-      { kind: 'fixed', label: `If returns equal the assumed rate, ${percent(r.r, 1)}` },
+      { kind: 'fixed', label: `At the assumed ${percent(r.r, 1)} return` },
     ];
     if (showCompare && fixedRuleMedian) items.push({ kind: 'compare', label: `Fixed ${rateWord(ruleRate)} rule, median` });
     if (floor > 0) items.push({ kind: 'floor', label: 'Base' });
@@ -175,7 +174,6 @@
         </Notice>
       {/if}
       <div class={['chart-wrap', { stale: slot.status === 'running' }]}>
-        <IncomeNote />
         <Legend items={legend} />
         <AgeChart xs={ages} band={{ lo: pc.spend.p10, hi: pc.spend.p90 }} {lines} marks={incomeMarks(starts)} {floor} {label} bind:index describedby="projection-readout" />
         <Readout id="projection-readout" active={sel !== null}>
@@ -198,7 +196,7 @@
 
       {#if ruleNote}<p class="small">{ruleNote}</p>{/if}
 
-      <p class="small muted">Past start years only, and they hold just a handful of independent eras.</p>
+      <p class="small muted">Past start years only: a handful of independent eras.</p>
       <Fold summary="How to read this chart">
         <p>
           Shaded: the 10th to 90th percentile. At the lower edge, 9 in 10 start years did better; at the upper edge, 1 in 10 did. A start year is one

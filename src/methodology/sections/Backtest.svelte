@@ -12,7 +12,8 @@
 </script>
 
 <section class="m-section" id="backtest" aria-labelledby="backtest-h">
-  <h2 id="backtest-h">How the backtest works</h2>
+  <details class="m-fold">
+  <summary><h2 id="backtest-h">How the backtest works</h2></summary>
   <p>
     For each start year, the engine runs your plan forward through history: year one uses that start year’s
     returns, inflation and January US CAPE, year two the next year’s, and so on, applying the rule each January
@@ -95,4 +96,5 @@
     portfolio still paid, it was 43.4% without the limit and 25.0% with it. The first year’s figure is the same under both:
     the limit needs a last year.
   </p>
+  </details>
 </section>

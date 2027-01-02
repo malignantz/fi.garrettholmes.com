@@ -5,7 +5,8 @@
 </script>
 
 <section class="m-section" id="comparison-rules" aria-labelledby="comparison-h">
-  <h2 id="comparison-h">The comparison rules</h2>
+  <details class="m-fold">
+  <summary><h2 id="comparison-h">The comparison rules</h2></summary>
   <p>
     Most readers know the 4% rule and little else, so the page runs four standard rules beside the combined
     rule, through the same history, fees, haircut, income and one-offs. Each rule decides only the portfolio
@@ -71,4 +72,5 @@ w    = P × min(rate, {pct(DEFAULT_VPW.maxRate, 0)})</code></pre>
     (no fee, with Social Security), fixed 4% failed in 13 of 81 start years and the other three in none; their
     lowest yearly spending was $25,996 (Vanguard), $17,238 (Guyton-Klinger) and $15,446 (VPW).
   </p>
+  </details>
 </section>

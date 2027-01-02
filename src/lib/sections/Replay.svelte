@@ -187,16 +187,6 @@
         {/if}
       </Readout>
 
-      {#if shockYears.length || recoveryYears.length || limitYears.length}
-        <p class="small status-list">
-          {#if shockYears.length || recoveryYears.length}Shock and recovery years: {shockLines.join('; ')}.{/if}
-          {#if limitYears.length}
-            The limit on cuts held spending up in {limitYears.map((r) => r.year ?? `age ${r.age}`).join(', ')}: those years spent more than the rule’s
-            own figure, and the years after paid for it.
-          {/if}
-        </p>
-      {/if}
-
       <Fold summary="The balance over the same years">
       <AgeChart
         xs={rows.map((r) => r.age)}
@@ -215,6 +205,15 @@
 
       </Fold>
       <Fold summary="About this replay">
+      {#if shockYears.length || recoveryYears.length || limitYears.length}
+        <p class="small status-list">
+          {#if shockYears.length || recoveryYears.length}Shock and recovery years: {shockLines.join('; ')}.{/if}
+          {#if limitYears.length}
+            The limit on cuts held spending up in {limitYears.map((r) => r.year ?? `age ${r.age}`).join(', ')}: those years spent more than the rule’s
+            own figure, and the years after paid for it.
+          {/if}
+        </p>
+      {/if}
         {#if badYear !== null}
           <p>{badYear} is the start year whose average spending over the plan was nearest the 10th percentile of all start years: a typical bad case, not the worst.</p>
         {/if}

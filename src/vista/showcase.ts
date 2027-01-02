@@ -11,6 +11,8 @@ export interface ShowcaseRow {
   short: number;
   /** Median start year's average yearly spending, after inflation. */
   average: number;
+  /** Median balance left at the end of the plan. */
+  end: number;
   /** Lowest single year of any start year. */
   lowest: number;
   cut: LargestCut | null;
@@ -50,6 +52,7 @@ export function showcase(year: number): Showcase {
       rule: e.rule as RuleName,
       short: e.summary.failedCount,
       average: e.summary.lifetime.median,
+      end: e.summary.endBalance.median,
       lowest: e.summary.lowestYear.worst,
       cut: e.summary.largestCut,
     })),

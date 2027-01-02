@@ -10,7 +10,7 @@
   import ReplayBars from '../lib/sections/parts/ReplayBars.svelte';
   import { ruleText } from '../lib/sections/parts/rules';
   import { pastCaveat } from '../lib/caveat';
-  import { money, moneyHero, percentShort } from '../lib/format';
+  import { money, moneyCompact, moneyHero, percentShort } from '../lib/format';
   import { REPLAY_YEAR, showcase } from './showcase';
 
   const s = showcase(new Date().getFullYear());
@@ -30,19 +30,16 @@
 <div class="sheet doc">
   <h1>VISTA</h1>
   <p class="intro">Know the most you could commit to fixed costs, and spend the rest as a bonus that moves with markets.</p>
-  <p class="small muted">VISTA stands for Valuation-Informed Spending Through Amortization: the year’s figure comes from spreading your money over the years left, and from how expensive stocks are.</p>
+  <p class="small muted">Valuation-Informed Spending Through Amortization</p>
   <p><a class="button" href="../#strategy=combined">Try it with your numbers</a></p>
 
   <section aria-labelledby="idea">
     <h2 id="idea">The idea</h2>
     <ol class="steps">
-      <li><strong>Each January, count what you have.</strong> The portfolio, plus Social Security and other money still to come.</li>
-      <li><strong>Spread it over the years left.</strong> That gives this year’s figure. The return it assumes is lower when stocks are expensive.</li>
-      <li>
-        <strong>Soften the drops.</strong> Planned spending falls at most {maxCut} from one year to the next, and never below the base, as long as the
-        money lasts.
-      </li>
-      <li><strong>Read it in two parts.</strong> The base is for fixed costs: housing, food, insurance, transport. It is the largest amount, level after inflation, that was paid in every past start year. The bonus is everything above it, and can fall to nothing.</li>
+      <li><details class="fold"><summary>Each January, count what you have.</summary><p>The portfolio, plus Social Security and other money still to come.</p></details></li>
+      <li><details class="fold"><summary>Spread it over the years left.</summary><p>That gives this year’s figure. The return it assumes is lower when stocks are expensive.</p></details></li>
+      <li><details class="fold"><summary>Soften the drops.</summary><p>Planned spending falls at most {maxCut} from one year to the next, and never below the base, as long as the money lasts.</p></details></li>
+      <li><details class="fold"><summary>Read it in two parts: base and bonus.</summary><p>The base is for fixed costs: housing, food, insurance, transport. It is the largest amount, level after inflation, that was paid in every past start year. The bonus is everything above it, and can fall to nothing.</p></details></li>
     </ol>
   </section>
 
@@ -61,8 +58,7 @@
     <section aria-labelledby="hard-year">
       <h2 id="hard-year">The same plan, starting in {REPLAY_YEAR}</h2>
       <p>
-        Spending would have been cut to {money(lowest.spendActual, 100)} by {lowest.year} (age {lowest.age}). It recovered, sank again, and was highest late in the
-        plan. Every bar from age {ss.claimAge} includes Social Security.
+        Spending would have been cut to {money(lowest.spendActual, 100)} by {lowest.year} (age {lowest.age}). Every bar from age {ss.claimAge} includes Social Security.
       </p>
       <Legend items={[{ kind: 'base', label: 'Base' }, { kind: 'bonus', label: 'Bonus' }]} />
       <ReplayBars
@@ -76,13 +72,13 @@
   <section aria-labelledby="against">
     <h2 id="against">Against the other strategies</h2>
     <p>
-      It had the best worst year of the five. The price: three of the others spent more in a typical start year.
+      Best worst year of the five. The price: three of the others spent more in a typical start year.
     </p>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (a scrollable region must be reachable by keyboard) -->
     <div class="table-scroll" role="region" aria-label="The five strategies compared" tabindex="0">
       <table>
         <thead>
-          <tr><th scope="col">Strategy</th><th scope="col" class="num">Worst single year</th><th scope="col" class="num">Typical yearly average</th><th scope="col" class="num">Largest one-year cut</th><th scope="col" class="num">Start years short of money</th></tr>
+          <tr><th scope="col">Strategy</th><th scope="col" class="num">Worst single year</th><th scope="col" class="num">Typical yearly average</th><th scope="col" class="num">Largest one-year cut</th><th scope="col" class="num">Typically left at the end</th><th scope="col" class="num">Start years short of money</th></tr>
         </thead>
         <tbody>
           {#each s.rows as r (r.rule)}
@@ -91,6 +87,7 @@
               <td class="num">{money(r.lowest, 100)}</td>
               <td class="num">{money(r.average, 100)}{#if r.average === highest}<span class="sr-only"> (highest)</span>{/if}</td>
               <td class="num">{r.cut ? percentShort(r.cut.share, 1) : 'none'}</td>
+              <td class="num">{moneyCompact(r.end)}</td>
               <td class="num">{r.short} of {s.record.windows}</td>
             </tr>
           {/each}
@@ -104,12 +101,12 @@
 
   <section aria-labelledby="weak">
     <h2 id="weak">Where it is weak</h2>
-    <ul>
-      <li><strong>It spends ahead of future money.</strong> Social Security counts from the first year, long before it is paid, as far as the portfolio can carry it. If it came smaller or later, the portfolio would already have paid for it.</li>
-      <li><strong>Spending can still fall {maxCut} in a year</strong>, and again the year after.</li>
-      <li><strong>The base has no margin.</strong> It is the edge of what the past allowed. A worse future than the record can empty the account, and the base would then go unpaid.</li>
-      {#if !shock}<li><strong>The bonus can vanish.</strong> In a bad stretch there is only the base. Keep to it costs you cannot cut, and keep the rest easy to drop.</li>{/if}
-      <li><strong>It is more work than the 4% rule.</strong> You work it out again every January.</li>
+    <ul class="weak">
+      <li><details class="fold"><summary>It spends ahead of future money.</summary><p>Social Security counts from the first year, long before it is paid, as far as the portfolio can carry it. If it came smaller or later, the portfolio would already have paid for it.</p></details></li>
+      <li><details class="fold"><summary>Spending can still fall {maxCut} in a year, and again the year after.</summary><p>The limit on cuts slows a fall. It does not stop one.</p></details></li>
+      <li><details class="fold"><summary>The base has no margin.</summary><p>It is the edge of what the past allowed. A worse future than the record can empty the account, and the base would then go unpaid.</p></details></li>
+      {#if !shock}<li><details class="fold"><summary>The bonus can vanish.</summary><p>In a bad stretch there is only the base. Keep to it costs you cannot cut, and keep the rest easy to drop.</p></details></li>{/if}
+      <li><details class="fold"><summary>It is more work than the 4% rule.</summary><p>You work it out again every January.</p></details></li>
     </ul>
   </section>
 
@@ -159,9 +156,16 @@
   ol {
     max-width: 66ch;
   }
-  .steps,
   ul {
-    padding-left: 1.3em;
+    padding-left: 0;
+    list-style: none;
+  }
+  .steps {
+    padding-left: 1.5em;
+  }
+  .steps details {
+    display: inline-block;
+    vertical-align: middle;
   }
   li {
     margin-bottom: 0.6rem;

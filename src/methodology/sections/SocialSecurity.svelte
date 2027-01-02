@@ -24,7 +24,8 @@
 </script>
 
 <section class="m-section" id="social-security" aria-labelledby="ss-h">
-  <h2 id="ss-h">Social Security</h2>
+  <details class="m-fold">
+  <summary><h2 id="ss-h">Social Security</h2></summary>
   <p>
     The calculator can work out a US Social Security retirement benefit four ways: from a figure on your SSA
     statement, from your earnings record pasted from my Social Security, from a quick estimate of years
@@ -126,4 +127,5 @@
     <li>Military wage credits, the special minimum benefit, and earnings before 1951.</li>
     <li>Pensions from other countries: add them as an income row.</li>
   </ul>
+  </details>
 </section>

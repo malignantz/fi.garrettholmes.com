@@ -6,13 +6,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app } from '../state/app.svelte';
-  import { money, moneyCompact, moneyHero, percent, percentShort } from '../format';
+  import { money, moneyHero, percent, percentShort } from '../format';
   import { planHorizon } from '../../engine/plan';
-  import { pastCaveat } from '../caveat';
+  import { pastCaveat, ssCondition } from '../caveat';
   import { statusSentence } from './status';
   import MiniPath from '../bench/MiniPath.svelte';
   import { leanest, shortfall } from '../bench/stage';
   import FutureMoneyNote from './FutureMoneyNote.svelte';
+  import Fold from '../ui/Fold.svelte';
 
   const r = $derived(app.thisYear.result);
   const spend = $derived(app.firstYear.spend);
@@ -34,16 +35,15 @@
   /** What counts as succeeding. A strategy that only spends a share of what is left cannot fail. */
   const test = $derived.by(() => {
     const until = `every year to age ${app.plan.person1.age + planHorizon(app.plan)}`;
-    if (paths && paths.floor > 0) return `Success means the base of ${money(paths.floor)} was paid ${until}.`;
-    if (!paths || paths.rule === 'vpw' || paths.rule === 'combined') return 'This cannot run out: it spends a share of what is left. Judge it by its lowest year.';
-    return `Success means ${paths.rule === 'fixed' ? 'the full amount' : 'what the strategy asked for'} was paid ${until}.`;
+    if (paths && paths.floor > 0) return `Success: the base of ${money(paths.floor)} paid ${until}.`;
+    if (!paths || paths.rule === 'vpw' || paths.rule === 'combined') return 'It spends a share of what is left, so it cannot fail. Judge it by its lowest year.';
+    return `Success: ${paths.rule === 'fixed' ? 'the full amount' : 'what the strategy asked for'} paid ${until}.`;
   });
   /** The most fixed costs are the answer while the page works them out; a typed figure is tested instead. */
   const most = $derived(app.combined && app.floorSource === 'worked-out');
   const noBonus = $derived(counted.filter((l) => l.spend.some((s, i) => s - l.base[i] < 0.5)).length);
   const margin = $derived(app.fixedCosts.data);
   const lean = $derived(leanest(counted));
-  const left = $derived(app.sim.data?.endBalances.p50 ?? null);
   const record = $derived({ windows: counted.length, firstStartYear: counted[0]?.startYear ?? null, lastStartYear: counted[counted.length - 1]?.startYear ?? null });
 
   /** Each past start year as a bar, as tall as the market was good to it: the record the answer rests on. */
@@ -92,7 +92,7 @@
       <p class="verdict">
         {#if counted.length && most && app.floor > 0 && unpaid === 0}<span>Paid in all {counted.length} past start years.</span> <strong class="count">None failed.</strong>{:else if counted.length && most && app.floor <= 0}No amount was paid in every past start year.{:else if counted.length}<span>{worked} of {counted.length} start years succeeded.</span> <strong class={['count', { bad: unpaid > 0 }]}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
       </p>
-      <p class="test">{#if most && counted.length && app.floorKnown && app.floor <= 0}In at least one past start year there would have been a year with nothing to spend. A large one-off cost can do that, and so can a long wait for income.{:else if most}The most you could commit to housing, food, insurance and transport, rising with prices every year to age {app.plan.person1.age + planHorizon(app.plan)}.{:else}{test}{/if}</p>
+      <p class="test">{#if most && counted.length && app.floorKnown && app.floor <= 0}In at least one there would have been a year with nothing to spend.{:else if most}The most you could commit to housing, food and bills, to age {app.plan.person1.age + planHorizon(app.plan)}.{:else}{test}{/if}</p>
     </div>
 
     <div class="spend">
@@ -123,19 +123,22 @@
 
   <p class="detail tabular">
     {#if short}
-      <strong>When it failed</strong>, the money ran out at age {app.plan.person1.age + short.first} at the earliest. After that, the worst year had only {money(short.lowest, 100)} to spend.
+      <strong>When it failed</strong>, the money ran out at age {app.plan.person1.age + short.first} at the earliest, leaving as little as {money(short.lowest, 100)} a year.
     {:else if most && counted.length && app.floor > 0}
       {noBonus ? `The bonus fell to nothing for at least a year in ${noBonus} of ${counted.length} start years.` : 'There was some bonus every year, in every start year.'}
-      {#if margin}If returns had been {percentShort(margin.margin, 0)} a year lower, the most fixed costs would have been {moneyHero(margin.withMargin)}.{/if}
     {:else if lean}
-      Its lowest single year would have paid {money(lean.spend, 100)}, {lean.years.length === 1 ? `starting in ${lean.years[0]}` : `in ${lean.years.length} start years`}.
+      Lowest single year: {money(lean.spend, 100)}, {lean.years.length === 1 ? `starting in ${lean.years[0]}` : `in ${lean.years.length} start years`}.
     {/if}
-    {#if left !== null}Left at the end: {moneyCompact(left)} in the middle case.{/if}
   </p>
-  <p class="hero-caution">
-    {#if counted.length > 0}{pastCaveat(record, app.plan)}{/if} In today’s dollars. The future could be worse.
-    <a href="#limits">What this page does not see ↓</a>
-  </p>
+  <p class="hero-caution">In the past only, {ssCondition(app.plan)}. The future could be worse.</p>
+  <div class="hero-more">
+    <Fold summary="What this rests on">
+      {#if counted.length > 0}<p>{pastCaveat(record, app.plan)}</p>{/if}
+      {#if most && margin && app.floor > 0}<p>If returns had been {percentShort(margin.margin, 0)} a year lower, the most fixed costs would have been {moneyHero(margin.withMargin)}.</p>{/if}
+      {#if most && app.floor <= 0}<p>A large one-off cost can leave a year with nothing to spend, and so can a long wait for income.</p>{/if}
+      <p>All amounts are in today’s dollars. <a href="#limits">What this page does not see ↓</a></p>
+    </Fold>
+  </div>
 
   {#if withdrawal < -0.5}<p class="hero-status">Income covers the year, with {moneyHero(-withdrawal)} left to add to the portfolio.</p>{/if}
   {#if alert}<p class="hero-status hero-status-alert"><strong>{status.title}</strong> {status.body}</p>{/if}
@@ -293,7 +296,7 @@
   .detail {
     margin: 14px 0 6px;
     /* Room for the longer wording, when some start years failed. */
-    min-height: 5lh;
+    min-height: 3lh;
   }
   .detail strong {
     font-weight: 700;
@@ -304,7 +307,14 @@
     line-height: 1.5;
     color: var(--on-field-soft);
   }
-  .hero-caution a {
+  .hero-more :global(.fold > summary) {
+    color: var(--on-field);
+    font-size: 0.88rem;
+  }
+  .hero-more :global(.fold > summary:hover) {
+    text-decoration: underline;
+  }
+  .hero-more a {
     color: var(--on-field);
     text-decoration-color: currentColor;
   }
@@ -344,7 +354,7 @@
       align-items: start;
     }
     .detail {
-      min-height: 2lh;
+      min-height: 1lh;
     }
   }
 

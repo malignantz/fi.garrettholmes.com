@@ -5,7 +5,8 @@
 </script>
 
 <section class="m-section" id="limits" aria-labelledby="limits-h">
-  <h2 id="limits-h">Limits</h2>
+  <details class="m-fold">
+  <summary><h2 id="limits-h">Limits</h2></summary>
   <p>Everything the method cannot see, in one place.</p>
   <h3 id="limits-evidence">The evidence</h3>
   <ul>
@@ -46,10 +47,12 @@
     <li>The limit on cuts creates no money. What it holds up in a bad year is spent from later years. At 25% this cost nothing measurable in the past record because cuts that deep were rare; tighter limits made plans fail (12 of 81 start years at 5% in the default plan), and a long slide without a rebound, which the record does not hold, would make any limit cost more.</li>
     <li>The base is only as good as the evidence behind it, and it has no margin: a 1-point haircut on returns took even a $30,000 floor from no failing start years to 11 or 12, depending on the shock setting, in the research (age 40, with Social Security).</li>
   </ul>
+  </details>
 </section>
 
 <section class="m-section" id="disclaimer" aria-labelledby="disclaimer-h">
-  <h2 id="disclaimer-h">Disclaimer</h2>
+  <details class="m-fold">
+  <summary><h2 id="disclaimer-h">Disclaimer</h2></summary>
   <p>
     This is a free educational tool. It is not financial, tax or legal advice, and it does not know your
     circumstances. It applies one published formula to the numbers you enter, and the same formula to everyone.
@@ -59,4 +62,5 @@
     complete or suitable for you. You are responsible for any decision you make. For advice on your own
     situation, see a qualified adviser.
   </p>
+  </details>
 </section>

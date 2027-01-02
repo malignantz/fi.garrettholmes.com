@@ -1,7 +1,7 @@
 // Picking start years and reading outcomes for the strategy comparison. No DOM, so it is
 // unit-tested (compareYears.test.ts).
 import type { RuleName } from '../../../engine/types';
-import { mean } from '../../../engine/aggregates';
+import { mean, percentile } from '../../../engine/aggregates';
 import type { CompareBundle, CompareBundleEntry } from '../../worker/protocol';
 
 /** The stops of the start-year picker: percentiles of how kind the market was. */
@@ -91,4 +91,46 @@ export const outcomesFor = (c: CompareBundle, i: number): Outcome[] =>
 export function leaders(os: readonly Outcome[], pick: (o: Outcome) => number): Outcome[] {
   const top = Math.max(...os.map(pick));
   return os.filter((o) => pick(o) >= top - Math.abs(top) * 0.005);
+}
+
+/** Which start year a scoreboard figure is read from: the middle one, one that 1 in 10 did worse than, or the worst. */
+export type ScoreView = 'median' | 'poor' | 'worst';
+
+/** One strategy over every start year, real $. Each figure is ranked on its own, so together they are not one retirement. */
+export interface Score {
+  rule: RuleName;
+  windows: number;
+  /** Start years in which the rule could not pay what it set out to. */
+  failed: number;
+  medianYear: number;
+  averageYear: number;
+  total: number;
+  end: number;
+  lowest: number;
+  cut: number;
+}
+
+const SCORE_Q: Record<ScoreView, number> = { median: 50, poor: 10, worst: 0 };
+
+export function scores(c: CompareBundle, view: ScoreView): Score[] {
+  const q = SCORE_Q[view];
+  return c.entries.flatMap((e): Score[] => {
+    const all = c.startYears.map((_, i) => ({ o: outcome(e, i, c.ages), spend: e.spend?.[i] ?? [] })).filter((x): x is { o: Outcome; spend: number[] } => x.o !== null);
+    if (all.length === 0) return [];
+    const at = (pick: (x: (typeof all)[number]) => number, p = q) => percentile(all.map(pick), p);
+    return [
+      {
+        rule: e.rule,
+        windows: all.length,
+        failed: all.filter((x) => x.o.shortAge !== null).length,
+        medianYear: at((x) => percentile(x.spend, 50)),
+        averageYear: at((x) => x.o.average),
+        total: at((x) => x.spend.reduce((a, b) => a + b, 0)),
+        end: at((x) => x.o.end),
+        lowest: at((x) => x.o.lowest),
+        // A large cut is the poor end of this one.
+        cut: at((x) => x.o.cut, 100 - q),
+      },
+    ];
+  });
 }

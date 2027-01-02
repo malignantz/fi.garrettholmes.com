@@ -4,7 +4,7 @@
   from ./numbers.ts (the engine on the default plan), every quoted one from a docs/research file.
 -->
 <script lang="ts">
-  import { TOC } from './toc';
+  import { onMount } from 'svelte';
   import About from './sections/About.svelte';
   import Rule from './sections/Rule.svelte';
   import Returns from './sections/Returns.svelte';
@@ -21,23 +21,52 @@
   import { workedExample } from './numbers';
 
   const ex = workedExample(new Date().getFullYear());
+
+  let doc: HTMLElement;
+  let allOpen = $state(false);
+  const sections = () => [...doc.querySelectorAll<HTMLDetailsElement>('.m-fold')];
+  function toggleAll(): void {
+    allOpen = !allOpen;
+    for (const d of sections()) d.open = allOpen;
+  }
+
+  /** Sections start closed, so a link to one, or to something inside one, has to open it. */
+  function reveal(id: string): void {
+    const to = id ? document.getElementById(id) : null;
+    if (!to || !doc.contains(to)) return;
+    const inner = to.matches('.m-section') ? to.querySelector<HTMLDetailsElement>('.m-fold') : to.closest('details');
+    for (let d: HTMLDetailsElement | null = inner; d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+    to.scrollIntoView();
+  }
+  const fromHash = () => reveal(location.hash.slice(1));
+  /** Choosing a link to the address already shown sends no hashchange. */
+  function followAnchor(e: MouseEvent): void {
+    const href = (e.target as Element | null)?.closest?.('a[href^="#"]')?.getAttribute('href');
+    if (href && href === location.hash) reveal(href.slice(1));
+  }
+
+  /** Paper has no clicks: print every section, then put them back as they were. */
+  let shut: HTMLDetailsElement[] = [];
+  function beforePrint(): void {
+    shut = [...doc.querySelectorAll('details')].filter((d) => !d.open);
+    for (const d of shut) d.open = true;
+  }
+  function afterPrint(): void {
+    for (const d of shut) d.open = false;
+    shut = [];
+  }
+  onMount(fromHash);
 </script>
 
-<article class="m-doc sheet">
+<svelte:window onhashchange={fromHash} onbeforeprint={beforePrint} onafterprint={afterPrint} />
+<svelte:document onclick={followAnchor} />
+
+<article class="m-doc sheet" bind:this={doc}>
   <header class="m-head">
     <h1 class="m-title">How this calculator works</h1>
-    <p class="m-lead">
-      The rule, the data, what was tested and what did not hold up. Everything you need to check the
-      number on the calculator page, and to decide whether to trust it.
-    </p>
+    <p class="m-lead">The rule, the data, what was tested and what did not hold up.</p>
+    <button type="button" class="button button-quiet no-print" onclick={toggleAll}>{allOpen ? 'Close all' : 'Open all'}</button>
   </header>
-
-  <nav class="m-toc" aria-labelledby="m-toc-title">
-    <h2 id="m-toc-title" class="m-toc-title">Contents</h2>
-    <ol>
-      {#each TOC as e (e.id)}<li><a href={`#${e.id}`}>{e.title}</a></li>{/each}
-    </ol>
-  </nav>
 
   <About />
   <Rule {ex} />
@@ -76,39 +105,46 @@
     color: var(--muted);
     margin-top: 0;
   }
-  .m-toc {
-    max-width: var(--m-measure);
-    border-radius: var(--r-tray);
-    background: var(--surface);
-    box-shadow: var(--sink);
-    padding: 1rem 1.25rem;
-    margin: 1.5rem 0 2.5rem;
-  }
-  .m-toc-title {
-    font-size: 1.15rem;
-    margin: 0 0 0.5rem;
-  }
-  .m-toc ol {
-    margin: 0;
-    padding-left: 1.6em;
-    columns: 2 18rem;
-    column-gap: 2rem;
-  }
-  .m-toc li {
-    break-inside: avoid;
-    padding: 0.15rem 0;
-  }
-
   /* Shared by every section component. */
+  .m-head {
+    margin-bottom: 1.5rem;
+  }
   .m-doc :global(.m-section) {
-    margin: 0 0 3rem;
+    border-top: 1px solid var(--rule);
     scroll-margin-top: 1rem;
   }
-  .m-doc :global(.m-section > h2) {
-    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
-    border-top: 1px solid var(--rule);
-    padding-top: 1.25rem;
-    margin: 0 0 0.75rem;
+  .m-doc :global(.m-fold > summary) {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding: 0.6rem 0;
+  }
+  .m-doc :global(.m-fold > summary::-webkit-details-marker) {
+    display: none;
+  }
+  .m-doc :global(.m-fold > summary::after) {
+    content: '+';
+    flex: none;
+    font-family: var(--sans);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .m-doc :global(.m-fold[open] > summary::after) {
+    content: '−';
+  }
+  .m-doc :global(.m-fold > summary:hover h2) {
+    color: var(--accent);
+  }
+  .m-doc :global(.m-fold[open]) {
+    padding-bottom: 2rem;
+  }
+  .m-doc :global(.m-fold > summary h2) {
+    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+    margin: 0;
   }
   .m-doc :global(h3) {
     font-size: 1.2rem;
@@ -209,13 +245,10 @@
   }
 
   @media print {
-    .m-toc ol {
-      columns: 2;
-    }
     .m-doc :global(.m-section) {
       break-inside: auto;
     }
-    .m-doc :global(.m-section > h2),
+    .m-doc :global(.m-fold > summary),
     .m-doc :global(h3) {
       break-after: avoid;
     }

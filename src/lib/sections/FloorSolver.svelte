@@ -11,7 +11,7 @@
   import Notice from '../ui/Notice.svelte';
   import { visible } from '../charts/visible';
   import { money, percent } from '../format';
-  import { pastCaveat } from '../caveat';
+  import { ssCondition } from '../caveat';
 
   let started = $state(false);
   function start(): void {
@@ -39,7 +39,7 @@
     if (!safe) return 'The highest floor that never failed in the past start years, and the portfolio a floor would need.';
     if (safe.value === null || safe.value <= 0) return 'With these inputs, no floor above zero was paid in every past start year.';
     const share = portfolio > 0 ? `, ${percent(safe.value / portfolio, 2)} of the portfolio` : '';
-    return `With these inputs, the highest floor that was paid in every one of the ${n} past start years was ${money(safe.value)} a year${share}.`;
+    return `Paid in all ${n} past start years: up to ${money(safe.value)} a year${share}.`;
   });
 
   const needRatio = $derived(need && need.result.value !== null && portfolio > 0 ? need.result.value / portfolio : null);
@@ -80,10 +80,7 @@
             <button type="button" class="button" onclick={useIt} disabled={app.plan.floorOn && Math.abs(floor - safe.value) < 0.5}>Use this floor</button>
             <p class={['small', 'used', { shown: !!usedMsg }]} role="status" tabindex="-1" bind:this={usedEl}>{usedMsg}</p>
           {/if}
-          <p class="small caveat">
-            {pastCaveat(app.sim.data, app.plan)} One more bad era, or returns a point lower, would lower it: a floor set at this figure has no
-            margin.
-          </p>
+          <p class="small caveat">In the past only, {ssCondition(app.plan)}. It has no margin: one more bad era would lower it.</p>
         {:else}
           <p class="waiting" role="status">Working…</p>
         {/if}
@@ -98,8 +95,7 @@
           {#if need.result.value !== null}
             <p class="big">{money(need.result.value)}</p>
             <p class="small">
-              The smallest portfolio, to the nearest $1,000, with which a {money(need.floor)} floor was paid in every one of the {need.result.startYearsTested} past
-              start years, with everything else as it is now.{#if need.result.atUpperBound} The search stopped at its upper limit; the true figure may be higher.{/if}
+              The smallest that paid {money(need.floor)} in all {need.result.startYearsTested} past start years.{#if need.result.atUpperBound} The search stopped at its upper limit; the true figure may be higher.{/if}
               {#if needRatio !== null}{#if needRatio >= 3}That is about {Math.round(needRatio)} times your portfolio.{:else}That is
                   {percent(Math.abs(needRatio - 1), 0)} {needRatio >= 1 ? 'more than' : 'less than'} your portfolio.{/if}{/if}
             </p>
@@ -107,7 +103,7 @@
             <p class="big">Not found</p>
             <p class="small">No portfolio in the search range paid this base in every past start year, usually because the base is large next to the plan’s income.</p>
           {/if}
-          <p class="small caveat">The same caveat applies: the past start years are few and overlapping, and the future can be worse.</p>
+          <p class="small caveat">In the past only. The future can be worse.</p>
         {:else}
           <p class="waiting" role="status">Working…</p>
         {/if}

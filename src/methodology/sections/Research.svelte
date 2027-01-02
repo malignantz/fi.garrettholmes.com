@@ -94,7 +94,8 @@
 </script>
 
 <section class="m-section" id="research" aria-labelledby="research-h">
-  <h2 id="research-h">What the research found</h2>
+  <details class="m-fold">
+  <summary><h2 id="research-h">What the research found</h2></summary>
   <p>
     Four questions were tested before rule 1.0.0 was frozen, and a fifth, the limit on cuts, led to rule 1.1.0;
     the first four ran without that limit. Unless a finding says otherwise, the set-up was the
@@ -144,4 +145,5 @@
     {/if}
     <p class="m-source">Source: <a href={repoFile(f.file)} rel="noopener">{f.file.split('/').pop()}</a></p>
   {/each}
+  </details>
 </section>

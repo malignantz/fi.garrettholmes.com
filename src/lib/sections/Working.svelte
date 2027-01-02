@@ -68,7 +68,7 @@
 <Section
   id="working"
   title="How was this worked out?"
-  lead="From the market readings to this year’s withdrawal, in exact dollars. Rates are after inflation."
+  lead="Rates are after inflation."
 >
   <ol class={['working', { brief: !all }]} id="working-steps">
     <li>
@@ -227,9 +227,7 @@
     </li>
   </ol>
   <button type="button" class="button" aria-expanded={all} aria-controls="working-steps" onclick={() => (all = !all)}>{all ? 'Show the main steps only' : 'Show every step'}</button>
-  <p class="small muted after">
-    The figure at the top is the planned spending rounded to the nearest $100. Monthly amounts are the yearly ones divided by 12.
-  </p>
+  <p class="small muted after">The figure at the top is rounded to the nearest $100.</p>
 </Section>
 
 <style>

@@ -110,7 +110,7 @@
 
     <div class="picker">
       <div class="picker-head">
-        <p class="picker-title"><strong>Pick a start year.</strong> <span class="muted">Taller bar = better market to retire into.</span></p>
+        <p class="picker-title"><strong>Pick a start year</strong> <span class="muted">(taller = better market)</span></p>
         {#if ranked.length > 1}
           <Segmented
             label="Order of start years"
@@ -144,9 +144,6 @@
 
 <style>
   .stage {
-    position: relative;
-    z-index: 1;
-    margin-top: -30px;
     margin-bottom: 18px;
   }
   .stage-head {

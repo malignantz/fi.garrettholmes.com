@@ -4,7 +4,8 @@
 </script>
 
 <section class="m-section" id="checks" aria-labelledby="checks-h">
-  <h2 id="checks-h">What we checked, and what did not hold</h2>
+  <details class="m-fold">
+  <summary><h2 id="checks-h">What we checked, and what did not hold</h2></summary>
   <p>
     The original plan for this site quoted backtest figures from scripts that were no longer available. So
     nothing was taken on trust: the data was rebuilt from the published sources and every figure was rerun
@@ -83,4 +84,5 @@
     losses outside the US and 1929. The page gives the actual number from the data it uses, and the comparison
     is more favourable to the combined rule than the plan’s wording suggested.
   </p>
+  </details>
 </section>

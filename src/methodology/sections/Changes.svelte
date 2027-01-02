@@ -4,7 +4,8 @@
 </script>
 
 <section class="m-section" id="changes" aria-labelledby="changes-h">
-  <h2 id="changes-h">Versions and changes</h2>
+  <details class="m-fold">
+  <summary><h2 id="changes-h">Versions and changes</h2></summary>
   <p>
     This page describes rule version <strong>{RULE_VERSION}</strong>, run by engine version {ENGINE_VERSION}
     (saved plans use format {PLAN_VERSION}). Any change that can move a number gets a new rule version: the
@@ -13,10 +14,12 @@
     made with. Every version is listed in the <a href={CHANGELOG_URL} rel="noopener">change log</a>, and the
     reasons for each design choice in <a href={repoFile('docs/01-decisions.md')} rel="noopener">the decisions file</a>.
   </p>
+  </details>
 </section>
 
 <section class="m-section" id="other-tools" aria-labelledby="other-tools-h">
-  <h2 id="other-tools-h">Other tools worth knowing</h2>
+  <details class="m-fold">
+  <summary><h2 id="other-tools-h">Other tools worth knowing</h2></summary>
   <p>Each does something this one does not. Facts checked on 31 December 2026.</p>
   <dl>
     <dt><a href="https://tpawplanner.com/" rel="noopener">TPAW Planner</a></dt>
@@ -53,4 +56,5 @@
     For taxes, accounts and a full plan, a full planner suits better. This page links to these tools only; it
     embeds nothing from them and has no arrangement with any of them.
   </p>
+  </details>
 </section>
