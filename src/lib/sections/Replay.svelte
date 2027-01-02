@@ -253,11 +253,6 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .quick .button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-  }
   .pick {
     display: flex;
     flex-direction: column;

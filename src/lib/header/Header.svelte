@@ -22,7 +22,7 @@
 
 <header class="site-header">
   <div class="page header-inner">
-    <a class="brand" href={home}>{SITE_NAME}</a>
+    <a class="brand" href={home}><span class="mark" aria-hidden="true"></span>{SITE_NAME}</a>
     <nav class="header-links no-print" aria-label="Site">
       {#each LINKS as l (l.page)}
         <a class="header-button" href={`${home}${l.path}`} aria-current={page === l.page ? 'page' : undefined}>{l.label}</a>
@@ -34,64 +34,90 @@
 </header>
 
 <style>
-  .site-header {
-    border-bottom: 1px solid var(--rule);
-  }
   .header-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 20px;
+    gap: 4px 20px;
     padding-top: 10px;
     padding-bottom: 10px;
   }
   .brand {
-    font-family: var(--serif);
-    font-weight: 650;
-    font-size: 1.3rem;
-    font-variation-settings: 'opsz' 36;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.35rem;
     text-decoration: none;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+    gap: 11px;
     margin-right: auto;
+  }
+  /* Bonus on base, as on the page's own tab icon. */
+  .mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background:
+      linear-gradient(var(--on-field), var(--on-field)) 50% 19px / 16px 8px no-repeat,
+      linear-gradient(#f0a63c, #f0a63c) 50% 6px / 16px 5px no-repeat,
+      var(--field);
+    background-size:
+      16px 7px,
+      16px 5px,
+      auto;
+    background-position:
+      5px 13px,
+      5px 6px,
+      0 0;
+    box-shadow: var(--lift-solid);
   }
   .header-links {
     display: flex;
     align-items: center;
-    gap: 4px 14px;
+    gap: 4px 18px;
     flex-wrap: wrap;
   }
-  .header-links :global(.header-button) {
+  .header-links > a {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.35em;
     min-height: 44px;
-    padding: 0 2px;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    font-size: 0.92rem;
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 0.2em;
-  }
-  .header-links :global([aria-current]) {
-    font-weight: 700;
+    font-size: 0.95rem;
+    font-weight: 600;
     text-decoration: none;
+  }
+  .header-links > a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 7px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.16s ease-out;
+  }
+  .header-links > a:hover::after {
+    transform: scaleX(0.4);
+  }
+  .header-links > [aria-current] {
+    color: var(--accent);
+  }
+  .header-links > [aria-current]::after {
+    transform: none;
   }
   .plans-slot {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
   }
-  @media (min-width: 720px) {
-    .brand {
-      margin-right: 8px;
-    }
+  @media (max-width: 719px) {
     .header-links {
-      margin-left: auto;
+      justify-content: space-between;
+      width: 100%;
+      column-gap: 12px;
     }
   }
 </style>

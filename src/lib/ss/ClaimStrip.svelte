@@ -50,8 +50,9 @@
     margin-bottom: 4px;
   }
   .strip-rows {
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
     background: var(--surface);
   }
   .strip-row {
@@ -111,7 +112,7 @@
   .chosen {
     background: var(--base-wash);
     font-weight: 700;
-    box-shadow: inset 3px 0 0 var(--base);
+    background: var(--accent-wash);
   }
   .chosen .strip-bar > span {
     opacity: 1;

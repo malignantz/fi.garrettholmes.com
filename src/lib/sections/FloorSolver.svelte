@@ -122,7 +122,7 @@
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
     gap: 1.25rem 2rem;
     transition: opacity 0.2s ease;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--rule);
     padding-top: 12px;
     margin-top: 0.5rem;
   }
@@ -135,7 +135,8 @@
     font-weight: 700;
   }
   .big {
-    font-family: var(--serif);
+    font-family: var(--display);
+    font-weight: 700;
     font-size: 2rem;
     line-height: 1.2;
     margin: 0.25rem 0 0.25rem;

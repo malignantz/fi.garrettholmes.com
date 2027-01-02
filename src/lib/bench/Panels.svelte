@@ -65,7 +65,7 @@
   </div>
   {#each panels as p (p.id)}
     <div
-      class="panel"
+      class="panel sheet"
       role="tabpanel"
       id={`panel-${p.id}`}
       aria-labelledby={`tab-${p.id}`}
@@ -78,38 +78,67 @@
 </div>
 
 <style>
+  /* Folder tabs: the open one is part of the sheet below, the others stand behind it. */
   .tabs {
     position: relative;
+    z-index: 1;
     display: flex;
-    gap: 4px;
+    gap: 3px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 8px var(--gutter) 0;
     overflow-x: auto;
     scrollbar-width: none;
-    border-bottom: 2px solid var(--ink);
   }
   .tabs button {
     flex: none;
-    min-height: 46px;
-    padding: 0 14px;
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
-    background: var(--surface);
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 11px 11px 0 0;
+    background: var(--drawer);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--cap) 60%, transparent),
+      inset 0 -7px 8px -6px var(--edge);
     font-size: 0.95rem;
+    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    transition:
+      margin 0.16s ease,
+      background-color 0.16s ease;
   }
   .tabs button:hover {
-    background: var(--wash);
+    margin-top: 1px;
+    min-height: 47px;
+    color: var(--accent);
+  }
+  .tabs button:active {
+    margin-top: 3px;
+    min-height: 45px;
   }
   .tabs button[aria-selected='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
+    margin-top: 0;
+    min-height: 48px;
+    background: var(--paper);
+    box-shadow:
+      inset 0 3px 0 var(--accent),
+      0 -5px 10px -5px var(--edge);
+    color: var(--accent);
+    font-weight: 700;
   }
   .tabs button:focus-visible {
     outline: 3px solid var(--focus);
-    outline-offset: -4px;
+    outline-offset: -5px;
+  }
+  .panel {
+    border-radius: 0 var(--r-sheet) var(--r-sheet) var(--r-sheet);
+  }
+  @media (min-width: 720px) {
+    .tabs {
+      margin-inline: 0;
+      padding-inline: 0;
+    }
   }
   /* A short panel still fills the screen, so changing tabs never pulls the page up. */
   .panel:not([hidden]) {
@@ -117,6 +146,6 @@
   }
   .panel :global(.section:first-child) {
     border-top: 0;
-    padding-top: 1.5rem;
+    padding-top: 0.25rem;
   }
 </style>

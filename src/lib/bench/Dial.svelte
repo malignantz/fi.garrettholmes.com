@@ -48,7 +48,7 @@
 
 <style>
   .dial {
-    padding: 8px 0 10px;
+    padding: 6px 0;
   }
   .dial-head {
     display: flex;
@@ -71,65 +71,14 @@
   .dial-head :global(.dial-field .text-input) {
     margin: 0;
     text-align: right;
-    font-weight: 600;
-    font-size: 1.1rem;
-  }
-  input[type='range'] {
-    appearance: none;
-    display: block;
-    width: 100%;
-    height: 40px;
-    margin: 0;
-    background: none;
-    cursor: pointer;
-    touch-action: pan-y;
-    /* The filled part ends under the middle of the thumb. */
-    --end: calc(var(--fill) * (100% - 26px) + 13px);
-    --track: linear-gradient(to right, var(--ink) var(--end), var(--line) var(--end));
-  }
-  input[type='range']::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--track);
-  }
-  input[type='range']::-moz-range-track {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--track);
-  }
-  input[type='range']::-webkit-slider-thumb {
-    appearance: none;
-    width: 26px;
-    height: 26px;
-    margin-top: -10px;
-    border-radius: 50%;
-    border: 2px solid var(--ink);
-    background: var(--surface);
-  }
-  input[type='range']::-moz-range-thumb {
-    box-sizing: border-box;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: 2px solid var(--ink);
-    background: var(--surface);
-  }
-  input[type='range']:hover::-webkit-slider-thumb {
-    background: var(--ink);
-  }
-  input[type='range']:hover::-moz-range-thumb {
-    background: var(--ink);
-  }
-  input[type='range']:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: -4px;
-    border-radius: 6px;
+    font-weight: 700;
+    font-size: 1.15rem;
   }
   .dial-note {
     font-size: 0.85rem;
     line-height: 1.45;
     color: var(--muted);
-    margin-top: -4px;
+    margin-top: -3px;
     min-height: 24px;
   }
   .dial-note :global(.link-button) {

@@ -46,6 +46,12 @@
   const left = $derived(app.sim.data?.endBalances.p50 ?? null);
   const record = $derived({ windows: counted.length, firstStartYear: counted[0]?.startYear ?? null, lastStartYear: counted[counted.length - 1]?.startYear ?? null });
 
+  /** Each past start year as a bar, as tall as the market was good to it: the record the answer rests on. */
+  const marks = $derived.by(() => {
+    const high = Math.max(0, ...counted.map((l) => l.levelRate));
+    return high > 0 ? counted.map((l, i) => `M${i} 100V${(100 - (88 * l.levelRate) / high).toFixed(1)}h.86V100z`).join('') : '';
+  });
+
   // What screen readers hear: the new figure, once the reader pauses typing.
   let announced = $state('');
   let announceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -75,6 +81,8 @@
 </script>
 
 <section class="answer" id="answer" aria-label="The answer" bind:this={heroEl}>
+  {#if marks}<svg class="past no-print" viewBox={`0 0 ${counted.length} 100`} preserveAspectRatio="none" aria-hidden="true"><path d={marks} /></svg>{/if}
+  <div class="page">
   <div class="answers">
     <div class="tested">
       <h1 id="hero-title">{most ? 'What fixed costs could you carry?' : 'How often would it have worked?'}</h1>
@@ -82,7 +90,7 @@
         {#if !counted.length || !app.floorKnown}…{:else if most}{moneyHero(app.floor)}<small> a year</small>{:else}{percent(worked / counted.length, 0)}{/if}
       </p>
       <p class="verdict">
-        {#if counted.length && most && app.floor > 0 && unpaid === 0}Paid in all {counted.length} past start years. <strong>None failed.</strong>{:else if counted.length && most && app.floor <= 0}No amount was paid in every past start year.{:else if counted.length}{worked} of {counted.length} start years succeeded. <strong class={{ bad: unpaid > 0 }}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
+        {#if counted.length && most && app.floor > 0 && unpaid === 0}<span>Paid in all {counted.length} past start years.</span> <strong class="count">None failed.</strong>{:else if counted.length && most && app.floor <= 0}No amount was paid in every past start year.{:else if counted.length}<span>{worked} of {counted.length} start years succeeded.</span> <strong class={['count', { bad: unpaid > 0 }]}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
       </p>
       <p class="test">{#if most && counted.length && app.floorKnown && app.floor <= 0}In at least one past start year there would have been a year with nothing to spend. A large one-off cost can do that, and so can a long wait for income.{:else if most}The most you could commit to housing, food, insurance and transport, rising with prices every year to age {app.plan.person1.age + planHorizon(app.plan)}.{:else}{test}{/if}</p>
     </div>
@@ -90,8 +98,9 @@
     <div class="spend">
       <h2>What could you spend this year?</h2>
       <p class="hero-figure big tabular">{moneyHero(spend)}</p>
-      <div class={['split-bar', { off: !app.combined }]} aria-hidden="true">
-        <span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus" style:width={`${100 - basePct}%`}></span>
+      <div class="made-of">
+      <div class="split-bar" aria-hidden="true">
+        {#if app.combined}<span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus" style:width={`${100 - basePct}%`}></span>{:else}<span class="split-plain"></span>{/if}
       </div>
       <dl class="facts tabular">
         {#if app.combined}
@@ -108,12 +117,13 @@
           <div><dt>After {percentShort(tax, 1)} tax</dt><dd>about {moneyHero(spend * (1 - tax))}</dd></div>
         {/if}
       </dl>
+      </div>
     </div>
   </div>
 
   <p class="detail tabular">
     {#if short}
-      <span class="bad">When it failed</span>, the money ran out at age {app.plan.person1.age + short.first} at the earliest. After that, the worst year had only {money(short.lowest, 100)} to spend.
+      <strong>When it failed</strong>, the money ran out at age {app.plan.person1.age + short.first} at the earliest. After that, the worst year had only {money(short.lowest, 100)} to spend.
     {:else if most && counted.length && app.floor > 0}
       {noBonus ? `The bonus fell to nothing for at least a year in ${noBonus} of ${counted.length} start years.` : 'There was some bonus every year, in every start year.'}
       {#if margin}If returns had been {percentShort(margin.margin, 0)} a year lower, the most fixed costs would have been {moneyHero(margin.withMargin)}.{/if}
@@ -131,6 +141,7 @@
   {#if alert}<p class="hero-status hero-status-alert"><strong>{status.title}</strong> {status.body}</p>{/if}
   {#if app.combined}<FutureMoneyNote />{/if}
   <p class="sr-only" aria-live="polite" aria-atomic="true">{announced}</p>
+  </div>
 </section>
 
 <div class={['pinned', 'no-print', { visible: pinned }]} aria-hidden="true">
@@ -142,58 +153,98 @@
 </div>
 
 <style>
+  /* A field of colour across the page. Behind the words, faintly: how good each past start year was. */
   .answer {
-    padding-top: 24px;
+    position: relative;
+    margin-top: 20px;
+    padding: 24px 0 52px;
+    background: linear-gradient(to bottom, var(--field), var(--field-deep));
+    color: var(--on-field);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 8px 14px -8px rgba(0, 0, 0, 0.45);
+  }
+  .past {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 92%;
+    fill: var(--field-mark);
+    opacity: 0.55;
+  }
+  .answer > .page {
+    position: relative;
   }
   .answers {
     display: grid;
-    gap: 22px 56px;
+    gap: 18px 56px;
   }
   h1,
   h2 {
-    font-family: var(--sans);
-    font-size: 1rem;
+    font-size: 1.15rem;
     font-weight: 600;
     letter-spacing: 0;
     line-height: 1.4;
-    color: var(--muted);
-    margin: 0;
   }
   p {
     max-width: none;
   }
   .big {
     margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(2.5rem, 2rem + 2vw, 3.4rem);
-    font-weight: 600;
-    font-variation-settings: 'opsz' 144;
-    letter-spacing: -0.025em;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.3rem);
+    letter-spacing: -0.03em;
     line-height: 1.1;
     white-space: nowrap;
   }
   .tested .big {
-    font-size: clamp(3.9rem, 2.9rem + 4vw, 5.5rem);
-    line-height: 1;
+    font-size: clamp(4.2rem, 3.1rem + 4.2vw, 6.2rem);
+    line-height: 0.98;
   }
   .tested .big small {
-    font-size: 0.3em;
+    font-size: 0.28em;
+    font-weight: 600;
     letter-spacing: 0;
   }
   .verdict {
-    margin: 2px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    margin: 4px 0 0;
+    min-height: 32px;
     font-size: 1.05rem;
   }
-  .bad {
+  /* How many failed, on a light plate so that the colour of a failure is the same here as below. */
+  .count {
+    padding: 2px 10px 3px;
+    border-radius: 7px;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .count.bad {
     color: var(--bad);
   }
   .test {
-    margin: 2px 0 0;
+    margin: 4px 0 0;
     font-size: 0.92rem;
     line-height: 1.45;
-    color: var(--muted);
+    color: var(--on-field-soft);
     /* Two lines, whichever strategy is chosen. */
     min-height: 2.9em;
+  }
+  .made-of {
+    margin-top: 8px;
+    padding: 12px 16px 10px;
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.3),
+      0 14px 24px -12px rgba(0, 0, 0, 0.6);
   }
   .facts {
     display: flex;
@@ -208,7 +259,7 @@
   }
   .facts dd {
     margin: 0;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
   }
   .share {
@@ -217,45 +268,64 @@
   }
   .split-bar {
     display: flex;
-    height: 12px;
-    background: var(--rule);
-    margin: 6px 0 8px;
+    gap: 2px;
+    height: 18px;
+    margin: 0 0 8px;
+    border-radius: 5px;
+    overflow: hidden;
   }
-  /* The other strategies have no split; the space stays so that nothing below moves. */
-  .split-bar.off {
-    visibility: hidden;
+  .split-bar span {
+    transition: width 0.2s ease-out;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.14);
   }
   .split-base {
     background: var(--base);
   }
   .split-bonus {
     background: var(--bonus);
-    border-left: 2px solid var(--paper);
+  }
+  .split-plain {
+    width: 100%;
+    background: var(--compare);
   }
   .detail {
     margin: 14px 0 6px;
     /* Room for the longer wording, when some start years failed. */
     min-height: 4lh;
   }
+  .detail strong {
+    font-weight: 700;
+  }
   .hero-caution {
     margin: 0;
     font-size: 0.88rem;
     line-height: 1.5;
-    color: var(--muted);
+    color: var(--on-field-soft);
+  }
+  .hero-caution a {
+    color: var(--on-field);
+    text-decoration-color: currentColor;
   }
   .hero-status {
-    margin: 10px 0 0;
-    padding-left: 12px;
-    border-left: 3px solid var(--base);
+    margin: 12px 0 0;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
     font-size: 0.95rem;
   }
   .hero-status-alert {
-    border-left-color: var(--bad);
+    background: var(--bad-wash);
+  }
+  .answer :global(:focus-visible) {
+    outline-color: var(--on-field);
   }
   @media (max-width: 359px) {
     /* The count and the failures take two lines here. */
     .verdict {
-      min-height: 2lh;
+      min-height: 62px;
     }
   }
   @media (max-width: 719px) {
@@ -263,6 +333,9 @@
     .facts {
       min-height: 6.2rem;
       align-content: flex-start;
+    }
+    .made-of {
+      margin-inline: -4px;
     }
   }
   @media (min-width: 720px) {
@@ -280,11 +353,15 @@
     bottom: 0;
     left: 0;
     right: 0;
-    z-index: 50;
-    background: var(--paper);
-    border-top: 1px solid var(--line);
-    transform: translateY(110%);
-    transition: transform 0.18s ease;
+    z-index: 30;
+    background: var(--field);
+    color: var(--on-field);
+    border-radius: 16px 16px 0 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 -8px 24px -6px rgba(40, 5, 30, 0.5);
+    transform: translateY(120%);
+    transition: transform 0.22s ease-out;
     visibility: hidden;
   }
   .pinned.visible {
@@ -294,22 +371,27 @@
   .pinned-inner {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding-top: 8px;
-    padding-bottom: 8px;
+    gap: 12px;
+    padding-top: 9px;
+    padding-bottom: 9px;
   }
   .pinned-number {
-    font-family: var(--serif);
+    font-family: var(--display);
+    font-weight: 700;
     font-size: 1.5rem;
-    font-weight: 600;
     white-space: nowrap;
   }
   .pinned-number small {
     font-size: 0.65em;
+    font-weight: 600;
   }
   .pinned-path {
     flex: 1;
     min-width: 0;
+    padding: 4px 5px 0;
+    border-radius: 7px;
+    background: var(--paper);
+    overflow: hidden;
   }
   .pinned-rest {
     font-size: 0.85rem;

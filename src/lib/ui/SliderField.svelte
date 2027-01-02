@@ -76,6 +76,7 @@
         {max}
         {step}
         value={value}
+        style:--fill={(Math.min(max, Math.max(min, value)) - min) / (max - min)}
         aria-valuetext={fmt(value)}
         aria-describedby={hint ? hintId : undefined}
         oninput={(e) => set(Number(e.currentTarget.value))}

@@ -20,7 +20,7 @@
   }
   let { lines, order, floor, split, year, onpick }: Props = $props();
 
-  const H = 126;
+  const H = 134;
   const TOP = 8;
   const BASE = 100;
   const LABEL = 92;
@@ -38,7 +38,7 @@
   const highest = $derived(ranked[ranked.length - 1]?.levelRate ?? 0);
   const tall = (l: PathLine) => (l.partial || highest <= 0 ? PARTIAL : Math.max(3, ((BASE - TOP) * l.levelRate) / highest));
   const firstPartial = $derived(shown.findIndex((l) => l.partial));
-  const tagX = $derived(Math.min(w - 22, Math.max(22, xs[index] ?? 0)));
+  const tagX = $derived(Math.min(w - 26, Math.max(26, xs[index] ?? 0)));
 
   const ends = $derived.by(() => {
     if (ranked.length < 2 || w <= 0) return [];
@@ -56,7 +56,7 @@
       order === 'time'
         ? shown.flatMap((l, i) => (l.startYear % (w < 560 ? 40 : 20) === 0 ? [{ text: String(l.startYear), x: xs[i] }] : []))
         : [25, 50, 75].map((q) => ({ text: q === 50 ? 'Middle' : `${q}th percentile`, x: xs[Math.round((q / 100) * (shown.length - 1))] ?? 0 }));
-    return all.filter((t) => Math.abs(t.x - tagX) > 26 + t.text.length * 3.2);
+    return all.filter((t) => Math.abs(t.x - tagX) > 32 + t.text.length * 3.2);
   });
 
   const valueText = $derived.by(() => {
@@ -122,14 +122,16 @@
       {#each ends as e (e.word)}
         <path class="lead" d={`M${Math.abs(e.at - e.x) < LABEL / 2 ? e.x : e.at} 0V3H${e.x}V${Math.max(3, BASE - tall(e.line) - 1)}`} />
       {/each}
-      <line class="axis" x1="0" x2={w} y1={BASE + 0.5} y2={BASE + 0.5} />
+      <rect class="groove" x="0.5" y={BASE + 4.5} width={Math.max(0, w - 1)} height="25" rx="8" />
       {#each ticks as t (t.text)}
-        <text class="tick" x={Math.min(w - 14, Math.max(14, t.x))} y={BASE + 18} text-anchor="middle">{t.text}</text>
+        <text class="tick" x={Math.min(w - 14, Math.max(14, t.x))} y={BASE + 21} text-anchor="middle">{t.text}</text>
       {/each}
       {#if now}
-        <line class="thumb" x1={xs[index]} x2={xs[index]} y1={BASE - tall(now)} y2={BASE + 6} />
-        <rect class="tag" x={tagX - 22} y={BASE + 5} width="44" height="20" rx="3" />
-        <text class="tag-text" x={tagX} y={BASE + 19.5} text-anchor="middle">{now.startYear}</text>
+        <line class="thumb" x1={xs[index]} x2={xs[index]} y1={BASE - tall(now)} y2={BASE + 4} />
+        <rect class="tag-shade" x={tagX - 26} y={BASE + 4} width="52" height="29" rx="9" />
+        <rect class="tag" x={tagX - 26} y={BASE + 2} width="52" height="29" rx="8" />
+        <path class="tag-light" d={`M${tagX - 19} ${BASE + 3}H${tagX + 19}`} />
+        <text class="tag-text" x={tagX} y={BASE + 21.5} text-anchor="middle">{now.startYear}</text>
       {/if}
     </svg>
   {/if}
@@ -157,10 +159,17 @@
     white-space: nowrap;
     cursor: pointer;
   }
+  .end:hover {
+    color: var(--accent);
+  }
   .end-year {
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  .end[aria-pressed='true'] {
+    color: var(--accent);
+    font-weight: 700;
   }
   .end[aria-pressed='true'] .end-year {
     text-decoration: none;
@@ -170,13 +179,17 @@
     stroke: var(--muted);
   }
   .history {
-    min-height: 126px;
-    cursor: ew-resize;
+    min-height: 134px;
+    cursor: grab;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
   }
+  .history:active {
+    cursor: grabbing;
+  }
   .history:focus-visible {
+    border-radius: 8px;
     outline: 3px solid var(--focus);
     outline-offset: 3px;
   }
@@ -202,7 +215,8 @@
   .partial {
     fill: var(--wash);
   }
-  .axis {
+  .groove {
+    fill: var(--surface);
     stroke: var(--line);
   }
   .tick {
@@ -210,15 +224,26 @@
     fill: var(--muted);
   }
   .thumb {
-    stroke: var(--ink);
-    stroke-width: 2;
+    stroke: var(--accent);
+    stroke-width: 3;
   }
   .tag {
+    fill: var(--accent);
+  }
+  .history:hover .tag {
+    fill: var(--accent-deep);
+  }
+  .tag-shade {
     fill: var(--ink);
+    opacity: 0.3;
+  }
+  .tag-light {
+    stroke: #fff;
+    stroke-opacity: 0.45;
   }
   .tag-text {
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 700;
-    fill: var(--paper);
+    fill: var(--on-accent);
   }
 </style>

@@ -293,7 +293,7 @@
   .ask {
     margin-top: 12px;
     padding: 8px 12px;
-    border-left: 3px solid var(--bonus);
+    border-radius: 10px;
     background: var(--bonus-wash);
   }
 </style>

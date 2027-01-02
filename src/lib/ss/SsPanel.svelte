@@ -158,7 +158,8 @@
   }
   .methods {
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 12px;
+    overflow: hidden;
     background: var(--surface);
     margin: 0 0 1rem;
     padding: 0;
@@ -174,6 +175,9 @@
     cursor: pointer;
     border-bottom: 1px solid var(--rule);
   }
+  .method:hover:not(.checked) {
+    background: var(--wash);
+  }
   .method:last-child {
     border-bottom: 0;
   }
@@ -182,7 +186,7 @@
     width: 18px;
     height: 18px;
     flex: none;
-    accent-color: var(--ink);
+    accent-color: var(--accent);
   }
   .method:has(input:focus-visible) {
     outline: 3px solid var(--focus);
@@ -192,8 +196,7 @@
     outline: none;
   }
   .method.checked {
-    background: var(--wash);
-    box-shadow: inset 3px 0 0 var(--ink);
+    background: var(--accent-wash);
   }
   .method-text {
     display: flex;

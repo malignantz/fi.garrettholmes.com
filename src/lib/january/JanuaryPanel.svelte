@@ -504,16 +504,10 @@
     gap: 8px;
     margin: 10px 0 6px;
   }
-  .button.primary {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-    font-weight: 600;
-  }
   .ask {
     margin: 10px 0;
     padding: 10px 12px;
-    border-left: 3px solid var(--bonus);
+    border-radius: 10px;
     background: var(--bonus-wash);
   }
   .ask label {
@@ -544,7 +538,7 @@
   .key-line {
     display: inline-block;
     width: 16px;
-    border-top: 2px solid var(--ink);
+    border-top: 1px solid var(--rule);
   }
   .spark svg {
     display: block;

@@ -63,7 +63,7 @@
     container-type: inline-size;
     font-variant-numeric: tabular-nums lining-nums;
     font-size: 0.95rem;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--rule);
   }
   .row {
     display: grid;
@@ -111,7 +111,7 @@
     width: 18px;
     height: 18px;
     flex: none;
-    accent-color: var(--ink);
+    accent-color: var(--accent);
   }
   .own .name {
     padding-left: 26px;

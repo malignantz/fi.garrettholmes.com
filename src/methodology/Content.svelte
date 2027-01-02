@@ -23,7 +23,7 @@
   const ex = workedExample(new Date().getFullYear());
 </script>
 
-<article class="m-doc">
+<article class="m-doc sheet">
   <header class="m-head">
     <h1 class="m-title">How this calculator works</h1>
     <p class="m-lead">
@@ -57,7 +57,13 @@
 <style>
   .m-doc {
     --m-measure: 70ch;
-    padding-bottom: 2rem;
+    margin-top: 12px;
+    padding-top: 28px;
+  }
+  @media (min-width: 720px) {
+    .m-doc {
+      padding: 40px 56px 44px;
+    }
   }
   .m-head {
     max-width: var(--m-measure);
@@ -73,18 +79,14 @@
   }
   .m-toc {
     max-width: var(--m-measure);
-    border-top: 2px solid var(--ink);
-    border-bottom: 1px solid var(--rule);
-    padding: 0.75rem 0 1rem;
+    border-radius: var(--r-tray);
+    background: var(--surface);
+    box-shadow: var(--sink);
+    padding: 1rem 1.25rem;
     margin: 1.5rem 0 2.5rem;
   }
   .m-toc-title {
-    font-family: var(--sans);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: 1.15rem;
     margin: 0 0 0.5rem;
   }
   .m-toc ol {
@@ -114,8 +116,7 @@
     margin: 1.75rem 0 0.5rem;
   }
   .m-doc :global(h4) {
-    font-family: var(--sans);
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 700;
     margin: 1.25rem 0 0.4rem;
   }
@@ -133,8 +134,7 @@
     max-width: var(--m-measure);
     overflow-x: auto;
     background: var(--surface);
-    border: 1px solid var(--rule);
-    border-left: 3px solid var(--base);
+    box-shadow: var(--sink);
     border-radius: var(--radius);
     padding: 12px 14px;
     margin: 0.75rem 0 1rem;
@@ -149,7 +149,7 @@
     font-size: 0.88em;
     background: var(--wash);
     padding: 0 0.2em;
-    border-radius: 2px;
+    border-radius: 4px;
   }
   .m-doc :global(.formula code) {
     background: none;
@@ -181,12 +181,13 @@
   }
   .m-doc :global(blockquote) {
     margin: 1rem 0;
-    padding: 0.25rem 0 0.25rem 1rem;
-    border-left: 3px solid var(--line);
+    padding: 0.75rem 1.1rem;
+    border-radius: 3px 16px 16px 16px;
+    background: var(--wash);
   }
   .m-doc :global(.m-callout) {
     max-width: var(--m-measure);
-    border-left: 3px solid var(--bad);
+    border-radius: 10px;
     background: var(--bad-wash);
     padding: 10px 14px;
     margin: 1rem 0;

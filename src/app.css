@@ -1,15 +1,17 @@
 /*
- * Withdrawal Calculator: shared styles. Colour carries meaning and nothing else (docs/design/ui-brief.md):
- * pine is the base, amber the bonus, brick the bad case, slate the comparison rules.
+ * Withdrawal Calculator: shared styles (docs/design/ui-brief.md, "Look").
+ * Five surfaces and one light: the ground, sheets on it, wells cut into them (type or slide there),
+ * caps standing on them (press or drag those), and floating panels. Plum is the page's own colour and
+ * marks what is on; petrol, amber, crimson and olive belong to the figures and mean one thing each.
  */
 
 /* Fonts are bundled with the build (Latin subsets); no font service is ever contacted. */
 @font-face {
-  font-family: 'Fraunces';
+  font-family: 'Familjen Grotesk';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  src: url('@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
     U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
 }
@@ -26,76 +28,148 @@
 
 :root {
   color-scheme: light;
-  --paper: #f8f5ee;
-  --surface: #fffdf8;
-  --ink: #1c2320;
-  --muted: #5a635e;
-  --rule: #e2dcd0;
-  /* Input borders need 3:1 against the paper; the rule colour is too faint for that. */
-  --line: #7f8781;
-  --base: #1f5d4c;
-  --bonus: #bc8017;
-  --bad: #a5412d;
-  --compare: #56697f;
-  --focus: #1b6fd0;
-  --wash: rgba(28, 35, 32, 0.045);
-  --base-wash: rgba(31, 93, 76, 0.1);
-  --bad-wash: rgba(165, 65, 45, 0.08);
-  --bonus-wash: rgba(194, 132, 26, 0.12);
+  /* Surfaces, from the back of the page to the front. */
+  --ground: #e7e0e8;
+  --paper: #fdfbfd;
+  --surface: #f0eaf1;
+  --cap: #ffffff;
+  --cap-hover: #fff;
+  --drawer: #dcd2dd;
+  --field: #571444;
+  --field-deep: #44103a;
+  --on-field: #ffffff;
+  --on-field-soft: #ecd0e2;
+  --field-mark: #6b2156;
+  /* Ink and edges. --line carries control edges and must keep 3:1 against --paper and --surface. */
+  --ink: #26131f;
+  --muted: #665563;
+  --rule: #e2d8e2;
+  --line: #8b7787;
+  /* What is switched on, filled or can be dragged. Never used for a result. */
+  --accent: #86205f;
+  --accent-deep: #6a1549;
+  --on-accent: #ffffff;
+  --accent-wash: #f6e4ef;
+  /* Meaning: base, bonus, a year that fell short, and the strategies with no split. */
+  --base: #0f6c88;
+  --bonus: #c97800;
+  --bad: #c41f3a;
+  --compare: #64801f;
+  --focus: #0a5fd6;
+  --wash: rgba(70, 20, 58, 0.055);
+  --base-wash: #e0eff3;
+  --bad-wash: #fbe6e8;
+  --bonus-wash: #fbeed8;
   /* Start-year strip, "85% to 100%" cells: chosen so the digits pass 4.5:1 in each theme. */
-  --strip-high-bg: color-mix(in srgb, var(--base) 60%, var(--surface));
+  --strip-high-bg: color-mix(in srgb, var(--base) 55%, var(--paper));
   --strip-high-ink: var(--ink);
+  /* One light, from above: a bright top edge, a close shadow and a wide soft one. */
+  --edge: rgba(70, 20, 58, 0.16);
+  --lift-cap: inset 0 1px 0 #fff, 0 1px 1px rgba(60, 14, 48, 0.16), 0 3px 7px -2px rgba(60, 14, 48, 0.26);
+  --lift-cap-hover: inset 0 1px 0 #fff, 0 2px 3px rgba(60, 14, 48, 0.18), 0 7px 14px -4px rgba(60, 14, 48, 0.34);
+  --press-cap: inset 0 2px 4px rgba(60, 14, 48, 0.2);
+  --lift-solid: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 1px 1px rgba(60, 14, 48, 0.3), 0 5px 10px -3px rgba(86, 20, 62, 0.55);
+  --lift-sheet: inset 0 1px 0 #fff, 0 1px 2px rgba(60, 14, 48, 0.1), 0 18px 36px -18px rgba(60, 14, 48, 0.3);
+  --lift-float: inset 0 1px 0 #fff, 0 2px 6px rgba(60, 14, 48, 0.14), 0 30px 70px -14px rgba(60, 14, 48, 0.5);
+  --sink: inset 0 2px 3px rgba(60, 14, 48, 0.13), inset 0 0 0 1px rgba(60, 14, 48, 0.07);
 
-  --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --display: 'Familjen Grotesk', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --sans: 'Atkinson Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --measure: 68ch;
   --gutter: 16px;
-  --radius: 3px;
-  --thumb: 22px;
+  /* Corners belong to the kind of object: sheet, tray, control, well. */
+  --r-sheet: 18px;
+  --r-tray: 14px;
+  --r-cap: 10px;
+  --radius: 8px;
+  --thumb: 28px;
   --step: 8px;
+  --glide: cubic-bezier(0.3, 1.25, 0.45, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #131715;
-    --surface: #1a201d;
-    --ink: #ebe7df;
-    --muted: #a3aba5;
-    --rule: #2c3430;
-    --line: #6f7873;
-    --base: #5dbb9d;
-    --bonus: #e4b351;
-    --bad: #e58a73;
-    --compare: #9db0c7;
-    --focus: #7db4ff;
-    --wash: rgba(235, 231, 223, 0.05);
-    --base-wash: rgba(93, 187, 157, 0.12);
-    --bad-wash: rgba(229, 138, 115, 0.1);
-    --bonus-wash: rgba(228, 179, 81, 0.12);
-  --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
-  --strip-high-ink: var(--paper);
+    --ground: #161018;
+    --paper: #241b27;
+    --surface: #17111a;
+    --cap: #403244;
+    --cap-hover: #4b3b50;
+    --drawer: #1c151f;
+    --field: #5a1a48;
+    --field-deep: #431236;
+    --on-field: #fff6fc;
+    --on-field-soft: #eac9dd;
+    --field-mark: #6d2759;
+    --ink: #f4edf4;
+    --muted: #bcaebd;
+    --rule: #3a2e3e;
+    --line: #8d7b91;
+    --accent: #e48fc4;
+    --accent-deep: #f0a8d4;
+    --on-accent: #35102a;
+    --accent-wash: #43243c;
+    --base: #55b6d0;
+    --bonus: #f0a93f;
+    --bad: #ff7f85;
+    --compare: #a9c361;
+    --focus: #8dbbff;
+    --wash: rgba(255, 235, 250, 0.055);
+    --base-wash: #1c3540;
+    --bad-wash: #46222b;
+    --bonus-wash: #3f2d18;
+    --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--paper));
+    --strip-high-ink: #17111a;
+    --edge: rgba(0, 0, 0, 0.5);
+    --lift-cap: inset 0 1px 0 rgba(255, 240, 252, 0.17), 0 1px 1px rgba(0, 0, 0, 0.5), 0 4px 8px -2px rgba(0, 0, 0, 0.55);
+    --lift-cap-hover: inset 0 1px 0 rgba(255, 240, 252, 0.24), 0 2px 3px rgba(0, 0, 0, 0.5), 0 8px 16px -4px rgba(0, 0, 0, 0.7);
+    --press-cap: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    --lift-solid: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(60, 5, 42, 0.25), 0 1px 1px rgba(0, 0, 0, 0.5), 0 5px 12px -3px rgba(0, 0, 0, 0.7);
+    --lift-sheet: inset 0 1px 0 rgba(255, 240, 252, 0.09), 0 1px 2px rgba(0, 0, 0, 0.5), 0 20px 40px -18px rgba(0, 0, 0, 0.8);
+    --lift-float: inset 0 1px 0 rgba(255, 240, 252, 0.13), 0 0 0 1px rgba(255, 240, 252, 0.07), 0 30px 70px -10px rgba(0, 0, 0, 0.9);
+    --sink: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 240, 252, 0.05);
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #131715;
-  --surface: #1a201d;
-  --ink: #ebe7df;
-  --muted: #a3aba5;
-  --rule: #2c3430;
-  --line: #6f7873;
-  --base: #5dbb9d;
-  --bonus: #e4b351;
-  --bad: #e58a73;
-  --compare: #9db0c7;
-  --focus: #7db4ff;
-  --wash: rgba(235, 231, 223, 0.05);
-  --base-wash: rgba(93, 187, 157, 0.12);
-  --bad-wash: rgba(229, 138, 115, 0.1);
-  --bonus-wash: rgba(228, 179, 81, 0.12);
-  --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
-  --strip-high-ink: var(--paper);
+  --ground: #161018;
+  --paper: #241b27;
+  --surface: #17111a;
+  --cap: #403244;
+  --cap-hover: #4b3b50;
+  --drawer: #1c151f;
+  --field: #5a1a48;
+  --field-deep: #431236;
+  --on-field: #fff6fc;
+  --on-field-soft: #eac9dd;
+  --field-mark: #6d2759;
+  --ink: #f4edf4;
+  --muted: #bcaebd;
+  --rule: #3a2e3e;
+  --line: #8d7b91;
+  --accent: #e48fc4;
+  --accent-deep: #f0a8d4;
+  --on-accent: #35102a;
+  --accent-wash: #43243c;
+  --base: #55b6d0;
+  --bonus: #f0a93f;
+  --bad: #ff7f85;
+  --compare: #a9c361;
+  --focus: #8dbbff;
+  --wash: rgba(255, 235, 250, 0.055);
+  --base-wash: #1c3540;
+  --bad-wash: #46222b;
+  --bonus-wash: #3f2d18;
+  --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--paper));
+  --strip-high-ink: #17111a;
+  --edge: rgba(0, 0, 0, 0.5);
+  --lift-cap: inset 0 1px 0 rgba(255, 240, 252, 0.17), 0 1px 1px rgba(0, 0, 0, 0.5), 0 4px 8px -2px rgba(0, 0, 0, 0.55);
+  --lift-cap-hover: inset 0 1px 0 rgba(255, 240, 252, 0.24), 0 2px 3px rgba(0, 0, 0, 0.5), 0 8px 16px -4px rgba(0, 0, 0, 0.7);
+  --press-cap: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+  --lift-solid: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(60, 5, 42, 0.25), 0 1px 1px rgba(0, 0, 0, 0.5), 0 5px 12px -3px rgba(0, 0, 0, 0.7);
+  --lift-sheet: inset 0 1px 0 rgba(255, 240, 252, 0.09), 0 1px 2px rgba(0, 0, 0, 0.5), 0 20px 40px -18px rgba(0, 0, 0, 0.8);
+  --lift-float: inset 0 1px 0 rgba(255, 240, 252, 0.13), 0 0 0 1px rgba(255, 240, 252, 0.07), 0 30px 70px -10px rgba(0, 0, 0, 0.9);
+  --sink: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 240, 252, 0.05);
 }
 
 *,
@@ -112,7 +186,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--ground);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 17px;
@@ -135,16 +209,15 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--serif);
-  font-weight: 560;
-  line-height: 1.2;
-  letter-spacing: -0.005em;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
   margin: 0;
   text-wrap: balance;
 }
 h2 {
-  font-size: 1.6rem;
-  font-variation-settings: 'opsz' 48;
+  font-size: 1.65rem;
 }
 h3 {
   font-size: 1.2rem;
@@ -157,10 +230,11 @@ p {
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
   text-decoration-color: var(--line);
 }
 a:hover {
+  color: var(--accent);
   text-decoration-color: currentColor;
 }
 small,
@@ -186,7 +260,11 @@ hr {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 6px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .sr-only {
@@ -210,7 +288,8 @@ hr {
   background: var(--surface);
   color: var(--ink);
   padding: 10px 14px;
-  border: 1px solid var(--line);
+  border-radius: var(--r-cap);
+  box-shadow: var(--lift-float);
 }
 .skip-link:focus {
   top: 8px;
@@ -225,6 +304,19 @@ hr {
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
+/* A raised sheet. On phones it runs edge to edge. */
+.sheet {
+  background: var(--paper);
+  border-radius: var(--r-sheet);
+  box-shadow: var(--lift-sheet);
+  padding: 18px 28px 22px;
+}
+@media (max-width: 719px) {
+  .sheet {
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 14px var(--gutter) 18px;
+  }
+}
 
 /* ---------------------------------------------------------------------------------------- */
 /* Buttons and links that act                                                                */
@@ -234,22 +326,90 @@ button {
   font: inherit;
   color: inherit;
 }
-.button {
+/* A cap: it stands proud of the sheet, rises under the pointer and goes in when pressed. */
+.button,
+select {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: var(--r-cap);
+  background: var(--cap);
   color: var(--ink);
+  box-shadow: var(--lift-cap);
   cursor: pointer;
+  font: inherit;
   font-size: 0.95rem;
+  font-weight: 600;
   text-decoration: none;
+  transition:
+    box-shadow 0.14s ease,
+    transform 0.14s ease,
+    background-color 0.14s ease;
 }
-.button:hover {
-  background: var(--wash);
+.button:hover,
+select:hover {
+  background: var(--cap-hover);
+  color: var(--ink);
+  border-color: var(--accent);
+  box-shadow: var(--lift-cap-hover);
+  transform: translateY(-1px);
+}
+.button:active,
+.button[aria-pressed='true'] {
+  background: var(--accent-wash);
+  box-shadow: var(--press-cap);
+  transform: translateY(1px);
+  transition-duration: 0.04s;
+}
+.button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: none;
+}
+.button.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+  box-shadow: var(--lift-solid);
+}
+.button.primary:hover {
+  background: var(--accent-deep);
+}
+.button.primary:active {
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+.button.danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.button.danger:hover {
+  background: var(--bad-wash);
+}
+/* Out of use: the cap lies flat in the sheet. */
+.button:disabled,
+.button:disabled:hover {
+  background: transparent;
+  border-color: var(--rule);
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--muted);
+  opacity: 0.75;
+  cursor: not-allowed;
+  transform: none;
+}
+select {
+  appearance: none;
+  padding-right: 36px;
+  /* The caret is two gradients, so that no image is needed. */
+  background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(-45deg, transparent 50%, var(--accent) 50%);
+  background-position:
+    right 19px center,
+    right 13px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
 }
 .link-button {
   background: none;
@@ -259,13 +419,22 @@ button {
   cursor: pointer;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
   text-decoration-color: var(--line);
   font-size: 0.9rem;
   color: var(--ink);
 }
 .link-button:hover {
+  color: var(--accent);
   text-decoration-color: currentColor;
+}
+.link-button:active {
+  text-decoration-thickness: 2px;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
 }
 
 /* ---------------------------------------------------------------------------------------- */
@@ -299,24 +468,43 @@ fieldset.field > .field-head legend {
   color: var(--muted);
   margin-left: 0.35em;
 }
+/* A well: cut into the sheet, for anything typed. */
 .text-input {
   display: block;
   width: 100%;
   min-height: 44px;
   margin-top: 4px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: inset 0 2px 3px var(--edge);
   color: var(--ink);
   font: inherit;
   font-size: 1rem;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+.text-input:hover {
+  border-color: var(--accent);
+}
+.text-input:focus {
+  background: var(--paper);
+  border-color: var(--accent);
+}
+select.text-input {
+  background-color: var(--cap);
+  box-shadow: var(--lift-cap);
+  padding-right: 36px;
 }
 .text-input[aria-invalid='true'] {
   border-color: var(--bad);
 }
 .text-input:disabled {
   opacity: 0.6;
+  box-shadow: none;
+  border-style: dashed;
 }
 .field-msg {
   margin: 4px 0 0;
@@ -374,18 +562,32 @@ fieldset.field > .field-head legend {
   width: 22px;
   height: 22px;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: 50% 50% 50% 5px;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--muted);
-  background: var(--surface);
+  line-height: 1;
+  color: var(--accent);
+  background: var(--cap);
+  box-shadow: 0 1px 2px var(--edge);
+  transition:
+    transform 0.14s ease,
+    background-color 0.14s ease;
+}
+.hint-toggle:hover span {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.hint-toggle:active span {
+  box-shadow: var(--press-cap);
+  transform: none;
 }
 .hint-toggle[aria-expanded='true'] span {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  box-shadow: none;
 }
-/* Switch */
+/* Switch: a knob in a slot. */
 .switch-row {
   display: flex;
   align-items: flex-start;
@@ -407,29 +609,49 @@ fieldset.field > .field-head legend {
 .switch-track {
   flex: none;
   position: relative;
-  width: 40px;
-  height: 24px;
+  width: 48px;
+  height: 28px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--surface);
+  box-shadow: inset 0 2px 4px var(--edge);
+  transition: background-color 0.16s ease;
 }
 .switch-thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--muted);
-  transition: transform 0.15s ease;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--cap);
+  box-shadow: 0 1px 3px rgba(40, 5, 30, 0.4);
+  transition:
+    transform 0.22s var(--glide),
+    width 0.12s ease;
+}
+.switch:hover .switch-track {
+  border-color: var(--accent);
+}
+.switch:active .switch-thumb {
+  width: 27px;
 }
 .switch[aria-checked='true'] .switch-track {
-  background: var(--base);
-  border-color: var(--base);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .switch[aria-checked='true'] .switch-thumb {
-  transform: translateX(16px);
-  background: var(--surface);
+  transform: translateX(20px);
+  background: var(--on-accent);
+  border-color: transparent;
+}
+.switch[aria-checked='true']:active .switch-thumb {
+  transform: translateX(15px);
+}
+.switch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .switch-label {
   font-weight: 600;
@@ -443,34 +665,60 @@ fieldset.field > .field-head legend {
   min-width: 2em;
 }
 .switch-field .hint {
-  margin-left: 52px;
+  margin-left: 60px;
 }
 
-/* Segmented control */
+/* Segmented control: one cap that slides along a slot. --i and --n come from the component. */
 .segmented {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   margin-top: 4px;
+  padding: 3px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 12px;
   background: var(--surface);
-  overflow: hidden;
+  box-shadow: inset 0 2px 3px var(--edge);
   clear: both;
 }
+.segmented::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: 9px;
+  background: var(--cap);
+  border: 1px solid var(--accent);
+  box-shadow: var(--lift-cap);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.24s var(--glide);
+}
+.segmented.none::before {
+  display: none;
+}
 .seg-option {
-  flex: 1;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 8px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 9px;
   text-align: center;
   cursor: pointer;
   font-size: 0.95rem;
+  font-weight: 600;
   line-height: 1.2;
+  color: var(--muted);
 }
-.seg-option + .seg-option {
-  border-left: 1px solid var(--line);
+@media (max-width: 719px) {
+  .seg-option {
+    min-height: 44px;
+  }
+}
+.seg-option:hover {
+  color: var(--ink);
 }
 .seg-option input {
   position: absolute;
@@ -480,16 +728,100 @@ fieldset.field > .field-head legend {
   cursor: pointer;
 }
 .seg-option.checked {
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 600;
+  color: var(--accent);
 }
 .seg-option:has(input:focus-visible) {
   outline: 3px solid var(--focus);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 .segmented.small .seg-option {
   font-size: 0.875rem;
+}
+
+/* Sliders: a groove filled up to a cap with a grip. */
+input[type='range'] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  /* The filled part ends under the middle of the thumb. */
+  --end: calc(var(--fill, 0) * (100% - var(--thumb)) + var(--thumb) / 2);
+  --track: linear-gradient(to bottom, rgba(40, 5, 30, 0.25), transparent 50%), linear-gradient(to right, var(--accent) var(--end), var(--surface) var(--end));
+  --grip: linear-gradient(to right, transparent 9px, var(--accent) 9px 11px, transparent 11px 15px, var(--accent) 15px 17px, transparent 17px) center / 100% 10px no-repeat, var(--cap);
+}
+input[type='range']:active {
+  cursor: grabbing;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--track);
+}
+input[type='range']::-moz-range-track {
+  box-sizing: border-box;
+  height: 10px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--track);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--grip);
+  box-shadow: var(--lift-cap);
+  transition:
+    box-shadow 0.14s ease,
+    scale 0.14s ease;
+}
+input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--grip);
+  box-shadow: var(--lift-cap);
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  border-color: var(--accent);
+  box-shadow: var(--lift-cap-hover);
+}
+input[type='range']:hover::-moz-range-thumb {
+  border-color: var(--accent);
+  box-shadow: var(--lift-cap-hover);
+}
+input[type='range']:active::-webkit-slider-thumb {
+  border-color: var(--accent);
+  box-shadow: 0 1px 2px var(--edge), 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+input[type='range']:active::-moz-range-thumb {
+  border-color: var(--accent);
+  box-shadow: 0 1px 2px var(--edge), 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+input[type='range']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+input[type='range']:focus-visible {
+  outline: none;
+}
+input[type='range']:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+input[type='range']:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* Slider with its number field */
@@ -501,16 +833,10 @@ fieldset.field > .field-head legend {
 }
 .slider-track {
   position: relative;
-  padding: 10px 0 34px;
+  padding: 8px 0 30px;
 }
 .slider-track input[type='range'] {
-  display: block;
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  accent-color: var(--base);
-  background: transparent;
-  cursor: pointer;
+  height: 28px;
 }
 .slider-mark {
   position: absolute;
@@ -576,7 +902,7 @@ fieldset.field > .field-head legend {
   list-style: none;
   cursor: pointer;
   position: relative;
-  padding: 10px 32px 10px 0;
+  padding: 10px 40px 10px 0;
   min-height: 48px;
   line-height: 1.4;
 }
@@ -586,20 +912,38 @@ fieldset.field > .field-head legend {
 .group > summary::after {
   content: '';
   position: absolute;
-  right: 8px;
-  top: 19px;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: rotate(45deg);
-  transition: transform 0.15s ease;
+  right: 4px;
+  top: 14px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) center / 10px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) center / 2px 10px no-repeat,
+    var(--cap);
+  box-shadow: 0 1px 2px var(--edge);
+  transition: transform 0.14s ease;
+}
+.group > summary:hover::after {
+  border-color: var(--accent);
+  box-shadow: var(--lift-cap);
+  transform: translateY(-1px);
+}
+.group > summary:active::after {
+  box-shadow: var(--press-cap);
+  transform: none;
 }
 .group[open] > summary::after {
-  transform: rotate(-135deg);
-  top: 23px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) center / 10px 2px no-repeat,
+    var(--accent-wash);
+  box-shadow: none;
 }
 .group > summary:hover .group-label {
+  color: var(--accent);
+}
+.group-label {
   text-decoration: underline;
   text-decoration-color: var(--line);
   text-underline-offset: 0.18em;
@@ -621,12 +965,10 @@ fieldset.field > .field-head legend {
   margin-bottom: 0;
 }
 .subhead {
-  font-family: var(--sans);
-  font-size: 0.8rem;
+  font-family: var(--display);
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  letter-spacing: 0;
   margin: 1.25rem 0 0.5rem;
 }
 .rows-list {
@@ -659,9 +1001,10 @@ fieldset.field > .field-head legend {
   gap: 12px;
   align-items: flex-start;
   justify-content: space-between;
-  border-left: 3px solid var(--muted);
-  background: var(--wash);
-  padding: 10px 14px;
+  border-radius: var(--r-tray);
+  background: var(--paper);
+  box-shadow: var(--lift-cap);
+  padding: 12px 16px;
   margin: 0 0 1rem;
   font-size: 0.925rem;
 }
@@ -669,11 +1012,9 @@ fieldset.field > .field-head legend {
   margin: 0;
 }
 .notice-caution {
-  border-left-color: var(--bonus);
   background: var(--bonus-wash);
 }
 .notice-bad {
-  border-left-color: var(--bad);
   background: var(--bad-wash);
 }
 .notice-close {
@@ -692,7 +1033,8 @@ fieldset.field > .field-head legend {
   gap: 6px;
 }
 .figure-value {
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-weight: 700;
   font-size: 1.5rem;
   line-height: 1.2;
 }
@@ -704,7 +1046,7 @@ fieldset.field > .field-head legend {
   display: inline-block;
   width: 0.8em;
   height: 0.8em;
-  border-radius: 1px;
+  border-radius: 3px;
   flex: none;
   vertical-align: -0.05em;
 }
@@ -738,8 +1080,9 @@ fieldset.field > .field-head legend {
   margin-bottom: 1.25rem;
 }
 .placeholder {
-  border: 1px dashed var(--line);
   border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--sink);
   padding: 14px 16px;
   color: var(--muted);
   font-size: 0.9rem;
@@ -771,8 +1114,8 @@ fieldset.field > .field-head legend {
   overflow-x: auto;
   margin-top: 8px;
   border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: 12px;
+  background: var(--paper);
 }
 table {
   border-collapse: collapse;
@@ -793,6 +1136,7 @@ td {
   white-space: nowrap;
 }
 thead th {
+  background: var(--surface);
   font-weight: 600;
   color: var(--muted);
   font-size: 0.8rem;
@@ -820,16 +1164,28 @@ tbody tr:last-child > * {
   :root,
   :root[data-theme='dark'] {
     color-scheme: light;
+    --ground: #fff;
     --paper: #fff;
     --surface: #fff;
+    --cap: #fff;
+    --drawer: #fff;
+    --field: #fff;
+    --field-deep: #fff;
+    --field-mark: #fff;
+    --on-field: #000;
+    --on-field-soft: #333;
+    --lift-sheet: none;
+    --lift-cap: none;
+    --lift-solid: none;
+    --sink: none;
     --ink: #000;
     --muted: #444;
     --rule: #ccc;
     --line: #888;
-    --base: #1f5d4c;
-    --bonus: #bc8017;
-    --bad: #a5412d;
-    --compare: #56697f;
+    --base: #0f6c88;
+    --bonus: #c97800;
+    --bad: #c41f3a;
+    --compare: #64801f;
   }
   body {
     background: #fff;

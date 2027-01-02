@@ -9,28 +9,26 @@
     <style>
       :root {
         color-scheme: light dark;
-        --paper: #f8f5ee;
-        --ink: #1c2320;
-        --muted: #5a635e;
-        --rule: #7f8781;
-        --base: #1f5d4c;
-        --bonus: #bc8017;
+        --paper: #e7e0e8;
+        --ink: #26131f;
+        --muted: #5d4c5a;
+        --base: #0f6c88;
+        --bonus: #c97800;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --paper: #131715;
-          --ink: #ebe7df;
-          --muted: #a3aba5;
-          --rule: #6f7873;
-          --base: #5dbb9d;
-          --bonus: #e4b351;
+          --paper: #161018;
+          --ink: #f4edf4;
+          --muted: #bcaebd;
+          --base: #55b6d0;
+          --bonus: #f0a93f;
         }
       }
       body {
         margin: 0;
         background: var(--paper);
         color: var(--ink);
-        font: 18px/1.55 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+        font: 18px/1.55 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
       }
       main {
         max-width: 36rem;
@@ -39,13 +37,16 @@
       }
       h1 {
         font-size: 2.2rem;
-        font-weight: 600;
+        font-weight: 700;
+        letter-spacing: -0.02em;
         line-height: 1.15;
         margin: 0 0 1rem;
       }
       .bar {
         display: flex;
-        height: 10px;
+        height: 18px;
+        border-radius: 5px;
+        overflow: hidden;
         max-width: 12rem;
         margin: 0 0 2rem;
       }

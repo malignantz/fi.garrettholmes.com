@@ -250,7 +250,7 @@
   .decades {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--rule);
   }
   .decade {
     display: flex;
@@ -264,7 +264,8 @@
     color: var(--muted);
   }
   .dec-mid {
-    font-family: var(--serif);
+    font-family: var(--display);
+    font-weight: 700;
     font-size: 1.25rem;
   }
   .dec-range {

@@ -320,7 +320,7 @@
 <div class="plans" bind:this={wrap}>
   <button
     type="button"
-    class="plans-trigger"
+    class="button plans-trigger"
     aria-expanded={open}
     aria-controls={panelId}
     bind:this={trigger}
@@ -329,7 +329,7 @@
     <span class="sr-only">Saved plans. Open plan:</span>
     <span class="plans-name">{app.active.name}</span>
     {#if app.unsaved}<span class="plans-unsaved"><span aria-hidden="true">●</span> not saved</span>{/if}
-    <span class="caret" aria-hidden="true">▾</span>
+    <span class="caret" aria-hidden="true"></span>
   </button>
 
   {#if open}
@@ -484,21 +484,14 @@
     position: relative;
   }
   .plans-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45em;
-    min-height: 44px;
     max-width: 62vw;
-    padding: 0 10px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--ink);
-    cursor: pointer;
+    padding: 0 12px;
     font-size: 0.92rem;
   }
-  .plans-trigger:hover {
-    background: var(--wash);
+  .plans-trigger[aria-expanded='true'] {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    box-shadow: var(--press-cap);
   }
   .plans-name {
     overflow: hidden;
@@ -512,7 +505,11 @@
     font-size: 0.82rem;
   }
   .caret {
-    color: var(--muted);
+    width: 11px;
+    height: 7px;
+    margin-left: 2px;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
   }
   .plans-backdrop {
     position: fixed;
@@ -520,7 +517,7 @@
     z-index: 40;
     border: 0;
     padding: 0;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(40, 5, 30, 0.45);
     cursor: default;
   }
   .plans-panel {
@@ -535,7 +532,8 @@
     padding: 14px var(--gutter) 24px;
     background: var(--paper);
     color: var(--ink);
-    border-top: 2px solid var(--ink);
+    border-radius: 20px 20px 0 0;
+    box-shadow: var(--lift-float);
     text-align: left;
   }
   @media (min-width: 720px) {
@@ -550,10 +548,16 @@
       top: calc(100% + 6px);
       width: min(420px, 92vw);
       max-height: min(80vh, 760px);
-      border: 1px solid var(--line);
-      border-top: 2px solid var(--ink);
-      border-radius: var(--radius);
-      padding: 14px 18px 18px;
+      border-radius: 16px;
+      padding: 14px 20px 18px;
+      transform-origin: top right;
+      animation: drop 0.16s ease-out;
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
     }
   }
   .panel-head {
@@ -583,20 +587,15 @@
     gap: 0 12px;
     padding: 4px 10px;
     margin: 0 0 10px;
-    border-left: 3px solid var(--base);
-    background: var(--base-wash);
+    border-radius: var(--radius);
+    background: var(--accent-wash);
   }
   .group {
     padding: 12px 0;
     border-top: 1px solid var(--rule);
   }
   .group-title {
-    font-family: var(--sans);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: 1.02rem;
     margin: 0 0 8px;
   }
   .actions,
@@ -610,21 +609,6 @@
     flex: 1 1 12rem;
     width: auto;
     margin: 0;
-  }
-  .button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .button.primary {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-    font-weight: 600;
-  }
-  .button.danger {
-    border-color: var(--bad);
-    color: var(--bad);
-    font-weight: 600;
   }
   .button.wide {
     width: 100%;
@@ -706,14 +690,14 @@
     max-height: 100dvh;
     margin: auto;
     padding: 0;
-    border: 1px solid var(--line);
-    border-top: 2px solid var(--ink);
-    border-radius: var(--radius);
+    border: 0;
+    border-radius: var(--r-sheet);
+    box-shadow: var(--lift-float);
     background: var(--paper);
     color: var(--ink);
   }
   .compare-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(40, 5, 30, 0.55);
   }
   @media (max-width: 719px) {
     .compare-dialog {

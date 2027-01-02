@@ -225,7 +225,8 @@
     font-size: 9pt;
   }
   .ps-figure {
-    font-family: var(--serif);
+    font-family: var(--display);
+    font-weight: 700;
     font-size: 20pt;
     line-height: 1.15;
     margin: 0 0 3pt;
@@ -244,17 +245,13 @@
     vertical-align: -1pt;
   }
   .sw-base {
-    background: #1f5d4c;
+    background: #0f6c88;
   }
   .sw-bonus {
-    background: #bc8017;
+    background: #c97800;
   }
   h2 {
-    font-family: var(--sans);
-    font-size: 8.5pt;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 10pt;
     margin: 8pt 0 3pt;
     border-bottom: 0.5pt solid #999;
     padding-bottom: 1pt;
@@ -293,11 +290,11 @@
     stroke-width: 0.6;
   }
   .band {
-    fill: rgba(31, 93, 76, 0.22);
+    fill: rgba(15, 108, 136, 0.22);
   }
   .median {
     fill: none;
-    stroke: #1f5d4c;
+    stroke: #0f6c88;
     stroke-width: 1.6;
   }
   .floor {

@@ -32,9 +32,10 @@
 <style>
   .future-note {
     margin: 10px 0 8px;
-    padding: 8px 12px;
-    border-left: 3px solid var(--bad);
+    padding: 9px 14px;
+    border-radius: 10px;
     background: var(--bad-wash);
+    color: var(--ink);
     font-size: 0.95rem;
   }
   .future-note.compact {

@@ -79,7 +79,7 @@
   );
 </script>
 
-<section class="stage" aria-labelledby="stage-title">
+<section class="stage sheet" aria-labelledby="stage-title">
   <div class="stage-head">
     <h2 id="stage-title">If your plan had started in <span class="tabular">{results.replayYear}</span></h2>
     <Legend
@@ -126,13 +126,15 @@
         {/if}
       </div>
       <HistoryBar {lines} {order} {floor} {split} year={results.replayYear} onpick={pick} />
-        <ul class="key">
-          {#each outcomes as o (o)}<li><span class={['swatch', o, { plain: !split }]}></span>{outcomeWord[o]}</li>{/each}
-        </ul>
+      <ul class="key">
+        {#each outcomes as o (o)}<li><span class={['swatch', o, { plain: !split }]}></span>{outcomeWord[o]}</li>{/each}
+      </ul>
       <div class="controls">
-        <button type="button" class="button square" aria-label="Previous start year" disabled={at <= 0} onclick={() => step(-1)}>‹</button>
-        <button type="button" class="button square" aria-label="Next start year" disabled={at >= shown.length - 1} onclick={() => step(1)}>›</button>
-        <button type="button" class="button play" onclick={play}>{playing ? 'Pause' : 'Play'}</button>
+        <div class="transport">
+          <button type="button" class="step" aria-label="Previous start year" disabled={at <= 0} onclick={() => step(-1)}><span class="chev back" aria-hidden="true"></span></button>
+          <button type="button" class="button primary play" onclick={play}><span class={['glyph', { playing }]} aria-hidden="true"></span>{playing ? 'Pause' : 'Play'}</button>
+          <button type="button" class="step" aria-label="Next start year" disabled={at >= shown.length - 1} onclick={() => step(1)}><span class="chev" aria-hidden="true"></span></button>
+        </div>
         <span class="place"><strong>{results.replayYear}</strong> {line.partial ? 'data end early, not ranked' : marketRank(ranked.indexOf(line), ranked.length)}</span>
         <button type="button" class="link-button" onclick={() => { playing = false; showReplay(results.replayYear); }}>Year by year ↓</button>
       </div>
@@ -142,9 +144,10 @@
 
 <style>
   .stage {
-    margin: 20px 0 36px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
+    position: relative;
+    z-index: 1;
+    margin-top: -30px;
+    margin-bottom: 30px;
   }
   .stage-head {
     display: flex;
@@ -154,8 +157,7 @@
     gap: 0 24px;
   }
   h2 {
-    font-size: 1.3rem;
-    margin: 0;
+    font-size: 1.5rem;
   }
   .readout {
     min-height: 3.1em;
@@ -192,7 +194,7 @@
   }
   .key {
     list-style: none;
-    margin: 2px 0 0;
+    margin: 8px 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -204,6 +206,7 @@
     width: 10px;
     height: 10px;
     margin-right: 6px;
+    border-radius: 3px;
     background: var(--base);
   }
   .swatch.plain {
@@ -227,14 +230,69 @@
     font-size: 0.95rem;
     font-variant-numeric: tabular-nums lining-nums;
   }
-  .square {
-    min-width: 44px;
-    padding-inline: 0;
-    justify-content: center;
+  /* One slot holds the three that move the start year; Play is the key in the middle. */
+  .transport {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 27px;
+    background: var(--surface);
+    box-shadow: inset 0 2px 3px var(--edge);
+  }
+  .step {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 44px;
+    border: 0;
+    border-radius: 22px;
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .step:hover {
+    background: var(--cap);
+    box-shadow: var(--lift-cap);
+  }
+  .step:active {
+    box-shadow: var(--press-cap);
+  }
+  .step:disabled {
+    color: var(--line);
+    background: none;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .chev {
+    width: 10px;
+    height: 10px;
+    border: solid currentColor;
+    border-width: 2.5px 2.5px 0 0;
+    border-radius: 2px;
+    transform: translateX(-2px) rotate(45deg);
+  }
+  .chev.back {
+    transform: translateX(2px) rotate(-135deg);
   }
   .play {
-    min-width: 5em;
+    min-width: 6.4em;
     justify-content: center;
+    border-radius: 22px;
+    font-weight: 700;
+  }
+  .play:hover,
+  .play:active {
+    transform: none;
+  }
+  .glyph {
+    width: 11px;
+    height: 13px;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  .glyph.playing {
+    clip-path: polygon(0 0, 36% 0, 36% 100%, 64% 100%, 64% 0, 100% 0, 100% 100%, 0 100%);
   }
   /* Keep the same height whichever strategy or start year is shown. */
   .stage-head {

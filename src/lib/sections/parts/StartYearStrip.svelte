@@ -161,7 +161,7 @@
     background: none;
   }
   .cell:hover {
-    border-color: var(--ink);
+    border-color: var(--accent);
   }
   .cell.selected {
     outline: 2px solid var(--ink);

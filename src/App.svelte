@@ -68,7 +68,8 @@
   {#snippet plans()}<PlansMenu />{/snippet}
 </Header>
 
-<main class="page" id="main">
+<main id="main">
+  <div class="page">
   {#if app.storageNote || app.notices.length > 0}
     <div class="page-notices no-print">
       {#if app.storageNote}<Notice level="caution">{app.storageNote}</Notice>{/if}
@@ -78,12 +79,15 @@
     </div>
   {/if}
 
-  <Dials />
-  {#if app.mode === 'january'}<div class="january-slot"><JanuaryPanel /></div>{/if}
-  <Assumptions />
+    <Dials />
+    {#if app.mode === 'january'}<div class="january-slot sheet"><JanuaryPanel /></div>{/if}
+    <Assumptions />
+  </div>
   <Hero />
-  <Stage />
-  <Panels />
+  <div class="page">
+    <Stage />
+    <Panels />
+  </div>
 </main>
 
 <Footer />
@@ -94,9 +98,11 @@
 
 <style>
   .page-notices {
-    padding-top: 16px;
+    padding: 4px 0 12px;
   }
-  main {
-    padding-top: 20px;
+  .january-slot {
+    position: relative;
+    z-index: 2;
+    margin-top: 12px;
   }
 </style>

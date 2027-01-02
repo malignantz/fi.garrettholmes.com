@@ -26,7 +26,7 @@
 {#snippet pastNote()}At or past the plan-to age of {p.person1.planToAge}, so the plan looks 10 years ahead.{/snippet}
 {#snippet rateNote()}{money(app.rate * p.portfolio)} from the portfolio in the first year{/snippet}
 
-<section class="dials" aria-labelledby="dials-title">
+<section class="dials sheet" aria-labelledby="dials-title">
   <div class="dials-head">
     <h2 id="dials-title">Strategy</h2>
     {#if asking}
@@ -112,9 +112,14 @@
     align-items: center;
     justify-content: space-between;
   }
+  .dials {
+    position: relative;
+    z-index: 2;
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
   h2 {
     font-size: 1.25rem;
-    margin: 0;
   }
   .ask {
     display: inline-flex;
@@ -128,14 +133,15 @@
   /* As tall as a dial with its note. */
   .no-dial {
     box-sizing: border-box;
-    min-height: 123px;
+    min-height: 119px;
     margin: 0;
     padding: 14px 0 0;
+    font-size: 0.95rem;
   }
   .amounts {
     display: grid;
-    gap: 0 40px;
-    margin-top: 10px;
+    gap: 0 44px;
+    margin-top: 8px;
   }
   .head-actions {
     display: inline-flex;
@@ -144,7 +150,7 @@
   @media (min-width: 720px) {
     .amounts {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      margin-top: 16px;
+      margin-top: 10px;
     }
   }
   .no-dial .link-button {

@@ -462,17 +462,6 @@
     font-weight: 600;
     font-size: 0.95rem;
   }
-  .pick select {
-    min-height: 46px;
-    min-width: 12rem;
-    padding: 0 10px;
-    font: inherit;
-    font-weight: 400;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-  }
   .bad {
     color: var(--bad);
     font-weight: 600;
@@ -499,7 +488,7 @@
     list-style: none;
     padding: 0;
     margin: 0.25rem 0 0.75rem;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--rule);
   }
   .rules li {
     padding: 8px 0;

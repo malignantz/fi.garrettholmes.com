@@ -48,38 +48,76 @@
 </details>
 
 <style>
+  /* A drawer under the sheet above: its front edge shows, and it opens downwards. */
+  .assumptions {
+    position: relative;
+    margin: 0 16px;
+    border-radius: 0 0 14px 14px;
+    background: var(--drawer);
+    box-shadow:
+      inset 0 7px 8px -6px var(--edge),
+      inset 0 -1px 0 var(--edge);
+  }
   .assumptions > summary {
     cursor: pointer;
     min-height: 48px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 2px 14px;
+    padding: 4px 12px 2px;
+    border-radius: 0 0 14px 14px;
     list-style: none;
   }
   .assumptions > summary::-webkit-details-marker {
     display: none;
   }
-  .assumptions > summary::before {
+  /* The pull. */
+  .assumptions > summary::after {
     content: '';
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid var(--muted);
-    border-bottom: 2px solid var(--muted);
-    transform: rotate(-45deg);
+    flex: none;
+    width: 30px;
+    height: 30px;
+    margin-left: auto;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--accent) 50%) 9px 12px / 6px 6px no-repeat,
+      linear-gradient(-45deg, transparent 50%, var(--accent) 50%) 14px 12px / 6px 6px no-repeat,
+      var(--cap);
+    box-shadow: var(--lift-cap);
+    transition: box-shadow 0.14s ease;
   }
-  .assumptions[open] > summary::before {
-    transform: translateY(-2px) rotate(45deg);
+  .assumptions > summary:hover::after {
+    border-color: var(--accent);
+    box-shadow: var(--lift-cap-hover);
+  }
+  .assumptions > summary:active::after {
+    box-shadow: var(--press-cap);
+  }
+  .assumptions[open] > summary::after {
+    transform: scaleY(-1);
+    box-shadow: none;
+    background-color: var(--accent-wash);
   }
   .line {
-    color: var(--muted);
     font-size: 0.92rem;
-  }
-  .assumptions {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    line-height: 1.35;
   }
   .groups {
-    padding-bottom: 16px;
+    margin: 0 8px;
+    padding: 2px 20px 16px;
+    border-radius: 10px 10px 0 0;
+    background: var(--paper);
+    box-shadow: var(--lift-sheet);
+  }
+  @media (max-width: 719px) {
+    .assumptions {
+      margin: 0 -6px;
+    }
+    .groups {
+      padding-inline: 12px;
+      margin: 0 4px;
+    }
   }
   @media (min-width: 960px) {
     .groups {
@@ -90,9 +128,6 @@
     }
   }
   h2 {
-    font-family: var(--sans);
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 0;
+    font-size: 1.05rem;
   }
 </style>

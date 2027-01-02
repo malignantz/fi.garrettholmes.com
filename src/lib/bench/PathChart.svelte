@@ -149,6 +149,7 @@
   }
   .sel {
     fill: none;
-    stroke: var(--ink);
+    stroke: var(--accent);
+    stroke-width: 2;
   }
 </style>

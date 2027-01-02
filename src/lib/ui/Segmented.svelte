@@ -19,6 +19,8 @@
   const uid = $props.id();
   const name = `seg-${uid}`;
   let hintOpen = $state(false);
+  /** Where the gliding cap stands. */
+  const at = $derived(options.findIndex((o) => o.value === value));
 
   function pick(v: T): void {
     if (onchange) onchange(v);
@@ -32,7 +34,7 @@
     {#if hint}<Hint part="toggle" id={`${name}-hint`} {label} bind:open={hintOpen} />{/if}
   </div>
   {#if hint}<Hint part="text" id={`${name}-hint`} {label} text={hint} open={hintOpen} />{/if}
-  <div class={['segmented', { small: size === 'small' }]}>
+  <div class={['segmented', { small: size === 'small', none: at < 0 }]} style:--n={options.length} style:--i={at}>
     {#each options as o (o.value)}
       <label class={['seg-option', { checked: o.value === value }]}>
         <input type="radio" {name} value={o.value} checked={o.value === value} onchange={() => pick(o.value)} />

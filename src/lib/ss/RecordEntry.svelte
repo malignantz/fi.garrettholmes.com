@@ -295,7 +295,7 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    accent-color: var(--base);
+    accent-color: var(--accent);
   }
   .read-line {
     margin: 0.75rem 0 0.25rem;
