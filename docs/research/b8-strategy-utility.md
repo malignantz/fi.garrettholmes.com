@@ -4,7 +4,7 @@ Written 2027-01-01. The question: Guyton-Klinger (GK) ends with more spending in
 over than VISTA, but the extra comes after 80. What does the evidence say about the value of a dollar
 by age, and about experiences that keep paying back? No rule changed.
 
-Tables: `python3 -I research/partb/b8_strategy_utility.py`, with `--check`.
+Tables: `python3 -I research/partb/b8_strategy_utility.py`, with `--caps` and `--check`.
 
 ## Answer
 
@@ -71,6 +71,52 @@ Reshuffled history: +1.5% and -12.0%. From 65, GK 4% is behind under every view.
   estimate of a yearly payoff or its fade. One study of 1,530 Dutch adults found most travellers no
   happier after a holiday than people who stayed home
   ([Nawijn and others 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2837207/)).
+
+## Does happiness top out near $100,000 at 85?
+
+Asked by Garrett after the first version. Tables: `--caps`.
+
+**Evidence.** The direction is supported. The $100,000 figure at 85 is not: we found no study that
+measures a ceiling at that age.
+
+- The best-known "no ceiling" result leaves retirees out. It studied 33,391 employed US adults aged 18
+  to 65, median age 33: happiness kept rising with income, except for the least happy 15%, where it
+  levelled off at about $100,000 of household income before tax
+  ([Killingsworth, Kahneman and Mellers 2023](https://andrewmbailey.com/money/readings/killingsworth.pdf)).
+- A worldwide study put the ceiling at $95,000 for how people rate their lives and $60,000 to $75,000
+  for day-to-day feeling, later in richer regions
+  ([Jebb and others 2018](https://www.nature.com/articles/s41562-017-0277-0)). A reanalysis of the same
+  data found none (search summary only).
+- In Europe, income's effect was almost flat above middle incomes for older people
+  ([Toshkov 2021](https://link.springer.com/article/10.1007/s10902-021-00445-7); search summary only).
+- In Germany, lasting income gains had no measurable long-run link to life satisfaction among older people
+  ([SOEP, 1993-2023](https://www.diw.de/de/diw_01.c.1022425.de/s_16291.html); summary page).
+- In the US, people spend less at older ages while feeling less constrained and more satisfied with their
+  finances, as enjoyment of several activities falls. Close to 20% of those over 80 were still not
+  satisfied ([Rohwedder, Hurd and Hudomiet 2022](https://www.nber.org/papers/w30460); abstract).
+
+These measure income, mostly before tax and in older dollars. The model measures spending in today's.
+
+**Model.** From 80 on, a year's spending above the cap adds nothing. Gain over VISTA, aversion 2:
+
+| Cap from 80 | GK 4%, every year equal | GK 4%, one person's odds | VPW, every year equal | VPW, one person's odds |
+|---|---|---|---|---|
+| None | +1.4% | -11.8% | +4.7% | -0.3% |
+| $150,000 | -0.2% | -12.2% | +4.6% | -0.4% |
+| $100,000 | -2.2% | -12.7% | +4.4% | -0.6% |
+| $75,000 | -4.5% | -13.2% | +3.7% | -0.9% |
+| $60,000 | -7.1% | -13.9% | +2.5% | -1.3% |
+
+- **A $100,000 cap removes GK's lead when every year counts the same** at aversion 2. At 1.26 the lead
+  shrinks from 9.1% to 1.4%, and a $75,000 cap turns it to -1.9%.
+- **Once survival odds count, the cap moves little** (about 1 point at aversion 2, 2 at 1.26, none at 4).
+  Diminishing value and survival odds had already discounted that money.
+- GK 4% spends more than $100,000 in 57% of its years at 80 and over, weighed by survival odds, against
+  35% for VISTA. That excess is 10% of GK's lifetime spending and 4% of VISTA's.
+- A cap counts care costs as worth nothing, which is wrong for anyone who needs paid care late in life.
+
+**Conclusion.** Leave the cap out of the site. It would put an unmeasured number in front of readers and
+does not change the ranking once survival odds count.
 
 ## Limits
 

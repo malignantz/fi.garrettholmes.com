@@ -1,6 +1,7 @@
 """B8: which strategy gives the most enjoyment for the same portfolio, once age is counted?
 
     python3 -I research/partb/b8_strategy_utility.py            # tables for docs/research/b8-strategy-utility.md
+    python3 -I research/partb/b8_strategy_utility.py --caps     # spending above a cap in old age adds nothing
     python3 -I research/partb/b8_strategy_utility.py --check    # identity checks
 
 Research only. No rule changes. Every strategy runs through the same markets. A gain is B6's: the equal
@@ -128,6 +129,55 @@ def report(title, kw, kind="history", gammas=(1.26, 2, 4)):
     return runs
 
 
+def capped_utility(paths, view, g, cap, age, scale=1.0):
+    """B6's utility, but from `age` on a year's spending above `cap` adds nothing."""
+    tot = wt = 0.0
+    for rows in paths.values():
+        s = rows[0]["age"]
+        for row in rows:
+            c = max(row["spendActual"] * scale, B6.MIN_SPEND)
+            if row["age"] >= age:
+                c = min(c, cap)
+            m = view(row["age"], s, g)
+            tot += m * (c / 50_000.0) ** (1 - g) / (1 - g)
+            wt += m
+    return tot / wt
+
+
+def capped_gain(paths, base, view, g, cap, age):
+    """The rise in every year of `base` that makes it as good; found by search, as a cap breaks the formula."""
+    want = capped_utility(paths, view, g, cap, age)
+    lo, hi = 0.3, 3.0
+    for _ in range(45):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if capped_utility(base, view, g, cap, age, mid) < want else (lo, mid)
+    return hi - 1
+
+
+CAPS = [(float("inf"), 0), (150_000, 80), (100_000, 80), (75_000, 80), (60_000, 80), (100_000, 70), (75_000, 70), (100_000, 0)]
+
+
+def cap_report(kw):
+    names = ("VISTA", "GK 4%", "GK 5%", "Vanguard 4%", "VPW")
+    with Pool(4) as pool:
+        runs = dict(zip(names, pool.map(job, [(n, kw, "history") for n in names])))
+    print("\n## Spending at 80 and over, all start years and ages weighed by one person's survival odds")
+    for n, p in runs.items():
+        rows = [(r["spendActual"], alive(r["age"], rs[0]["age"])) for rs in p.values() for r in rs if r["age"] >= 80]
+        dollars, people = sum(c * w for c, w in rows), sum(w for _, w in rows)
+        life = sum(r["spendActual"] * alive(r["age"], rs[0]["age"]) for rs in p.values() for r in rs)
+        print(f"{n:12s} median at 85 {med(r['spendActual'] for rs in p.values() for r in rs if r['age'] == 85):8,.0f}" + "".join(
+            f"   over {cap/1000:.0f}k: {100 * sum(w for c, w in rows if c > cap) / people:3.0f}% of years, "
+            f"{100 * sum(max(c - cap, 0) * w for c, w in rows) / life:4.1f}% of lifetime $" for cap in (75_000, 100_000, 150_000)))
+    for v in ("every year counts the same", "odds either of two is alive", "odds one person is alive"):
+        for g in (1.26, 2, 4):
+            print(f"\n  gain over VISTA, {v}, aversion {g}\n  {'':26s}" + "".join(f"{n:>12s}" for n in names[1:]))
+            for cap, age in CAPS:
+                label = "no cap" if cap == float("inf") else f"cap {cap/1000:.0f}k from {age or 'any age'}"
+                print(f"  {label:26s}" + "".join(
+                    f"{100 * capped_gain(runs[n], runs['VISTA'], VIEWS[v], g, cap, age):+12.1f}" for n in names[1:]))
+
+
 def check():
     kw = {"age": 40}
     runs = {n: job((n, kw, "history")) for n in ("VISTA", "GK 4%", "GK 5%")}
@@ -141,14 +191,20 @@ def check():
         assert abs(gain(up, runs["VISTA"], f, g) - 0.1) < 1e-9
     # No memories is the plain survival view.
     assert all(abs(memory(a, 40, 0.0, 0.0) - alive(a, 40)) < 1e-12 for a in range(40, 100))
+    # With no cap the search finds the formula's answer.
+    assert abs(capped_gain(runs["GK 4%"], runs["VISTA"], f, 2, float("inf"), 0) - gain(runs["GK 4%"], runs["VISTA"], f, 2)) < 1e-9
     print("checks pass")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    if ap.parse_args().check:
+    ap.add_argument("--caps", action="store_true")
+    a = ap.parse_args()
+    if a.check:
         return check()
+    if a.caps:
+        return cap_report({"age": 40})
     report("Age 40, Social Security, every start year", {"age": 40})
     report("Returns 1% a year lower than the past", {"age": 40, "haircut": 0.01}, gammas=(2,))
     report("Reshuffled history, 20-year blocks", {"age": 40}, "reshuffled", gammas=(2,))
