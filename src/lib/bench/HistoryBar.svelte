@@ -78,6 +78,8 @@
     e.preventDefault();
     onpick(shown[next].startYear);
   }
+  /** A cut across each bar of a start year that failed. */
+  const cuts = $derived(shown.map((l, i) => (outcome(l, floor) === 'fail' ? `M${slot * i} ${BASE - Math.min(tall(l) / 2, 9)}h${slot}` : '')).join(''));
 </script>
 
 <div class="ends">
@@ -119,6 +121,7 @@
         {const h = $derived(tall(l))}
         <rect class={['h', outcome(l, floor), { plain: !split, faint: l.partial }]} x={slot * i} y={BASE - h} width={Math.max(1, slot - (slot > 3 ? 1 : 0.5))} height={h} />
       {/each}
+      <path class="cut" d={cuts} />
       {#each ends as e (e.word)}
         <path class="lead" d={`M${Math.abs(e.at - e.x) < LABEL / 2 ? e.x : e.at} 0V3H${e.x}V${Math.max(3, BASE - tall(e.line) - 1)}`} />
       {/each}
@@ -214,6 +217,11 @@
   }
   .partial {
     fill: var(--wash);
+  }
+  /* A start year that failed is also cut through, so colour is not the only sign of it. */
+  .cut {
+    stroke: var(--paper);
+    stroke-width: 2;
   }
   .groove {
     fill: var(--surface);

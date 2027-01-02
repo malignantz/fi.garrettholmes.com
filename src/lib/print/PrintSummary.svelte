@@ -248,7 +248,7 @@
     background: #0f6c88;
   }
   .sw-bonus {
-    background: #c97800;
+    background: #bf7200;
   }
   h2 {
     font-size: 10pt;

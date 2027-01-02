@@ -57,7 +57,6 @@
 <style>
   .m-doc {
     --m-measure: 70ch;
-    margin-top: 12px;
     padding-top: 28px;
   }
   @media (min-width: 720px) {

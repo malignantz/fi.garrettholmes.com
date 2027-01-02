@@ -87,7 +87,7 @@
     <div class="tested">
       <h1 id="hero-title">{most ? 'What fixed costs could you carry?' : 'How often would it have worked?'}</h1>
       <p class="big tabular">
-        {#if !counted.length || !app.floorKnown}…{:else if most}{moneyHero(app.floor)}<small> a year</small>{:else}{percent(worked / counted.length, 0)}{/if}
+        {#if !counted.length || !app.floorKnown}…{:else if most}{moneyHero(app.floor)}<small>&nbsp;a year</small>{:else}{percent(worked / counted.length, 0)}{/if}
       </p>
       <p class="verdict">
         {#if counted.length && most && app.floor > 0 && unpaid === 0}<span>Paid in all {counted.length} past start years.</span> <strong class="count">None failed.</strong>{:else if counted.length && most && app.floor <= 0}No amount was paid in every past start year.{:else if counted.length}<span>{worked} of {counted.length} start years succeeded.</span> <strong class={['count', { bad: unpaid > 0 }]}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
@@ -156,8 +156,8 @@
   /* A field of colour across the page. Behind the words, faintly: how good each past start year was. */
   .answer {
     position: relative;
-    margin-top: 20px;
-    padding: 24px 0 52px;
+    margin-top: 16px;
+    padding: 20px 0 48px;
     background: linear-gradient(to bottom, var(--field), var(--field-deep));
     color: var(--on-field);
     box-shadow:
@@ -168,9 +168,9 @@
     position: absolute;
     inset: auto 0 0;
     width: 100%;
-    height: 92%;
+    height: 84%;
     fill: var(--field-mark);
-    opacity: 0.55;
+    opacity: 0.4;
   }
   .answer > .page {
     position: relative;

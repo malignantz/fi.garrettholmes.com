@@ -14,7 +14,7 @@
 
 <style>
   .methodology {
-    padding-top: 2rem;
+    padding-top: 12px;
     max-width: 52rem;
   }
 </style>

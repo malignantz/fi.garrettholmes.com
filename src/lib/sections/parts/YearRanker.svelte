@@ -124,7 +124,7 @@
     fill: color-mix(in srgb, var(--ink) 20%, var(--paper));
   }
   .bar.on {
-    fill: var(--ink);
+    fill: var(--accent);
   }
   .rate {
     stroke: var(--compare);

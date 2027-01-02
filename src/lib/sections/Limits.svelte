@@ -41,7 +41,7 @@
   <h3>How far the past can be trusted</h3>
   <ul class="limits">
     <li>
-      <details>
+      <details class="fold">
         <summary>{p.stockShare >= 0.999 ? 'This plan holds 100% stocks, which is aggressive.' : `This plan holds ${percentShort(1 - p.stockShare, 0)} in bonds.`}</summary>
         <p>
       {#if app.combined}With VISTA, holding 20–40% US bonds would have made the largest one-year cuts in spending smaller in the past, but it lowered
@@ -52,7 +52,7 @@
       </details>
     </li>
     <li>
-      <details open>
+      <details class="fold" open>
         <summary>The record is thin and comes from survivors.</summary>
         <p>
       The record is {pastRecordWords(sim)}. They overlap heavily: they hold only a handful of independent eras.
@@ -62,7 +62,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>Spending can be cut hard in a single year.</summary>
         <p>
       {#if cut}
@@ -89,7 +89,7 @@
     </li>
     {#if app.combined && p.cutLimit.on}
       <li>
-        <details>
+        <details class="fold">
           <summary>A limit on cuts does not create money.</summary>
           <p>
         What it holds up in a bad year is spent from later years, through a smaller balance. At 25% this cost nothing that could be measured
@@ -102,7 +102,7 @@
       </li>
     {/if}
     <li>
-      <details>
+      <details class="fold">
         <summary>Bad sequences</summary>
         <p>
       Losses in the first years of a retirement do the most damage, because withdrawals lock them in. The worst start years in the record
@@ -111,7 +111,7 @@
       </details>
     </li>
     <li>
-      <details open>
+      <details class="fold" open>
         <summary>The future can be worse than any past start year.</summary>
         <p>
       “Never failed” here means only that no past start year {(sim?.floor ?? 0) > 0 ? 'would have run below the base' : 'would have run out of money'}, {ssCondition(p)}. The return haircut under “What if the future is worse” shows
@@ -120,7 +120,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>Dated defaults go stale.</summary>
         <p>
       {#each dated as d, i (d.name)}{i > 0 ? (i === dated.length - 1 ? ' and ' : ', ') : ''}{d.name} is from {when(d.item.asOf)}{d.item.stale ? ' (more than a year old)' : ''}{#if !d.used}{' '}(you changed it){/if}{/each}.
@@ -130,7 +130,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>This is one person’s tool, not advice.</summary>
         <p>
       The same formula runs for everyone, and it knows nothing about you beyond what is typed above. It is a starting point for your own
@@ -143,7 +143,7 @@
   <h3>Money the rule does not see</h3>
   <ul class="limits">
     <li>
-      <details>
+      <details class="fold">
         <summary>Taxes are one rough rate.</summary>
         <p>
       {#if p.taxRate > 0}
@@ -157,7 +157,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>Health insurance before Medicare</summary>
         <p>
       {#if youngest < 65}
@@ -169,7 +169,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>Getting at retirement accounts before 59½</summary>
         <p>
       {#if age < 60}
@@ -181,7 +181,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>Fees</summary>
         <p>
       The plan takes {percentShort(p.fee, 2)} a year off the assumed return{#if feeShareOfR !== null && p.fee > 0}, about {percent(feeShareOfR, 0)} of it{/if}.
@@ -190,7 +190,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>One-off costs and windfalls</summary>
         <p>
       {#if p.oneOffs.length > 0}
@@ -203,7 +203,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>The plan counts on money that has not arrived yet.</summary>
         <p>
       The rule counts Social Security, pensions and one-off amounts at their value today, so it spends more in the years before they
@@ -215,7 +215,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>Long-term care</summary>
         <p>
       The rule always plans at least 10 years ahead, so some money is usually left at the plan-to age of {p.person1.planToAge}, but none of
@@ -228,7 +228,7 @@
   <h3>People</h3>
   <ul class="limits">
     <li>
-      <details>
+      <details class="fold">
         <summary>Couples, and what happens when one dies</summary>
         <p>
       {#if p.person2}
@@ -242,7 +242,7 @@
       </details>
     </li>
     <li>
-      <details>
+      <details class="fold">
         <summary>Outside the US</summary>
         <p>
       Social Security, inflation and the CAPE readings are American, and the ex-US CAPE is one data firm’s index of markets outside the
@@ -269,14 +269,13 @@
     border-bottom: 1px solid var(--rule);
   }
   .limits summary {
-    cursor: pointer;
-    padding: 10px 0;
-    min-height: 44px;
-    font-weight: 600;
+    display: flex;
+    padding: 6px 0;
+    font-size: 1rem;
   }
   .limits p {
     margin: 0;
-    padding: 0 0 12px 1.1em;
+    padding: 0 0 12px 32px;
   }
   .limits li:last-child {
     border-bottom: 0;

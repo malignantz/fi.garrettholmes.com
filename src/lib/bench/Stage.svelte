@@ -147,7 +147,7 @@
     position: relative;
     z-index: 1;
     margin-top: -30px;
-    margin-bottom: 30px;
+    margin-bottom: 18px;
   }
   .stage-head {
     display: flex;
@@ -155,13 +155,14 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0 24px;
+    margin-bottom: 2px;
   }
   h2 {
     font-size: 1.5rem;
   }
   .readout {
     min-height: 3.1em;
-    margin: 4px 0 8px;
+    margin: 4px 0 2px;
     font-size: 0.95rem;
     line-height: 1.5;
     max-width: none;
@@ -216,7 +217,7 @@
     background: var(--line);
   }
   .swatch.fail {
-    background: var(--bad);
+    background: linear-gradient(var(--bad) 45%, var(--paper) 45% 65%, var(--bad) 65%);
   }
   .controls {
     display: flex;

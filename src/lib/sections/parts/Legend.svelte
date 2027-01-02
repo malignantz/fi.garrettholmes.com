@@ -10,11 +10,12 @@
 <ul class="legend">
   {#each items as it (it.label)}
     <li>
-      <svg width="26" height="12" aria-hidden="true" class="sample">
+      {const box = $derived(it.kind === 'base' || it.kind === 'bonus' || it.kind === 'bad')}
+      <svg width={box ? 12 : 26} height="12" aria-hidden="true" class="sample">
         {#if it.kind === 'band'}
           <rect x="1" y="1" width="24" height="10" class="s-band" />
-        {:else if it.kind === 'base' || it.kind === 'bonus' || it.kind === 'bad'}
-          <rect x="7" y="1" width="10" height="10" class={`s-${it.kind}`} />
+        {:else if box}
+          <rect x="1" y="1" width="10" height="10" rx="3" class={`s-${it.kind}`} />
         {:else}
           <line x1="1" x2="25" y1="6" y2="6" class={`s-${it.kind}`} />
         {/if}

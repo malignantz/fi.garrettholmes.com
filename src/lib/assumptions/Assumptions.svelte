@@ -81,8 +81,8 @@
     border: 1px solid var(--line);
     border-radius: 9px;
     background:
-      linear-gradient(45deg, transparent 50%, var(--accent) 50%) 9px 12px / 6px 6px no-repeat,
-      linear-gradient(-45deg, transparent 50%, var(--accent) 50%) 14px 12px / 6px 6px no-repeat,
+      linear-gradient(to bottom left, var(--accent) 50%, transparent 51%) 8px 11px / 6px 7px no-repeat,
+      linear-gradient(to bottom right, var(--accent) 50%, transparent 51%) 14px 11px / 6px 7px no-repeat,
       var(--cap);
     box-shadow: var(--lift-cap);
     transition: box-shadow 0.14s ease;
@@ -106,9 +106,12 @@
   .groups {
     margin: 0 8px;
     padding: 2px 20px 16px;
-    border-radius: 10px 10px 0 0;
+    border-radius: 10px;
     background: var(--paper);
-    box-shadow: var(--lift-sheet);
+    box-shadow: var(--lift-cap);
+  }
+  .assumptions[open] {
+    padding-bottom: 8px;
   }
   @media (max-width: 719px) {
     .assumptions {

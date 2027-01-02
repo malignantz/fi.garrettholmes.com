@@ -29,8 +29,8 @@
 
 <style>
   .site-footer {
-    margin-top: 1.25rem;
-    padding: 1rem 0 3rem;
+    margin-top: 0.5rem;
+    padding: 1rem 0 2rem;
     font-size: 0.95rem;
   }
   .footer-inner p {

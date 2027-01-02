@@ -114,10 +114,28 @@
     min-height: 44px;
   }
   @media (max-width: 719px) {
+    .header-inner {
+      position: relative;
+      padding-bottom: 6px;
+    }
+    /* The colour switch sits beside the name. */
+    .header-links > :global(.theme-switch) {
+      position: absolute;
+      top: 10px;
+      right: var(--gutter);
+    }
+    .brand {
+      font-size: clamp(1.1rem, 5.4vw, 1.35rem);
+      gap: 9px;
+    }
     .header-links {
       justify-content: space-between;
       width: 100%;
-      column-gap: 12px;
+      column-gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .header-links > a {
+      font-size: clamp(0.84rem, 4vw, 0.95rem);
     }
   }
 </style>

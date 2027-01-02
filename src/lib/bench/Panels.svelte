@@ -140,6 +140,11 @@
       padding-inline: 0;
     }
   }
+  /* Closed ones stay in the page for find-in-page, and take no room. */
+  .panel[hidden] {
+    padding-block: 0;
+    box-shadow: none;
+  }
   /* A short panel still fills the screen, so changing tabs never pulls the page up. */
   .panel:not([hidden]) {
     min-height: 100vh;

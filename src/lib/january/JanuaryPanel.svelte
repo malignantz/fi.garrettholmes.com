@@ -451,9 +451,7 @@
 
 <style>
   .january {
-    margin: 0 0 2rem;
-    padding: 1.5rem 0 1.75rem;
-    border-bottom: 1px solid var(--rule);
+    margin: 0;
   }
   h2 {
     margin-bottom: 0.4rem;

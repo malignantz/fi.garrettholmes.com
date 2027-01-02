@@ -110,7 +110,6 @@
     color: var(--muted);
   }
   .chosen {
-    background: var(--base-wash);
     font-weight: 700;
     background: var(--accent-wash);
   }

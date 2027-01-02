@@ -141,7 +141,7 @@
             <dd class="note caveat">In the past start years only.</dd>
           {/if}
         </div>
-        <div class="fact fact-key">
+        <div class="fact">
           <dt>Largest one-year cut in spending</dt>
           {#if cut}
             <dd class="v">{percent(cut.share, 0)}</dd>
@@ -228,9 +228,6 @@
     font-size: 1.5rem;
     line-height: 1.25;
     font-variant-numeric: tabular-nums lining-nums;
-  }
-  .fact-key .v {
-    font-size: 1.9rem;
   }
   .v.bad {
     color: var(--bad);
