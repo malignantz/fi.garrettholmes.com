@@ -234,3 +234,6 @@ changes are in `CHANGELOG.md`.
 - **D50. Other income can be marked as not rising with inflation**, per row, on by default. Past start
   years use their own inflation; looking ahead the page assumes 2.5% a year, which the reader can
   change. No earlier result changes, so `RULE_VERSION` stays 1.1.0.
+- **D51. The success percentage leads** (refines D48). The large figure is the share of start years
+  that succeeded, and "X of Y start years succeeded" with the number that failed is the smaller line
+  under it. Garrett asked for this order.

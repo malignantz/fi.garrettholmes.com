@@ -71,8 +71,8 @@ the top:
    Bonus only, and its panel opens directly under the setup.
 3. **Assumptions**, closed on every screen, with its main settings on one line. Open, its groups sit
    in two fixed columns.
-4. **The answer.** Two figures side by side: how many start years succeeded, with the share that
-   failed and what success means (D48), then what could be spent this year and its short facts. Under
+4. **The answer.** Two figures side by side: the percentage of start years that succeeded, with
+   the count, the number that failed and what success means under it (D48, D51), then what could be spent this year and its short facts. Under
    them, one line on when the money ran out or, with no failures, the lowest single year; then the
    balance left and the caveat. A status line appears only when something is unusual. Rounded to the
    nearest $100. Changing a strategy or a slider moves nothing (D49).

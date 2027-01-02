@@ -73,9 +73,9 @@
   <div class="answers">
     <div class="tested">
       <h1 id="hero-title">How often would it have worked?</h1>
-      <p class="big tabular">{#if counted.length}{worked} <span class="of">of {counted.length}</span>{:else}<span class="of">…</span>{/if}</p>
+      <p class="big tabular">{counted.length ? percent(worked / counted.length, 0) : '…'}</p>
       <p class="verdict">
-        {#if counted.length}start years succeeded. <strong class={{ bad: unpaid > 0 }}>{percent(unpaid / counted.length, 0)} failed.</strong>{:else}Working through the past…{/if}
+        {#if counted.length}{worked} of {counted.length} start years succeeded. <strong class={{ bad: unpaid > 0 }}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
       </p>
       <p class="test">{test}</p>
     </div>
@@ -125,7 +125,7 @@
 
 <div class={['pinned', 'no-print', { visible: pinned }]} aria-hidden="true">
   <div class="pinned-inner page">
-    {#if counted.length}<span class="pinned-number tabular">{worked} <small>of {counted.length}</small></span>{/if}
+    {#if counted.length}<span class="pinned-number tabular">{percent(worked / counted.length, 0)} <small>worked</small></span>{/if}
     <span class="pinned-path"><MiniPath /></span>
     <span class="pinned-rest tabular"><strong>{moneyHero(spend)}</strong> this year</span>
   </div>
@@ -166,13 +166,9 @@
     font-size: clamp(3.9rem, 2.9rem + 4vw, 5.5rem);
     line-height: 1;
   }
-  .of {
-    font-size: 0.5em;
-    letter-spacing: -0.01em;
-  }
   .verdict {
     margin: 2px 0 0;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
   }
   .bad {
     color: var(--bad);
@@ -241,6 +237,12 @@
   }
   .hero-status-alert {
     border-left-color: var(--bad);
+  }
+  @media (max-width: 359px) {
+    /* The count and the failures take two lines here. */
+    .verdict {
+      min-height: 2lh;
+    }
   }
   @media (max-width: 719px) {
     /* Room for the two rows that Base & Bonus needs. */
