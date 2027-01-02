@@ -69,6 +69,9 @@
     max-width: none;
   }
   @media (max-width: 559px) {
+    .line {
+      min-height: 3.2em;
+    }
     .strategy {
       gap: 6px;
     }

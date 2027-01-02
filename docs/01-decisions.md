@@ -217,3 +217,20 @@ changes are in `CHANGELOG.md`.
   the chosen strategy did. Start years whose data end early are not ranked, so they are short stubs in
   time order and absent from the other. The worst and best start years are labels to click, in place
   of the 1929, 1966 and worst buttons.
+- **D48. How often the plan would have worked comes first**, as "X of Y start years succeeded" with the
+  share that failed and what counts as success; this year's amount is beside it. Garrett named it the
+  most important number. "Leanest single year" is gone from the answer: when a start year had failed,
+  it showed what was left after the money ran out (mostly Social Security and other income), far under
+  the floor, and read like a bad year before the failure. The page now says when the money ran out, and
+  what the worst year after that had. Only a plan with no failures shows its lowest year. A strategy
+  that spends a share of what is left cannot fail by this test, so the page says to judge it by its
+  lowest year.
+- **D49. A click does not move the page.** An audit clicked every control at 1440px and 390px wide and
+  measured the scroll and the height of everything above and below it. Text that depends on the
+  strategy, the floor or the start year now has its full space reserved, the assumption groups stay in
+  their own column, a start year picked in "Bad years" no longer scrolls the page, and the January
+  panel opens under its button. Two things still move the page on purpose: opening something, and a
+  link whose arrow (↓ or ↑) says it goes elsewhere on the page.
+- **D50. Other income can be marked as not rising with inflation**, per row, on by default. Past start
+  years use their own inflation; looking ahead the page assumes 2.5% a year, which the reader can
+  change. No earlier result changes, so `RULE_VERSION` stays 1.1.0.

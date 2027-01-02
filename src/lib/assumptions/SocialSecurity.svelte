@@ -1,6 +1,7 @@
 <script lang="ts">
   import FutureMoneyNote from '../hero/FutureMoneyNote.svelte';
   import { app } from '../state/app.svelte';
+  import Fold from '../ui/Fold.svelte';
   import Group from '../ui/Group.svelte';
   import MoneyField from '../ui/MoneyField.svelte';
   import NumberField from '../ui/NumberField.svelte';
@@ -56,7 +57,9 @@
         />
       </div>
     {/if}
-    <SsPanel person={who === 'person1' ? 1 : 2} />
+    <Fold summary={`Work out the monthly figure${people.length > 1 ? (who === 'person1' ? ': you' : ': your partner') : ''}`}>
+      <SsPanel person={who === 'person1' ? 1 : 2} />
+    </Fold>
   {/each}
   <FutureMoneyNote compact />
 </Group>

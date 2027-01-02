@@ -13,7 +13,7 @@
   import PathChart from './PathChart.svelte';
   import HistoryBar from './HistoryBar.svelte';
   import Segmented from '../ui/Segmented.svelte';
-  import { axisTop, inOrder, lowestAt, marketRank, outcome, type StartOrder } from './stage';
+  import { axisTop, inOrder, lowestAt, marketRank, type StartOrder } from './stage';
 
   const bundle = $derived(app.paths.data);
   const lines = $derived(bundle?.lines ?? []);
@@ -33,8 +33,10 @@
   const order = $derived<StartOrder>(line?.partial || ranked.length < 2 ? 'time' : chosen);
   const shown = $derived(inOrder(lines, order));
   const at = $derived(shown.findIndex((l) => l.startYear === results.replayYear));
-  /** What the bar colours mean, when there is more than one. */
-  const outcomes = $derived((['above', 'floor', 'fail'] as const).filter((o) => ranked.some((l) => outcome(l, floor) === o)));
+  /** Strategies that spend a share of what is left always pay in full. */
+  const canFail = $derived(floor > 0 || (bundle?.rule !== 'vpw' && !split));
+  /** What the bar colours mean: every outcome the strategy allows, so the key keeps its size. */
+  const outcomes = $derived<('above' | 'floor' | 'fail')[]>(floor > 0 ? ['above', 'floor', 'fail'] : canFail ? ['above', 'fail'] : ['above']);
   const outcomeWord = $derived({ above: floor > 0 ? 'Stayed above the floor' : 'Paid in full', floor: 'Touched the floor', fail: floor > 0 ? 'Floor not paid' : 'Not paid in full' });
 
   let index = $state<number | null>(null);
@@ -84,7 +86,7 @@
       items={[
         ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus' }] : []),
         ...(floor > 0 ? [{ kind: 'floor' as const, label: `Floor ${money(floor)}` }] : []),
-        ...(line?.failed.length ? [{ kind: 'bad' as const, label: floor > 0 ? '× Floor not paid' : '× Not paid in full' }] : []),
+        ...(canFail ? [{ kind: 'bad' as const, label: floor > 0 ? '× Floor not paid' : '× Not paid in full' }] : []),
       ]}
     />
   </div>
@@ -92,16 +94,16 @@
   <SlotNote status={app.paths.status} error={app.paths.error} hasData={!!bundle} what="past start years" />
 
   {#if line && bundle}
-    <IncomeNote />
+    <IncomeNote link />
     <PathChart {line} horizon={bundle.horizon} {startAge} {floor} {split} {top} {label} bind:index describedby="stage-readout" />
     <p class="readout" id="stage-readout" aria-live={playing ? 'off' : 'polite'}>
       {#if sel !== null}
         <strong>Age {startAge + sel}</strong> ({line.startYear + sel}): would have spent <strong>{money(line.spend[sel], 100)}</strong>{#if split}, {money(line.base[sel], 100)} base and
         {money(line.spend[sel] - line.base[sel], 100)} bonus{/if}{#if line.failed.includes(sel)}, <span class="bad">short of the {floor > 0 ? 'floor' : 'full amount'}</span>{/if}. Balance {money(line.balance[sel], 1000)}.
       {:else}
-        Leanest year: <strong>{money(line.spend[low], 100)}</strong> at age {startAge + low} ({line.startYear + low}).
-        {#if line.failed.length}<span class="bad">{floor > 0 ? 'The floor would have gone unpaid' : 'It would have fallen short'} in {plural(line.failed.length, 'year')}.</span>
-        {:else if floor > 0 && line.floorYears > 0}At the floor in {plural(line.floorYears, 'year')}.{/if}
+        {#if line.failed.length}<span class="bad">The money would have run out at age {startAge + line.failed[0]}</span> ({line.startYear + line.failed[0]}), {floor > 0 ? 'with the floor unpaid' : 'with spending short'} in {plural(line.failed.length, 'year')}. After that, the worst year had only {money(Math.min(...line.failed.map((i) => line.spend[i])), 100)} to spend.
+        {:else}Lowest year: <strong>{money(line.spend[low], 100)}</strong> at age {startAge + low} ({line.startYear + low}).{/if}
+        {#if !line.failed.length && floor > 0 && line.floorYears > 0}At the floor in {plural(line.floorYears, 'year')}.{/if}
         {#if line.partial}The data end after {plural(line.spend.length, 'year')}, so this start year is drawn but not counted above.{/if}
       {/if}
     </p>
@@ -124,17 +126,15 @@
         {/if}
       </div>
       <HistoryBar {lines} {order} {floor} {split} year={results.replayYear} onpick={pick} />
-      {#if outcomes.length > 1}
         <ul class="key">
           {#each outcomes as o (o)}<li><span class={['swatch', o, { plain: !split }]}></span>{outcomeWord[o]}</li>{/each}
         </ul>
-      {/if}
       <div class="controls">
         <button type="button" class="button square" aria-label="Previous start year" disabled={at <= 0} onclick={() => step(-1)}>‹</button>
         <button type="button" class="button square" aria-label="Next start year" disabled={at >= shown.length - 1} onclick={() => step(1)}>›</button>
         <button type="button" class="button play" onclick={play}>{playing ? 'Pause' : 'Play'}</button>
         <span class="place"><strong>{results.replayYear}</strong> {line.partial ? 'data end early, not ranked' : marketRank(ranked.indexOf(line), ranked.length)}</span>
-        <button type="button" class="link-button" onclick={() => { playing = false; showReplay(results.replayYear); }}>Year by year</button>
+        <button type="button" class="link-button" onclick={() => { playing = false; showReplay(results.replayYear); }}>Year by year ↓</button>
       </div>
     </div>
   {/if}
@@ -235,5 +235,22 @@
   .play {
     min-width: 5em;
     justify-content: center;
+  }
+  /* Keep the same height whichever strategy or start year is shown. */
+  .stage-head {
+    min-height: 30px;
+  }
+  @media (max-width: 719px) {
+    .stage-head {
+      min-height: 80px;
+      align-content: flex-start;
+    }
+    .readout {
+      min-height: 3lh;
+    }
+    .key {
+      min-height: 46px;
+      align-content: flex-start;
+    }
   }
 </style>

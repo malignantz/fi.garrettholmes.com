@@ -79,9 +79,9 @@
   {/if}
 
   <Dials />
+  {#if app.mode === 'january'}<div class="january-slot"><JanuaryPanel /></div>{/if}
   <Assumptions />
   <Hero />
-  {#if app.mode === 'january'}<div class="january-slot"><JanuaryPanel /></div>{/if}
   <Stage />
   <Panels />
 </main>

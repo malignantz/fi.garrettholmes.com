@@ -1,16 +1,17 @@
 <!--
-  The answer: the first year's figure under the chosen strategy, what it is made of, and how the plan
-  would have fared in the past. The one caveat on the past figures sits right under them.
+  The answer: how many past start years the plan would have got through, with its caveat, and the
+  first year's figure under the chosen strategy with what it is made of. Every line keeps its place
+  when the figures change, so a slider above never pushes the page about.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app } from '../state/app.svelte';
   import { money, moneyCompact, moneyHero, percent, percentShort } from '../format';
+  import { planHorizon } from '../../engine/plan';
   import { pastCaveat } from '../caveat';
   import { statusSentence } from './status';
   import MiniPath from '../bench/MiniPath.svelte';
-  import { leanest } from '../bench/stage';
-  import { results } from '../sections/parts/shared.svelte';
+  import { leanest, shortfall } from '../bench/stage';
   import FutureMoneyNote from './FutureMoneyNote.svelte';
 
   const r = $derived(app.thisYear.result);
@@ -28,6 +29,15 @@
   const paths = $derived(app.paths.data);
   const counted = $derived((paths?.lines ?? []).filter((l) => !l.partial));
   const unpaid = $derived(counted.filter((l) => l.failed.length > 0).length);
+  const worked = $derived(counted.length - unpaid);
+  const short = $derived(shortfall(counted));
+  /** What counts as succeeding. A strategy that only spends a share of what is left cannot fail. */
+  const test = $derived.by(() => {
+    const until = `every year to age ${app.plan.person1.age + planHorizon(app.plan)}`;
+    if (paths && paths.floor > 0) return `Success means the floor of ${money(paths.floor)} was paid ${until}.`;
+    if (!paths || paths.rule === 'vpw' || paths.rule === 'combined') return 'This cannot run out: it spends a share of what is left. Judge it by its lowest year.';
+    return `Success means ${paths.rule === 'fixed' ? 'the full amount' : 'what the strategy asked for'} was paid ${until}.`;
+  });
   const lean = $derived(leanest(counted));
   const left = $derived(app.sim.data?.endBalances.p50 ?? null);
   const record = $derived({ windows: counted.length, firstStartYear: counted[0]?.startYear ?? null, lastStartYear: counted[counted.length - 1]?.startYear ?? null });
@@ -59,67 +69,65 @@
   });
 </script>
 
-<section class="answer" id="answer" aria-labelledby="hero-title" bind:this={heroEl}>
-  <h1 id="hero-title">How much could you spend this year?</h1>
-  <div class="row">
-    <p class="hero-figure big tabular">{moneyHero(spend)}</p>
-    <dl class="facts tabular">
-      {#if app.combined}
-        <div><dt><span class="swatch swatch-base" aria-hidden="true"></span> Base</dt><dd>{moneyHero(base)}</dd></div>
-        <div><dt><span class="swatch swatch-bonus" aria-hidden="true"></span> Bonus</dt><dd>{moneyHero(bonusPaid)}</dd></div>
-      {/if}
-      <div><dt>A month</dt><dd>{money(spend / 12, 10)}</dd></div>
-      {#if withdrawal > 0.5}
-        <div><dt>From the portfolio</dt><dd>{moneyHero(withdrawal)} <span class="share">{percent(withdrawal / Math.max(app.plan.portfolio, 1), 1)}</span></dd></div>
-      {:else}
-        <div><dt>From the portfolio</dt><dd>nothing</dd></div>
-      {/if}
-      {#if tax > 0}
-        <div><dt>After {percentShort(tax, 1)} tax</dt><dd>about {moneyHero(spend * (1 - tax))}</dd></div>
-      {/if}
-    </dl>
-  </div>
-  {#if app.combined}
-    <div class="split-bar" aria-hidden="true">
-      <span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus" style:width={`${100 - basePct}%`}></span>
+<section class="answer" id="answer" aria-label="The answer" bind:this={heroEl}>
+  <div class="answers">
+    <div class="tested">
+      <h1 id="hero-title">How often would it have worked?</h1>
+      <p class="big tabular">{#if counted.length}{worked} <span class="of">of {counted.length}</span>{:else}<span class="of">…</span>{/if}</p>
+      <p class="verdict">
+        {#if counted.length}start years succeeded. <strong class={{ bad: unpaid > 0 }}>{percent(unpaid / counted.length, 0)} failed.</strong>{:else}Working through the past…{/if}
+      </p>
+      <p class="test">{test}</p>
     </div>
-  {/if}
+
+    <div class="spend">
+      <h2>What could you spend this year?</h2>
+      <p class="hero-figure big tabular">{moneyHero(spend)}</p>
+      <div class={['split-bar', { off: !app.combined }]} aria-hidden="true">
+        <span class="split-base" style:width={`${basePct}%`}></span><span class="split-bonus" style:width={`${100 - basePct}%`}></span>
+      </div>
+      <dl class="facts tabular">
+        {#if app.combined}
+          <div><dt><span class="swatch swatch-base" aria-hidden="true"></span> Base</dt><dd>{moneyHero(base)}</dd></div>
+          <div><dt><span class="swatch swatch-bonus" aria-hidden="true"></span> Bonus</dt><dd>{moneyHero(bonusPaid)}</dd></div>
+        {/if}
+        <div><dt>A month</dt><dd>{money(spend / 12, 10)}</dd></div>
+        {#if withdrawal > 0.5}
+          <div><dt>From the portfolio</dt><dd>{moneyHero(withdrawal)} <span class="share">{percent(withdrawal / Math.max(app.plan.portfolio, 1), 1)}</span></dd></div>
+        {:else}
+          <div><dt>From the portfolio</dt><dd>nothing</dd></div>
+        {/if}
+        {#if tax > 0}
+          <div><dt>After {percentShort(tax, 1)} tax</dt><dd>about {moneyHero(spend * (1 - tax))}</dd></div>
+        {/if}
+      </dl>
+    </div>
+  </div>
+
+  <p class="detail tabular">
+    {#if short}
+      <span class="bad">When it failed</span>, the money ran out at age {app.plan.person1.age + short.first} at the earliest. After that, the worst year had only {money(short.lowest, 100)} to spend.
+    {:else if lean}
+      Its lowest single year would have paid {money(lean.spend, 100)}, {lean.years.length === 1 ? `starting in ${lean.years[0]}` : `in ${lean.years.length} start years`}.
+    {/if}
+    {#if left !== null}Left at the end: {moneyCompact(left)} in the middle case.{/if}
+  </p>
+  <p class="hero-caution">
+    {#if counted.length > 0}{pastCaveat(record, app.plan)}{/if} In today’s dollars. The future could be worse.
+    <a href="#limits">What this page does not see ↓</a>
+  </p>
 
   {#if withdrawal < -0.5}<p class="hero-status">Income covers the year, with {moneyHero(-withdrawal)} left to add to the portfolio.</p>{/if}
   {#if alert}<p class="hero-status hero-status-alert"><strong>{status.title}</strong> {status.body}</p>{/if}
   {#if app.combined}<FutureMoneyNote />{/if}
-
-  {#if paths && counted.length > 0}
-    <h2>In the past</h2>
-    <dl class="record tabular">
-      <div class={{ short: unpaid > 0 }}>
-        <dt>{paths.floor > 0 ? 'Floor would have been paid in full' : 'Money would have lasted the whole plan'}</dt>
-        <dd>{counted.length - unpaid} of {counted.length} <span class="unit">start years</span></dd>
-      </div>
-      {#if lean}
-        <div>
-          <dt>Leanest single year</dt>
-          <dd>{moneyHero(lean.spend)} <span class="unit">{lean.years.length === 1 ? `starting in ${lean.years[0]}` : `in ${lean.years.length} start years`}</span></dd>
-        </div>
-      {/if}
-      {#if left !== null}
-        <div><dt>Left at the end</dt><dd>{moneyCompact(left)} <span class="unit">in the middle case</span></dd></div>
-      {/if}
-    </dl>
-  {/if}
-  <p class="hero-caution">
-    {#if counted.length > 0}{pastCaveat(record, app.plan)}{/if} In today’s dollars. The future could be worse.
-    <a href="#limits">What this page does not see</a>
-  </p>
   <p class="sr-only" aria-live="polite" aria-atomic="true">{announced}</p>
 </section>
 
 <div class={['pinned', 'no-print', { visible: pinned }]} aria-hidden="true">
   <div class="pinned-inner page">
-    <span class="pinned-number tabular">{moneyHero(spend)}</span>
-    <span class="pinned-rest">this year</span>
+    {#if counted.length}<span class="pinned-number tabular">{worked} <small>of {counted.length}</small></span>{/if}
     <span class="pinned-path"><MiniPath /></span>
-    <span class="pinned-rest tabular">{results.replayYear}</span>
+    <span class="pinned-rest tabular"><strong>{moneyHero(spend)}</strong> this year</span>
   </div>
 </div>
 
@@ -127,7 +135,12 @@
   .answer {
     padding-top: 24px;
   }
-  h1 {
+  .answers {
+    display: grid;
+    gap: 22px 56px;
+  }
+  h1,
+  h2 {
     font-family: var(--sans);
     font-size: 1rem;
     font-weight: 600;
@@ -136,26 +149,47 @@
     color: var(--muted);
     margin: 0;
   }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 6px 36px;
+  p {
+    max-width: none;
   }
   .big {
     margin: 0;
     font-family: var(--serif);
-    font-size: clamp(3.4rem, 2.4rem + 4vw, 5.25rem);
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.4rem);
     font-weight: 600;
     font-variation-settings: 'opsz' 144;
     letter-spacing: -0.025em;
-    line-height: 1.05;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .tested .big {
+    font-size: clamp(3.9rem, 2.9rem + 4vw, 5.5rem);
+    line-height: 1;
+  }
+  .of {
+    font-size: 0.5em;
+    letter-spacing: -0.01em;
+  }
+  .verdict {
+    margin: 2px 0 0;
+    font-size: 1.15rem;
+  }
+  .bad {
+    color: var(--bad);
+  }
+  .test {
+    margin: 2px 0 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--muted);
+    /* Two lines, whichever strategy is chosen. */
+    min-height: 2.9em;
   }
   .facts {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 24px;
-    margin: 0 0 8px;
+    margin: 0;
   }
   .facts dt {
     font-size: 0.82rem;
@@ -175,7 +209,11 @@
     display: flex;
     height: 12px;
     background: var(--rule);
-    margin: 8px 0 10px;
+    margin: 6px 0 8px;
+  }
+  /* The other strategies have no split; the space stays so that nothing below moves. */
+  .split-bar.off {
+    visibility: hidden;
   }
   .split-base {
     background: var(--base);
@@ -184,56 +222,40 @@
     background: var(--bonus);
     border-left: 2px solid var(--paper);
   }
-  .hero-status {
-    margin: 0 0 8px;
-    padding-left: 12px;
-    border-left: 3px solid var(--base);
-    font-size: 0.95rem;
-    max-width: none;
-  }
-  .hero-status-alert {
-    border-left-color: var(--bad);
+  .detail {
+    margin: 14px 0 6px;
+    /* Room for the longer wording, when some start years failed. */
+    min-height: 4lh;
   }
   .hero-caution {
     margin: 0;
     font-size: 0.88rem;
     line-height: 1.5;
     color: var(--muted);
-    max-width: none;
   }
-  h2 {
-    font-family: var(--sans);
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--muted);
-    margin: 18px 0 4px;
+  .hero-status {
+    margin: 10px 0 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--base);
+    font-size: 0.95rem;
   }
-  .record {
-    display: grid;
-    gap: 10px 32px;
-    margin: 0 0 10px;
+  .hero-status-alert {
+    border-left-color: var(--bad);
   }
-  .record dt {
-    font-size: 0.88rem;
-    line-height: 1.35;
-  }
-  .record dd {
-    margin: 0;
-    font-size: 1.35rem;
-    font-weight: 600;
-  }
-  .unit {
-    font-size: 0.88rem;
-    font-weight: 400;
-    color: var(--muted);
-  }
-  .short dd {
-    color: var(--bad);
+  @media (max-width: 719px) {
+    /* Room for the two rows that Base & Bonus needs. */
+    .facts {
+      min-height: 6.2rem;
+      align-content: flex-start;
+    }
   }
   @media (min-width: 720px) {
-    .record {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px 40px;
+    .answers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+    .detail {
+      min-height: 2lh;
     }
   }
 
@@ -264,6 +286,10 @@
     font-family: var(--serif);
     font-size: 1.5rem;
     font-weight: 600;
+    white-space: nowrap;
+  }
+  .pinned-number small {
+    font-size: 0.65em;
   }
   .pinned-path {
     flex: 1;
@@ -271,7 +297,7 @@
   }
   .pinned-rest {
     font-size: 0.85rem;
-    color: var(--muted);
+    white-space: nowrap;
   }
   @media (min-width: 960px) {
     .pinned {

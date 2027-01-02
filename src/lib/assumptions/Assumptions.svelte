@@ -1,6 +1,6 @@
 <!--
   Every other input group, behind one line that says what the plan assumes now. Each group inside is
-  a line of its own with its current value.
+  a line of its own with its current value, and stays in its column when another one opens.
 -->
 <script lang="ts">
   import { app } from '../state/app.svelte';
@@ -31,14 +31,18 @@
 <details class="assumptions">
   <summary><h2>Assumptions</h2><span class="line">{line}</span></summary>
   <div class="groups">
-  <People />
-  <PortfolioReturn />
-  {#if app.combined}<FloorSpending />{/if}
-  <SocialSecurity />
-  <OtherIncome />
-  <OneOffs />
-  <Taxes />
-  <Stress />
+    <div>
+      <People />
+      <PortfolioReturn />
+      {#if app.combined}<FloorSpending />{/if}
+      <Taxes />
+      <Stress />
+    </div>
+    <div>
+      <SocialSecurity />
+      <OtherIncome />
+      <OneOffs />
+    </div>
   </div>
 </details>
 
@@ -78,11 +82,10 @@
   }
   @media (min-width: 960px) {
     .groups {
-      columns: 2;
-      column-gap: 48px;
-    }
-    .groups > :global(*) {
-      break-inside: avoid;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 48px;
+      align-items: start;
     }
   }
   h2 {

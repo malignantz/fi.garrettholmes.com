@@ -10,10 +10,11 @@
   import type { Column } from '../ui/table';
   import SlotNote from './parts/SlotNote.svelte';
   import StartYearStrip from './parts/StartYearStrip.svelte';
-  import { results, showReplay } from './parts/shared.svelte';
+  import { results } from './parts/shared.svelte';
   import { stripClass, STRIP_BINS } from './parts/strip';
   import { money, percent, percentShort } from '../format';
   import { pastCaveat, ssCondition } from '../caveat';
+  import { lowestIsAfterRunningOut } from '../lowest';
   import { median, plural, yearRuns } from '../charts/scale';
   import type { StartYearSummary } from '../worker/protocol';
 
@@ -39,6 +40,7 @@
     for (const s of risk.shocks) if (s.shock > best.shock) best = s;
     return best;
   });
+  const lowAfter = $derived(lowestIsAfterRunningOut(risk));
   const years = (xs: { startYear: number | null }[]) => yearRuns(xs.map((x) => x.startYear).filter((y): y is number => y !== null));
 
   const lead = $derived.by(() => {
@@ -55,7 +57,7 @@
     }
     else if (risk.lowestSpend) {
       if (!app.combined) bits.push(ranOut.length > 0 ? `In ${ranOut.length} of the ${n} start years the money would have run out.` : `In none of the ${n} start years would the money have run out.`);
-      bits.push(`${app.combined ? 'With the floor off, no start year can fail; the' : 'The'} lowest single year was ${money(risk.lowestSpend.value, 100)}${risk.lowestSpend.startYear !== null ? `, in the ${risk.lowestSpend.startYear} start year` : ''}.`);
+      bits.push(`${app.combined ? 'With the floor off, no start year can fail; the' : 'The'} ${lowAfter ? 'least paid in a year after that' : 'lowest single year'} was ${money(risk.lowestSpend.value, 100)}${risk.lowestSpend.startYear !== null ? `, in the ${risk.lowestSpend.startYear} start year` : ''}.`);
     }
     if (cut) bits.push(`The sharpest one-year cut was ${percent(cut.share, 0)}${cutYear ? `, in ${cutYear}` : ''}.`);
     return bits.join(' ') || `${n} start years tested.`;
@@ -152,7 +154,7 @@
           {/if}
         </div>
         <div class="fact">
-          <dt>Lowest year of spending</dt>
+          <dt>{lowAfter ? 'Least paid in a year, after the money ran out' : 'Lowest year of spending'}</dt>
           {#if risk.lowestSpend}
             <dd class="v">{money(risk.lowestSpend.value, 100)}</dd>
             <dd class="note">
@@ -187,9 +189,9 @@
       <h3 class="sub">Every start year</h3>
       <p class="small">
         Each cell is one start year, shaded by the lowest yearly spending it reached, compared with this year’s figure of {money(reference, 100)}.
-        {#if floor > 0}A dot marks a start year that fell to the floor; a cross, one that could not pay it.{/if} Select a year to replay it.
+        {#if floor > 0}A dot marks a start year that fell to the floor; a cross, one that could not pay it.{/if} Select a year to show it in the replay below and in the picture at the top.
       </p>
-      <StartYearStrip starts={d.starts} {floor} {reference} selected={results.replayYear} onpick={showReplay} {shockOn} />
+      <StartYearStrip starts={d.starts} {floor} {reference} selected={results.replayYear} onpick={(y) => (results.replayYear = y)} {shockOn} />
       <DataTable caption="Each start year, today’s dollars" columns={cols} {rows} />
     </div>
   {/if}

@@ -22,8 +22,10 @@
   }
 </script>
 
+<!-- The last dial always has a line under it, so changing the strategy or the floor moves nothing. -->
 {#snippet pastNote()}At or past the plan-to age of {p.person1.planToAge}, so the plan looks 10 years ahead.{/snippet}
-{#snippet floorNote()}<button type="button" class="link-button" onclick={() => app.floorBackToDefault()}>Back to {percentShort(p.floorShare, 1)} of the portfolio</button>{/snippet}
+{#snippet rateNote()}{money(app.rate * p.portfolio)} from the portfolio in the first year{/snippet}
+{#snippet floorNote()}{#if p.floorFollowsPortfolio}{percentShort(p.floorShare, 1)} of the portfolio, and moves with it{:else}<button type="button" class="link-button" onclick={() => app.floorBackToDefault()}>Back to {percentShort(p.floorShare, 1)} of the portfolio</button>{/if}{/snippet}
 
 <section class="dials" aria-labelledby="dials-title">
   <div class="dials-head">
@@ -84,7 +86,10 @@
           parse={(t) => parsePercent(t)}
           format={(v) => percentShort(v, 2)}
           onset={(v) => app.setRate(v)}
+          note={rateNote}
         />
+      {:else}
+        <p class="no-dial"><strong>No rate to set.</strong> VPW works out each year’s share from your age and mix.</p>
       {/if}
     {:else if p.floorOn}
       <Dial
@@ -96,10 +101,10 @@
         parse={(t) => parseMoney(t)}
         format={(v) => money(v)}
         onset={(v) => app.setFloor(v)}
-        note={p.floorFollowsPortfolio ? undefined : floorNote}
+        note={floorNote}
       />
     {:else}
-      <p class="no-floor">
+      <p class="no-dial">
         <strong>No floor.</strong>
         <button type="button" class="link-button" onclick={() => (app.plan.floorOn = true)}>Add one</button>
       </p>
@@ -126,8 +131,12 @@
     font-size: 0.85rem;
     color: var(--muted);
   }
-  .no-floor {
-    margin: 20px 0;
+  /* As tall as a dial with its note. */
+  .no-dial {
+    box-sizing: border-box;
+    min-height: 123px;
+    margin: 0;
+    padding: 14px 0 0;
   }
   .amounts {
     display: grid;
@@ -144,7 +153,7 @@
       margin-top: 16px;
     }
   }
-  .no-floor .link-button {
+  .no-dial .link-button {
     margin-left: 8px;
   }
 </style>

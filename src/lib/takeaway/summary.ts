@@ -1,5 +1,6 @@
 // The plain-language summary of a plan: one paragraph the reader can copy. Built only from what
 // the page already shows; it says "could" and "would have", never "will" or "safe".
+import { lowestIsAfterRunningOut } from '../lowest';
 import type { Plan, PlanThisYear } from '../../engine/plan';
 import type { SimBundle } from '../worker/protocol';
 import { money, moneyHero, percent, percentShort } from '../format';
@@ -77,7 +78,7 @@ export function plainSummary(plan: Plan, t: PlanThisYear, sim: SimBundle | null)
     }
     if (risk.lowestSpend) {
       const where = risk.lowestSpend.startYear !== null ? ` (the ${risk.lowestSpend.startYear} start, at age ${risk.lowestSpend.age})` : '';
-      hist += `; the lowest single year would have been ${moneyHero(risk.lowestSpend.value)}${where}`;
+      hist += `; ${lowestIsAfterRunningOut(risk) ? 'the least paid in a year, after the money ran out,' : 'the lowest single year'} would have been ${moneyHero(risk.lowestSpend.value)}${where}`;
     }
     hist += '.';
     parts.push(hist);

@@ -53,7 +53,7 @@ describe('plain-language summary', () => {
     const t = planThisYear(plan);
     const sim = {
       windows: 81, firstStartYear: 1881, lastStartYear: 1961,
-      risk: { floorTouches: [{ startYear: 1929, years: 3 }], failed: [], lowestSpend: { value: 30000, startYear: 1929, age: 43, k: 3 } },
+      risk: { floorTouches: [{ startYear: 1929, years: 3 }], failed: [], ranOut: [], lowestSpend: { value: 30000, startYear: 1929, age: 43, k: 3 } },
     } as never;
     const s = plainSummary(plan, t, sim);
     expect(s).toContain('81 past start years from 1881 to 1961');

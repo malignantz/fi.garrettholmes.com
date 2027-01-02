@@ -4,6 +4,7 @@
   the rest of the page is hidden (the rule below).
 -->
 <script lang="ts">
+  import { lowestIsAfterRunningOut } from '../lowest';
   import { app } from '../state/app.svelte';
   import { decimal, money, moneyCompact, moneyHero, percent, percentShort, years } from '../format';
   import { ruleText } from '../sections/parts/rules';
@@ -170,7 +171,7 @@
         {:else}
           the money would have run out in {risk.ranOut.length}.
         {/if}
-        {#if risk.lowestSpend}Lowest year {moneyHero(risk.lowestSpend.value)}{risk.lowestSpend.startYear !== null ? ` (${risk.lowestSpend.startYear} start, age ${risk.lowestSpend.age})` : ''}.{/if}
+        {#if risk.lowestSpend}{lowestIsAfterRunningOut(risk) ? 'Least paid in a year, after the money ran out:' : 'Lowest year'} {moneyHero(risk.lowestSpend.value)}{risk.lowestSpend.startYear !== null ? ` (${risk.lowestSpend.startYear} start, age ${risk.lowestSpend.age})` : ''}.{/if}
         {#if risk.largestCut}Largest one-year cut {percent(risk.largestCut.share, 0)}{risk.largestCut.startYear !== null ? ` (${risk.largestCut.startYear} start, age ${risk.largestCut.age})` : ''}.{/if}
         Balance left at the plan-to age: median {money(sim.endBalances.p50, 1000)}, 10th percentile {money(sim.endBalances.p10, 1000)}.
       </p>

@@ -111,6 +111,10 @@
     outline: 3px solid var(--focus);
     outline-offset: -4px;
   }
+  /* A short panel still fills the screen, so changing tabs never pulls the page up. */
+  .panel:not([hidden]) {
+    min-height: 100vh;
+  }
   .panel :global(.section:first-child) {
     border-top: 0;
     padding-top: 1.5rem;

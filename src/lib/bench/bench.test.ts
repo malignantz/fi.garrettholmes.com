@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PathLine } from '../worker/protocol';
 import { AGE_STOPS, floorStops, nearestStop, PORTFOLIO_STOPS } from './steps';
-import { axisTop, inOrder, leanest, marketRank, placePair } from './stage';
+import { axisTop, inOrder, leanest, marketRank, placePair, shortfall } from './stage';
 
 const line = (startYear: number, spend: number[], over: Partial<PathLine> = {}): PathLine => ({
   startYear,
@@ -45,6 +45,11 @@ describe('the picture', () => {
     const all = [...lines, line(1902, [45, 45], { failed: [0, 1] }), line(1903, [40.2, 80]), line(1990, [1], { partial: true })];
     expect(leanest(all)).toEqual({ spend: 40, years: [1901, 1903] });
     expect(leanest([])).toBeNull();
+  });
+  it('what was paid once the money had run out is kept apart from the leanest year', () => {
+    const all = [...lines, line(1902, [45, 12, 14], { failed: [1, 2] }), line(1903, [45, 44, 13], { failed: [2] }), line(1990, [1], { failed: [0], partial: true })];
+    expect(shortfall(all)).toEqual({ first: 1, lowest: 12 });
+    expect(shortfall(lines)).toBeNull();
   });
   it('steps through the start years as they came, or from the worst market to the best', () => {
     const all = [line(1900, [1], { levelRate: 0.06 }), line(1901, [1], { levelRate: 0.03 }), line(1902, [1], { levelRate: 0.06 }), line(1990, [1], { levelRate: 0.01, partial: true })];

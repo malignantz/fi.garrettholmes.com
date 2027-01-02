@@ -33,6 +33,17 @@ export function leanest(lines: readonly PathLine[]): { spend: number; years: num
   return { spend, years: full.filter((l) => l.lowestSpend - spend <= 0.5).map((l) => l.startYear) };
 }
 
+/**
+ * The start years that could not pay in full, over all full start years: the earliest position at
+ * which one fell short, and the least any of them paid from then on. That least amount is what was
+ * left after the money ran out, not a cut the strategy chose.
+ */
+export function shortfall(lines: readonly PathLine[]): { first: number; lowest: number } | null {
+  const short = lines.filter((l) => !l.partial && l.failed.length > 0);
+  if (!short.length) return null;
+  return { first: Math.min(...short.map((l) => l.failed[0])), lowest: Math.min(...short.flatMap((l) => l.failed.map((i) => l.spend[i]))) };
+}
+
 export type StartOrder = 'time' | 'market';
 
 /**

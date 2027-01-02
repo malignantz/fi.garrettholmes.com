@@ -68,11 +68,14 @@ the top:
 2. **The setup.** The strategy, as a row of choices with one line about the chosen one, then the two
    or three amounts that matter most to it: portfolio, age, and the floor (Base & Bonus) or the
    starting rate (fixed, Vanguard, Guyton-Klinger). "January check-in" is a link here, for Base &
-   Bonus only.
-3. **Assumptions**, closed on every screen, with its main settings on one line.
-4. **The answer.** The first year's number and its short facts, then the record in the past: start
-   years paid in full, leanest single year, balance left. One caveat right under it. A status line
-   appears only when something is unusual. Rounded to the nearest $100.
+   Bonus only, and its panel opens directly under the setup.
+3. **Assumptions**, closed on every screen, with its main settings on one line. Open, its groups sit
+   in two fixed columns.
+4. **The answer.** Two figures side by side: how many start years succeeded, with the share that
+   failed and what success means (D48), then what could be spent this year and its short facts. Under
+   them, one line on when the money ran out or, with no failures, the lowest single year; then the
+   balance left and the caveat. A status line appears only when something is unusual. Rounded to the
+   nearest $100. Changing a strategy or a slider moves nothing (D49).
 5. **The picture.** Yearly spending had the plan started in a past year, and under it history as a
    slider: one small bar per start year, taller for a better market to retire into, coloured by
    how the strategy did. The worst and best start years are named above their bars and can be clicked.

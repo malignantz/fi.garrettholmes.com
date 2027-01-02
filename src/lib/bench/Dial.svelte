@@ -130,6 +130,7 @@
     line-height: 1.45;
     color: var(--muted);
     margin-top: -4px;
+    min-height: 24px;
   }
   .dial-note :global(.link-button) {
     min-height: 24px;
