@@ -117,12 +117,16 @@ def test_base_first_year_is_floor():
     assert R.base_and_bonus(25_000, 30_000, None) == (30_000, 0.0)  # T < F: spend the floor
 
 
-def test_base_grows_four_percent_capped_at_two_thirds():
-    b, _ = R.base_and_bonus(60_000, 30_000, 30_000)
+def test_base_stays_level_by_default():
+    assert R.base_and_bonus(60_000, 30_000, 30_000) == (30_000, 30_000)  # rule 1.2.0
+
+
+def test_base_can_grow_capped_at_two_thirds():
+    b, _ = R.base_and_bonus(60_000, 30_000, 30_000, 0.04)
     assert abs(b - 31_200) < 1e-9  # 2/3 * 60,000 = 40,000 does not bind
-    b, _ = R.base_and_bonus(46_000, 30_000, 30_000)
+    b, _ = R.base_and_bonus(46_000, 30_000, 30_000, 0.04)
     assert abs(b - 30_666.666666666668) < 1e-6  # 2/3 * 46,000 binds
-    b, _ = R.base_and_bonus(40_000, 30_000, 30_000)
+    b, _ = R.base_and_bonus(40_000, 30_000, 30_000, 0.04)
     assert b == 30_000  # 2/3 * T below basePrev: base holds
 
 
@@ -204,7 +208,7 @@ def test_shock_defaults_rule_1_1_0():
     assert R.shock_status(on, 30_000, -0.35, None) == ("shock", 0.0)
     assert R.shock_status(on, 30_000, 0.10, -0.35) == ("recovery", 0.5)
     assert R.shock_status({k: v for k, v in on.items() if k != "variant"}, 30_000, -0.25, None)[1] == pytest.approx(0.25)
-    assert R.RULE_VERSION == "1.1.0"
+    assert R.RULE_VERSION == "1.2.0"
 
 
 # --- section 6: collar and guardrails ---------------------------------------------------------

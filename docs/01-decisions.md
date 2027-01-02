@@ -237,3 +237,10 @@ changes are in `CHANGELOG.md`.
 - **D51. The success percentage leads** (refines D48). The large figure is the share of start years
   that succeeded, and "X of Y start years succeeded" with the number that failed is the smaller line
   under it. Garrett asked for this order.
+- **D52. The base is worked out, not asked for** (rule 1.2.0). Garrett: base should be the fixed costs
+  that must be paid in the worst of times, and the page should "spit out your max fixed expenses"
+  rather than ask. So the base is the highest level amount that never failed in the past start years,
+  it no longer grows, and the bonus is the variable rest. The first figure is that maximum, with how
+  many start years paid it next to it and the same figure with returns a point a year lower, because
+  the maximum has no margin by construction. A typed figure is still possible under the assumptions,
+  and then the success percentage leads as in D51, as it does for every other strategy.

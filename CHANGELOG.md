@@ -4,6 +4,32 @@ Versions of the withdrawal rule (`RULE_VERSION` in `src/engine/VERSION.ts`). The
 `docs/spec/rule-v1.md`. Saved plans and links carry the version they were made with. A change that
 can move a number on the page gets a new version and an entry here.
 
+## 1.2.0 — 2027-01-01
+
+**The base is the most you could commit to fixed costs, worked out for you.** The page no longer asks
+for a floor. It works out the largest yearly amount, rising with inflation, that would have been paid
+in every past start year tested, and calls that the base: the limit for costs that cannot be cut,
+such as housing, food, insurance and transport. The base stays at that amount every year; it used to
+start at 3% of the portfolio and grow up to 4% a year. The bonus is the rest of the year's total. A
+reader can still type a figure of their own, and a January check-in carries last year's base forward.
+
+Default plan ($1,000,000, age 40 to 100, fee 0.10%, shock rule off; 81 start years 1881-1961), before
+(1.1.0) and after (1.2.0):
+
+| | 1.1.0 | 1.2.0 |
+| --- | --- | --- |
+| Base in the first year | $30,000 | $31,500 |
+| Base in later years | up to 4% a year higher | the same amount |
+| Failing start years | none | none |
+| Start years in which the bonus fell to nothing at least once | not reported | 25 |
+| Largest one-year cut, shock rule off | 25.0% | 25.0% |
+| Largest one-year cut, gradual shock rule on | 48.9% | 83.2% |
+
+The split itself moves no money: with the shock rule off (the default), the same floor gives the same
+spending as 1.1.0. With it on, a shock year now pays only the level base, so the cut is much deeper.
+The worked-out amount has no margin in it. If returns had run one point a year lower it would have
+been $26,100. Plans with a typed floor keep it.
+
 ## 2027-01-01, still 1.1.0: income that does not rise with inflation
 
 Each row of other income now has a "Rises with inflation" switch, on by default. Switched off, the row

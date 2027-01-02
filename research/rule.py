@@ -9,7 +9,7 @@ so both implementations see identical numbers.
 
 Plan inputs use the key names of docs/spec/data-format.md (`inputs` of a reference case). See
 `default_plan()` for every key and its default. Keys this module adds beyond data-format.md, all
-optional and all defaulting to the spec's behaviour (rule version 1.1.0):
+optional and all defaulting to the spec's behaviour (rule version 1.2.0):
     shock.variant         "graduated" (default when shock.enabled) | "cliff" | "half" | "cliff-drawdown" | "off"
     shock.gradStart       graduated: fall at which the bonus starts to shrink (0.10)
     shock.halfShare       half: share of the bonus paid after a fall >= bunker (0.5)
@@ -33,7 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RETURNS_JSON = ROOT / "src" / "data" / "returns.json"
 
-RULE_VERSION = "1.1.0"  # docs/spec/rule-v1.md; must equal RULE_VERSION in src/engine/VERSION.ts
+RULE_VERSION = "1.2.0"  # docs/spec/rule-v1.md; must equal RULE_VERSION in src/engine/VERSION.ts
 
 MONEY_EPS = 0.005  # half a cent, sections 9 and 12
 R_EPS = 1e-9       # section 3: |r| < 1e-9 is the r = 0 limit
@@ -88,7 +88,7 @@ def default_plan(**overrides) -> dict:
         "oneOff": None,
         "floor": 30_000.0,
         "tilt": 1.0,
-        "baseGrowth": 0.04,
+        "baseGrowth": 0.0,
         "baseCapShare": 2.0 / 3.0,
         "shock": {"enabled": False, "bunker": 0.2, "deep": 0.3, "recoveryShare": 0.5,
                   "basis": "nominal", "variant": "graduated"},
@@ -276,7 +276,7 @@ def apply_guardrails(target: float, c: float, spendPrev: float | None, g: dict) 
     return c
 
 
-def base_and_bonus(T: float, F: float, basePrev: float | None, growth: float = 0.04,
+def base_and_bonus(T: float, F: float, basePrev: float | None, growth: float = 0.0,
                    cap_share: float = 2.0 / 3.0) -> tuple[float, float]:
     """Section 7."""
     if basePrev is None:

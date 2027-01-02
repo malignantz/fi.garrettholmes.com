@@ -170,7 +170,7 @@ export interface EngineInputs {
   floor: number;
   /** Lifetime tilt multiplier (1, 1.05, 1.10). */
   tilt: number;
-  /** Yearly real growth of the base (decimal); default 0.04. */
+  /** Yearly real growth of the base (decimal); default 0, so the base stays at the floor (rule 1.2.0). */
   baseGrowth: number;
   /** Cap on the base as a share of the total; default 2/3. */
   baseCapShare: number;

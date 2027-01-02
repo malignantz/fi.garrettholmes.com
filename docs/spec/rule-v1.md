@@ -1,8 +1,9 @@
 # The combined rule: engine specification
 
-Status: **version 1.1.0, 2026-12-31** (`RULE_VERSION` in `src/engine/VERSION.ts`). Version 1.0.0 was
-frozen the same day; 1.1.0 switches on a limit on year-to-year cuts in spending (section 6, decision
-D38, research B5). Everything else is unchanged. The Python
+Status: **version 1.2.0, 2027-01-01** (`RULE_VERSION` in `src/engine/VERSION.ts`). Version 1.0.0 was
+frozen on 2026-12-31; 1.1.0, the same day, switched on a limit on year-to-year cuts in spending
+(section 6, decision D38, research B5); 1.2.0 makes the base a constant amount for fixed costs, which
+the page works out (sections 7 and 13, decision D52). Everything else is unchanged. The Python
 reference (`research/`) and the TypeScript engine (`src/engine/`) are both written from this page and
 must agree to the cent on every reference path. A change to anything below that can move a number is
 a new rule version: change this page first, then both implementations, then regenerate
@@ -231,19 +232,31 @@ Later years:
 
 ```
 if T < basePrev:   base = max(F, T)                                   the base is cut
-else:              base = max(F, basePrev, min(basePrev * 1.04, (2/3) * T))
+else:              base = max(F, basePrev, min(basePrev * (1 + g), (2/3) * T))
 bonus = max(T - base, 0)
 ```
 
-The base grows 4% a year in real terms but never past two-thirds of the total, never falls unless
-the total drops below it, and is never below the floor. When `T < F` the base is `F`, the bonus is
+The base stands for fixed costs: what a household must pay whatever the market does. `g` is the base's
+real yearly growth and is 0 (it was 4% until version 1.2.0), so in a simulation **the base is `F`,
+the same amount in today's dollars, every year**, and the bonus is whatever is left of the total. The
+engine still accepts `g > 0`, in which case the base never grows past two-thirds of the total. When `T < F` the base is `F`, the bonus is
 0, and planned spending is the floor, as in the first year.
+
+`F` is one of:
+
+1. **Worked out (the default).** The highest floor that never failed for this plan (section 13). When
+   none was paid in every start year, `F = 0`.
+2. **Carried forward.** In January mode with last year's base given, `F` is that base in today's
+   dollars. A commitment already made does not change because this January's market reading did.
+3. **The reader's own figure**, when they type one.
+
+The page works `F` out before it runs anything else, and uses the same `F` for every start year.
 
 The floor in the later-year branch matters only when last year's base is below this year's floor,
 which a simulated path never produces (its base starts at `F` and the rule keeps it there or above).
 It happens in January mode when the reader raises the floor or enters a base from an earlier plan:
 for example a $2,500,000 portfolio with a $75,000 floor and last year's base of $30,000 gets a base
-of $75,000, not $32,042 with a failed year. (Fixed 2026-12-31, before release; version 1.0.0.)
+of $75,000, not one near $32,000 with a failed year. (Fixed 2026-12-31, before release; version 1.0.0.)
 
 With the floor switch off, `F = 0`, the base stays 0 and the rule is plain amortisation; the shock
 rule is then off as well, because there is no base to fall back to. The test is `F > 0`, so a floor
@@ -305,7 +318,8 @@ accordingly (question 17).
 (nominal) happened in five calendar years, 1920, 1930, 1931, 1937 and 2008, and those five carry the
 whole effect. For the default plan (age 40, Social Security on, no haircut, fee 0.10%; rule 1.0.0,
 so without the limit on cuts, which brings both cut rows of the "off" column to 25.0% and leaves the
-other figures in the first two rows unchanged):
+other figures in the first two rows unchanged; the base grew 4% a year then, see the note on 1.2.0
+below):
 
 | | off | `cliff` | `graduated` |
 | --- | --- | --- | --- |
@@ -328,9 +342,15 @@ limit acts on the total (section 6), the base and bonus are split from the limit
 7), and then the shock rule withholds part or all of the bonus. So the shock rule's reduction is
 **not** stopped by the limit: after a fall of 30% or more a shock year can still pay the base only,
 more than 25% below last year. In the default plan with `graduated` on, the largest one-year cut is
-48.9% with or without the 25% limit (research B5). The limit was not made to act after the shock
+48.9% with or without the 25% limit (research B5) under 1.1.0, and 84.1% under 1.2.0. The limit was not made to act after the shock
 rule, because that would change the shock rule too and was not tested. The page says so next to the
 shock switch.
+
+**With a level base (version 1.2.0; question 28).** The shock rule pays down to the base, and the base
+no longer grows, so after many good years a shock year falls much further. With a $30,000 floor the
+largest one-year cut with `graduated` on rises from 48.9% to 84.1%; with the worked-out floor it is
+83.2% with `graduated` ($31,600) and 81.5% with `cliff` ($31,500). With the rule off it stays at
+25.0%. This makes the case for leaving it off by default stronger.
 
 **`cliff-drawdown` is not offered on the page.** With a non-negative withdrawal, a fall of 20% or
 more from last year's start balance always leaves this year's balance at least 20% below that
@@ -472,6 +492,10 @@ nearest the 10th percentile (numpy linear) of lifetime averages; ties go to the 
 - Portfolio needed for a floor: the smallest `P` (to the nearest $1,000) for which a given `F` never
   fails.
 
+The first is also the default floor (section 7). It was found with the same start years it is then
+tested on, so its record is perfect by construction and it has no margin: the page shows beside it the
+same figure with returns one percentage point a year lower.
+
 Both respect the current haircut, fee and shock settings and must report the number of start years
 tested.
 
@@ -507,9 +531,9 @@ The page's default plan (`defaultPlan` in `src/engine/plan.ts`):
 | Valuation readings | dated values in `src/data/defaults.json` (December 2026: US CAPE 38.33, ex-US CAPE 19.12) |
 | Bond real return | `defaults.json` (2.5%); used only when the stock share is below 100% |
 | Fee | 0.10% a year |
-| Floor | on, 3% of the starting portfolio, following the portfolio until the reader edits it |
+| Floor (fixed costs, the base) | on, the highest that never failed, worked out from the plan until the reader types one (version 1.2.0; before, 3% of the starting portfolio) |
 | Tilt | 100% |
-| Base growth | 4% a year in real terms, capped at two-thirds of the total |
+| Base growth | 0 (version 1.2.0; before, 4% a year), so the base stays level in today's dollars |
 | Shock rule | off; when on, `graduated` on the nominal basis (gradStart 0.10, deep 0.30, recovery share 0.5) |
 | Limit on cuts | on, 25% (version 1.1.0); the page allows 5% to 50% and warns below 10% |
 | Cap on rises | none, not offered |
@@ -524,7 +548,7 @@ except where a reference case sets its own values (CAPE 39.8 / 21.5, `rBond` 0.0
 
 `docs/research/spec-questions.md` lists 23 questions raised while the two implementations were
 written; questions 24 to 26 came with the limit on cuts (version 1.1.0),
-and question 27 with fixed-dollar income. Each is answered above:
+question 27 with fixed-dollar income, and question 28 with the worked-out base (version 1.2.0). Each is answered above:
 
 | Question | Section | Answer in short |
 | --- | --- | --- |
@@ -551,7 +575,8 @@ and question 27 with fixed-dollar income. Each is answered above:
 | 21. Valuation signals `none` and `blended` | 3 | sandbox only; `valuationEx` not shipped |
 | 22. January mode, real basis | 10 | conversions defined |
 | 23. Representative bad start year | 12 | nearest the 10th percentile of lifetime averages |
-| 24. Limit on cuts and the shock rule | 8 | limit first, shock rule after; the shock rule's cut is not stopped (48.9% with `graduated`) |
+| 24. Limit on cuts and the shock rule | 8 | limit first, shock rule after; the shock rule's cut is not stopped (48.9% with `graduated` under 1.1.0, 84.1% under 1.2.0) |
 | 25. How the amount the limit adds is shown | 6 | its own line, `spend` minus the same year with the limit off; not part of the bonus |
 | 26. Limit on cuts when the money runs low | 6, 9 | never above `A`, the money available; the floor still wins upward |
 | 27. Income that does not rise with inflation | 5 | paid in the dollars of its year, divided by the path's own price level; valued ahead at `g` |
+| 28. What the base is | 7, 13 | a constant amount for fixed costs: the most that never failed, unless carried forward in January or typed |

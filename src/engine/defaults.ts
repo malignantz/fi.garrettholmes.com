@@ -114,7 +114,7 @@ export function withDefaults(init: EngineInputsInit): EngineInputs {
     tilt: init.tilt ?? 1,
     haircut: init.haircut ?? 0,
     returnOverride: init.returnOverride ?? null,
-    baseGrowth: init.baseGrowth ?? 0.04,
+    baseGrowth: init.baseGrowth ?? 0,
     baseCapShare: init.baseCapShare ?? 2 / 3,
     shock: { ...DEFAULT_SHOCK, ...(init.shock ?? {}) },
     collar: { ...DEFAULT_COLLAR, ...(init.collar ?? {}) },

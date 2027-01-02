@@ -1,6 +1,6 @@
 {
  "generated": "2027-01-01",
- "ruleVersion": "1.1.0",
+ "ruleVersion": "1.2.0",
  "cases": [
   {
    "name": "acceptance-no-ss-fee0",
@@ -164,7 +164,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -367,7 +367,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -570,7 +570,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -773,7 +773,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -974,7 +974,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -1006,8 +1006,8 @@
     "H": 59,
     "pv": 123588.65317863347,
     "target": 59325.71448845743,
-    "base": 31200.0,
-    "bonus": 28125.71448845743,
+    "base": 30000.0,
+    "bonus": 29325.71448845743,
     "spend": 59325.71448845743,
     "withdrawal": 59325.71448845743,
     "status": "normal"
@@ -1179,7 +1179,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -1209,8 +1209,8 @@
     "H": 59,
     "pv": 123588.65317863347,
     "target": 46823.70816324689,
-    "base": 31200.0,
-    "bonus": 15623.70816324689,
+    "base": 30000.0,
+    "bonus": 16823.70816324689,
     "spend": 46823.70816324689,
     "withdrawal": 46823.70816324689,
     "status": "normal"
@@ -1382,7 +1382,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -1577,7 +1577,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -1780,7 +1780,7 @@
     ],
     "floor": 75000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -1975,7 +1975,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -2170,7 +2170,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -2366,7 +2366,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -2561,7 +2561,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -2757,7 +2757,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -2953,7 +2953,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -3148,7 +3148,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -3343,7 +3343,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -3538,7 +3538,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -3733,7 +3733,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -3928,7 +3928,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -4123,7 +4123,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -4319,7 +4319,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -4515,7 +4515,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -4711,7 +4711,7 @@
     ],
     "floor": 0.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -4916,7 +4916,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -5119,7 +5119,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -5322,7 +5322,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -5525,7 +5525,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -5728,7 +5728,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -5931,7 +5931,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -6134,7 +6134,7 @@
     ],
     "floor": 0.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -6337,7 +6337,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -6612,7 +6612,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -6872,7 +6872,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -6967,7 +6967,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -7120,7 +7120,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -7313,7 +7313,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -7509,7 +7509,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -7705,7 +7705,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -7901,7 +7901,7 @@
     ],
     "floor": 0.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -8047,7 +8047,7 @@
     ],
     "floor": 0.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -8243,7 +8243,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -8447,7 +8447,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -8478,8 +8478,8 @@
     "H": 59,
     "pv": 123588.65317863347,
     "target": 71827.72081366797,
-    "base": 31200.0,
-    "bonus": 40627.72081366797,
+    "base": 30000.0,
+    "bonus": 41827.72081366797,
     "spend": 71827.72081366797,
     "withdrawal": 71827.72081366797,
     "status": "normal"
@@ -8643,7 +8643,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -8839,7 +8839,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -8870,8 +8870,8 @@
     "H": 55,
     "pv": 143843.07657469736,
     "target": 31616.79861255226,
-    "base": 31200.0,
-    "bonus": 15600.0,
+    "base": 31000.0,
+    "bonus": 15800.0,
     "spend": 46800.0,
     "withdrawal": 46800.0,
     "status": "normal"
@@ -9035,7 +9035,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -9231,7 +9231,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -9435,7 +9435,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -9639,7 +9639,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -9670,8 +9670,8 @@
     "H": 59,
     "pv": 123588.65317863347,
     "target": 42656.372721510044,
-    "base": 31200.0,
-    "bonus": 19240.0,
+    "base": 30000.0,
+    "bonus": 20440.0,
     "spend": 50440.0,
     "withdrawal": 50440.0,
     "status": "normal"
@@ -9843,7 +9843,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -9874,8 +9874,8 @@
     "H": 59,
     "pv": 123588.65317863347,
     "target": 42656.372721510044,
-    "base": 31200.0,
-    "bonus": 22800.0,
+    "base": 30000.0,
+    "bonus": 24000.0,
     "spend": 54000.0,
     "withdrawal": 54000.0,
     "status": "normal"
@@ -10047,7 +10047,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -10251,7 +10251,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -10455,7 +10455,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -10486,8 +10486,8 @@
     "H": 59,
     "pv": 123588.65317863347,
     "target": 42656.372721510044,
-    "base": 31200.0,
-    "bonus": 22800.0,
+    "base": 30000.0,
+    "bonus": 24000.0,
     "spend": 54000.0,
     "withdrawal": 54000.0,
     "status": "normal"
@@ -10659,7 +10659,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -10865,7 +10865,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.1,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": false,
@@ -11058,7 +11058,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -11253,7 +11253,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -11448,7 +11448,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,
@@ -11644,7 +11644,7 @@
     ],
     "floor": 30000.0,
     "tilt": 1.0,
-    "baseGrowth": 0.04,
+    "baseGrowth": 0.0,
     "baseCapShare": 0.6666666666666666,
     "shock": {
      "enabled": true,

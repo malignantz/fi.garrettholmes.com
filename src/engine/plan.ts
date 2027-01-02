@@ -163,15 +163,18 @@ export interface Plan {
   fee: number;
   /** Floor switch. Off means F = 0 and the shock rule is off too. */
   floorOn: boolean;
-  /** Floor in today's dollars per year (used when floorFollowsPortfolio is false). */
+  /** Floor (fixed costs) in today's dollars per year, when the reader typed one (floorFollowsPortfolio false). */
   floor: number;
-  /** True until the user edits the floor: the floor is then floorShare x portfolio. */
+  /**
+   * True until the user types a floor: it is then worked out (resolveFloor), as the most that was
+   * paid in every past start year. The name is from rule 1.1.0, kept so saved plans still open.
+   */
   floorFollowsPortfolio: boolean;
-  /** Share of the portfolio the default floor tracks (decimal, default 0.03). */
+  /** Stand-in for the floor, as a share of the portfolio, where there is no returns data to work it out from (decimal, default 0.03). */
   floorShare: number;
   /** Lifetime tilt (default 1). */
   tilt: number;
-  /** Real yearly base growth (decimal, default 0.04). */
+  /** Real yearly base growth (decimal). 0 from rule 1.2.0; older plans' values are not read. */
   baseGrowth: number;
   /** Shock rule settings. */
   shock: ShockPlan;
@@ -206,7 +209,6 @@ export const PLAN_LIMITS = Object.freeze({
   floor: [0, 1e9],
   floorShare: [0, 0.1],
   tilt: [0.8, 1.25],
-  baseGrowth: [0, 0.1],
   bunker: [0.01, 0.99],
   maxCut: [0.05, 0.5],
   deep: [0.01, 0.99],
@@ -255,7 +257,7 @@ export function defaultPlan(currentYear: number, market: MarketDefaults = MARKET
     floorFollowsPortfolio: true,
     floorShare: 0.03,
     tilt: 1,
-    baseGrowth: 0.04,
+    baseGrowth: 0,
     shock: {
       on: DEFAULT_SHOCK.enabled,
       variant: DEFAULT_SHOCK.variant,
@@ -574,7 +576,7 @@ export function sanitizePlan(raw: unknown, currentYear?: number): { plan: Plan; 
     floorFollowsPortfolio: f.bool(input.floorFollowsPortfolio, 'floorFollowsPortfolio', d.floorFollowsPortfolio),
     floorShare: f.num(input.floorShare, 'floorShare', d.floorShare, PLAN_LIMITS.floorShare),
     tilt: f.num(input.tilt, 'tilt', d.tilt, PLAN_LIMITS.tilt),
-    baseGrowth: f.num(input.baseGrowth, 'baseGrowth', d.baseGrowth, PLAN_LIMITS.baseGrowth),
+    baseGrowth: d.baseGrowth,
     shock,
     cutLimit,
     haircut: f.num(input.haircut, 'haircut', d.haircut, PLAN_LIMITS.haircut),
@@ -607,7 +609,10 @@ export function planHorizon(plan: Plan): number {
   return planYears(planPeople(plan));
 }
 
-/** The floor in effect: 0 when off; floorShare x portfolio while it follows the portfolio. */
+/**
+ * The floor in effect: 0 when off, or the typed amount. While it is to be worked out this is only a
+ * stand-in (floorShare x portfolio): call resolveFloor first wherever the returns data are at hand.
+ */
 export function effectiveFloor(plan: Plan): number {
   if (!plan.floorOn) return 0;
   return plan.floorFollowsPortfolio ? plan.floorShare * plan.portfolio : plan.floor;
@@ -974,6 +979,36 @@ export function planSafeFloor(plan: Plan, data: ReturnsData, opts: PlanInputsOpt
   const { inputs } = planToEngine({ ...plan, floorOn: true }, opts);
   inputs.shock = { ...inputs.shock, enabled: plan.shock.on };
   return highestSafeFloor(inputs, data);
+}
+
+/** Where a plan's floor comes from (spec section 7). */
+export type FloorSource = 'off' | 'worked-out' | 'carried' | 'own';
+
+export function floorSource(plan: Plan, opts: PlanInputsOptions = {}): FloorSource {
+  if (!plan.floorOn) return 'off';
+  if (!plan.floorFollowsPortfolio) return 'own';
+  return opts.january !== false && plan.january.lastYearBase !== null ? 'carried' : 'worked-out';
+}
+
+/** The plan with this floor filled in. */
+export function withFloor(plan: Plan, floor: number): Plan {
+  return { ...plan, floor, floorFollowsPortfolio: false };
+}
+
+/** Last year's base in today's dollars, for a floor carried forward in January. */
+export function carriedFloor(plan: Plan): number {
+  return (plan.january.lastYearBase ?? 0) * (1 + (plan.january.lastYearInflation ?? 0));
+}
+
+/**
+ * The plan with its floor filled in: the highest that never failed (0 when there is none), last
+ * year's base carried forward, or the typed one. Everything that reports on a plan starts here.
+ */
+export function resolveFloor(plan: Plan, data: ReturnsData, opts: PlanInputsOptions = {}): Plan {
+  const source = floorSource(plan, opts);
+  if (source === 'carried') return withFloor(plan, carriedFloor(plan));
+  if (source === 'worked-out') return withFloor(plan, planSafeFloor(plan, data, opts).value ?? 0);
+  return plan;
 }
 
 /** Portfolio needed for a floor (default: the plan's floor in effect, or 3% of the portfolio when off). */

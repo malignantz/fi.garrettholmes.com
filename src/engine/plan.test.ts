@@ -38,7 +38,7 @@ describe('defaultPlan', () => {
     expect(p.portfolio).toBe(1_000_000);
     expect(p.person1).toEqual({ age: 40, planToAge: 100 });
     expect(p.person2).toBeNull();
-    expect([p.usShare, p.stockShare, p.capeUS, p.capeEx, p.fee, p.tilt, p.baseGrowth]).toEqual([0.6, 1, 39.8, 21.5, 0.001, 1, 0.04]);
+    expect([p.usShare, p.stockShare, p.capeUS, p.capeEx, p.fee, p.tilt, p.baseGrowth]).toEqual([0.6, 1, 39.8, 21.5, 0.001, 1, 0]);
     // Rule 1.0.0: the shock rule is off; switched on, it is graduated on the nominal basis.
     expect(p.shock.on).toBe(false);
     expect(p.shock.variant).toBe('graduated');

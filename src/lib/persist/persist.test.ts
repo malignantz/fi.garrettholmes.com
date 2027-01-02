@@ -347,7 +347,9 @@ describe('plans made under an older rule (rule 1.1.0 added the limit on cuts)', 
     expect(old.ruleVersion).toBe('1.0.0');
     expect(old.plan.cutLimit).toEqual({ on: true, maxCut: 0.25 });
     expect(old.plan.portfolio).toBe(1_200_000);
-    expect(ruleChangeNotice(old.ruleVersion, 'link')).toMatch(/made under rule 1\.0\.0.*limit on cuts.*25%/);
+    expect(ruleChangeNotice(old.ruleVersion, 'link')).toMatch(/made under rule 1\.0\.0.*limit on cuts.*25%.*fixed costs/);
+    expect(ruleChangeNotice('1.1.0')).toMatch(/made under rule 1\.1\.0.*fixed costs/);
+    expect(ruleChangeNotice('1.1.0')).not.toMatch(/limit on cuts/);
   });
 
   it('a link stays compact: the limit at its default adds nothing but the version', () => {

@@ -60,9 +60,14 @@ describe('fixed-return path (section 10)', () => {
     expect(res.rows[0].target).toBeCloseTo(42249.84 * 1.05, 1);
   });
 
-  it('grows the base 4% a year up to two-thirds of the total', () => {
-    // $2M: the total (~$84,500) is high enough that two-thirds of it is above the $30,000 floor
+  it('keeps the base at the floor every year (rule 1.2.0)', () => {
     const res = simulateFixed(inputs({ portfolio: 2_000_000 }));
+    for (const row of res.rows) expect(row.base).toBe(30000);
+  });
+
+  it('can still grow the base, up to two-thirds of the total', () => {
+    // $2M: the total (~$84,500) is high enough that two-thirds of it is above the $30,000 floor
+    const res = simulateFixed(inputs({ portfolio: 2_000_000, baseGrowth: 0.04 }));
     expect(res.rows[5].base).toBe(30000 * 1.04 * 1.04 * 1.04 * 1.04 * 1.04);
     let b = 30000;
     for (let k = 0; k < 40; k++) {
@@ -135,7 +140,7 @@ describe('shock rule on a supplied path', () => {
   });
 
   it('the base still updates in shock years', () => {
-    const rows = run().rows;
+    const rows = run({ baseGrowth: 0.04 }).rows;
     expect(rows[2].base).not.toBe(rows[1].base);
   });
 
@@ -173,7 +178,7 @@ describe('shock rule on a supplied path', () => {
 
   it('January mode: year 0 uses the plan\'s last-year values', () => {
     const r = [0.05, 0.05, 0.05];
-    const a = run({ basePrev: 31000, retPrev: -0.25, retPrev2: 0.1 }, undefined, r).rows;
+    const a = run({ basePrev: 31000, retPrev: -0.25, retPrev2: 0.1, baseGrowth: 0.04 }, undefined, r).rows;
     expect(a[0].status).toBe('shock');
     expect(a[0].base).toBe(31000 * 1.04);
     expect(a[0].spend).toBe(a[0].base);

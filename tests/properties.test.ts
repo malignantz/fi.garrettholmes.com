@@ -131,10 +131,10 @@ describe('published default-plan figures, through the plan layer (shock rule off
     }
   });
 
-  it('with the shock rule on (graduated) the limit does not stop the shock rule\'s cut: 48.9% with or without it', () => {
+  it('with the shock rule on (graduated) the limit does not stop the shock rule\'s cut: 84.1% with or without it', () => {
     for (const lim of [(_p: Plan) => {}, limitOff]) {
       const cut = planSimulate(plan((p) => { lim(p); p.shock = { ...p.shock, on: true }; }), data).risk.largestCut!;
-      expect(Math.round(cut.share * 1000) / 10).toBe(48.9);
+      expect(Math.round(cut.share * 1000) / 10).toBe(84.1);
     }
   });
 });
@@ -361,7 +361,6 @@ describe('the worker handler passes every plan field through', () => {
     p.floor = 52_000;
     p.floorShare = 0.025;
     p.tilt = 1.05;
-    p.baseGrowth = 0.03;
     p.shock = { on: true, variant: 'cliff', basis: 'real', bunker: 0.25, deep: 0.35, recoveryShare: 0.4 };
     p.haircut = 0.005;
     p.taxRate = 0.15;

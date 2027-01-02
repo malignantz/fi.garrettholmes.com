@@ -1,6 +1,7 @@
 // Plans and links carry the rule version they were made with (CLAUDE.md). A plan made under an older
 // rule is opened under the current one: fields it does not have take their current defaults (for
-// 1.0.0 plans, the limit on cuts is switched on at 25%), and the page says once what changed.
+// 1.0.0 plans, the limit on cuts is switched on at 25%; for plans before 1.2.0, the base stays level
+// and is worked out unless a floor was typed), and the page says once what changed.
 import { RULE_VERSION } from '../../engine/VERSION';
 
 /** The rule version assumed for a plan, link or autosaved copy that does not say (all of them predate 1.1.0). */
@@ -26,10 +27,17 @@ export function madeUnderOlderRule(made: string | null | undefined, current: str
 export function ruleChangeNotice(made: string | null | undefined, what: 'plan' | 'link' = 'plan'): string | null {
   if (!madeUnderOlderRule(made)) return null;
   const v = typeof made === 'string' && made.trim() !== '' ? made : UNVERSIONED_RULE;
-  return (
-    `This ${what === 'link' ? 'shared plan' : 'plan'} was made under rule ${v}; the page now uses rule ${RULE_VERSION}, which adds a limit on cuts, on by default: ` +
-    'in a year after a bad market, planned spending falls by at most 25% from last year’s. The floor still wins, and the limit never plans more than the money there is. ' +
-    'In Explore this year’s figure does not change. In the January check-in it can, once last year’s planned spending is entered or filled in from the yearly log; later years in the projection, the replay and the largest one-year cut can change too. ' +
-    `To see the plan as rule ${v} gave it, switch off “Limit on cuts” under “Floor and spending shape”.`
-  );
+  const parts = [`This ${what === 'link' ? 'shared plan' : 'plan'} was made under rule ${v}; the page now uses rule ${RULE_VERSION}.`];
+  if (madeUnderOlderRule(v, '1.1.0')) {
+    parts.push(
+      'There is now a limit on cuts, on by default: in a year after a bad market, planned spending falls by at most 25% from last year’s. You can switch it off under “Fixed costs and spending shape”.',
+    );
+  }
+  if (madeUnderOlderRule(v, '1.2.0')) {
+    parts.push(
+      'The base is now the most you could commit to fixed costs, worked out from the past record unless you typed a floor of your own. It stays the same every year after inflation instead of growing. ' +
+        'The year’s total does not change because of this, unless you switched on the shock rule, which now cuts deeper.',
+    );
+  }
+  return parts.join(' ');
 }
