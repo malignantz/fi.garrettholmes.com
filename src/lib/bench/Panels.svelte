@@ -78,45 +78,75 @@
 </div>
 
 <style>
+  /* Seven sheets, one behind the other; the open one comes to the front and joins its page. */
   .tabs {
     position: relative;
+    z-index: 1;
     display: flex;
-    gap: 4px;
+    align-items: flex-end;
     overflow-x: auto;
     scrollbar-width: none;
-    border-bottom: 2px solid var(--ink);
+    padding: 10px 14px 0;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: calc(var(--gutter) + 14px);
   }
   .tabs button {
+    position: relative;
     flex: none;
     min-height: 46px;
-    padding: 0 14px;
+    padding: 0 16px;
     border: 1px solid var(--line);
     border-bottom: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
-    background: var(--surface);
+    border-radius: 14px 14px 0 0;
+    background: linear-gradient(var(--hill-far), var(--hill-mid));
+    box-shadow: inset 0 1px 0 var(--lit);
     font-size: 0.95rem;
+    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    transition: min-height 0.12s ease;
+  }
+  .tabs button + button {
+    margin-left: -1px;
   }
   .tabs button:hover {
-    background: var(--wash);
+    background: var(--hill-far);
+    min-height: 50px;
+  }
+  .tabs button:active {
+    min-height: 44px;
   }
   .tabs button[aria-selected='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
+    z-index: 1;
+    min-height: 54px;
+    padding-inline: 20px;
+    background: var(--surface);
+    border-color: transparent;
+    box-shadow:
+      inset 0 1px 0 var(--lit),
+      0 -4px 12px -3px rgba(14, 42, 58, 0.3);
+    font-weight: 700;
   }
   .tabs button:focus-visible {
     outline: 3px solid var(--focus);
-    outline-offset: -4px;
+    outline-offset: -5px;
   }
   /* A short panel still fills the screen, so changing tabs never pulls the page up. */
   .panel:not([hidden]) {
+    --paper: var(--surface);
     min-height: 100vh;
+    padding: 0 16px 8px;
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: var(--lift-sheet);
   }
   .panel :global(.section:first-child) {
     border-top: 0;
     padding-top: 1.5rem;
+  }
+  @media (min-width: 720px) {
+    .panel:not([hidden]) {
+      padding-inline: 28px;
+    }
   }
 </style>

@@ -177,10 +177,6 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
   .summary {
     max-width: 44rem;
     resize: vertical;

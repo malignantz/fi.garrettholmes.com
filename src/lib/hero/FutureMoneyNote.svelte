@@ -33,7 +33,7 @@
   .future-note {
     margin: 10px 0 8px;
     padding: 8px 12px;
-    border-left: 3px solid var(--bad);
+    border-radius: var(--radius);
     background: var(--bad-wash);
     font-size: 0.95rem;
   }

@@ -29,9 +29,15 @@
 
 <style>
   .site-footer {
-    border-top: 2px solid var(--ink);
+    /* The ground at the reader's feet: nearest, so darkest. */
+    --ink: #eef5f7;
+    --muted: #bdd0da;
+    --line: #8fa9b6;
+    --focus: #a8d2ff;
+    background: var(--foot);
+    color: var(--ink);
     margin-top: 3rem;
-    padding: 1.5rem 0 3rem;
+    padding: 2rem 0 3rem;
     font-size: 0.95rem;
   }
   .footer-inner p {

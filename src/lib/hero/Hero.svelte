@@ -143,7 +143,7 @@
 
 <style>
   .answer {
-    padding-top: 24px;
+    padding-top: 26px;
   }
   .answers {
     display: grid;
@@ -151,12 +151,11 @@
   }
   h1,
   h2 {
-    font-family: var(--sans);
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0;
+    font-size: 1.05rem;
+    font-weight: 620;
+    font-stretch: 100%;
+    letter-spacing: -0.005em;
     line-height: 1.4;
-    color: var(--muted);
     margin: 0;
   }
   p {
@@ -164,25 +163,28 @@
   }
   .big {
     margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(2.5rem, 2rem + 2vw, 3.4rem);
-    font-weight: 600;
-    font-variation-settings: 'opsz' 144;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    font-family: var(--display);
+    /* Broad figures, low and wide like the view. */
+    font-size: clamp(2.3rem, 1.8rem + 2vw, 3.3rem);
+    font-weight: 720;
+    font-stretch: 114%;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
     white-space: nowrap;
   }
   .tested .big {
-    font-size: clamp(3.9rem, 2.9rem + 4vw, 5.5rem);
+    font-size: clamp(3.3rem, 2.2rem + 4.4vw, 5.6rem);
     line-height: 1;
   }
   .tested .big small {
     font-size: 0.3em;
+    font-stretch: 100%;
+    font-weight: 620;
     letter-spacing: 0;
   }
   .verdict {
     margin: 2px 0 0;
-    font-size: 1.05rem;
+    font-size: 1.12rem;
   }
   .bad {
     color: var(--bad);
@@ -217,20 +219,25 @@
   }
   .split-bar {
     display: flex;
-    height: 12px;
-    background: var(--rule);
+    gap: 2px;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
     margin: 6px 0 8px;
   }
   /* The other strategies have no split; the space stays so that nothing below moves. */
   .split-bar.off {
     visibility: hidden;
   }
+  .split-base,
+  .split-bonus {
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28);
+  }
   .split-base {
     background: var(--base);
   }
   .split-bonus {
     background: var(--bonus);
-    border-left: 2px solid var(--paper);
   }
   .detail {
     margin: 14px 0 6px;
@@ -245,12 +252,13 @@
   }
   .hero-status {
     margin: 10px 0 0;
-    padding-left: 12px;
-    border-left: 3px solid var(--base);
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    background: var(--base-wash);
     font-size: 0.95rem;
   }
   .hero-status-alert {
-    border-left-color: var(--bad);
+    background: var(--bad-wash);
   }
   @media (max-width: 359px) {
     /* The count and the failures take two lines here. */
@@ -281,8 +289,9 @@
     left: 0;
     right: 0;
     z-index: 50;
-    background: var(--paper);
-    border-top: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -1px 2px rgba(10, 30, 42, 0.16), 0 -12px 28px -8px rgba(10, 30, 42, 0.4);
     transform: translateY(110%);
     transition: transform 0.18s ease;
     visibility: hidden;
@@ -299,9 +308,11 @@
     padding-bottom: 8px;
   }
   .pinned-number {
-    font-family: var(--serif);
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-stretch: 106%;
+    letter-spacing: -0.03em;
     white-space: nowrap;
   }
   .pinned-number small {

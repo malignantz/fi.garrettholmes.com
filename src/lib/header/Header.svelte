@@ -34,9 +34,6 @@
 </header>
 
 <style>
-  .site-header {
-    border-bottom: 1px solid var(--rule);
-  }
   .header-inner {
     display: flex;
     flex-wrap: wrap;
@@ -46,12 +43,12 @@
     padding-bottom: 10px;
   }
   .brand {
-    font-family: var(--serif);
-    font-weight: 650;
-    font-size: 1.3rem;
-    font-variation-settings: 'opsz' 36;
+    font-family: var(--display);
+    font-weight: 740;
+    font-stretch: 112%;
+    font-size: 1.15rem;
     text-decoration: none;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -60,7 +57,7 @@
   .header-links {
     display: flex;
     align-items: center;
-    gap: 4px 14px;
+    gap: 4px 6px;
     flex-wrap: wrap;
   }
   .header-links :global(.header-button) {
@@ -68,18 +65,24 @@
     align-items: center;
     gap: 0.35em;
     min-height: 44px;
-    padding: 0 2px;
-    border: 0;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 14px;
     background: none;
     cursor: pointer;
     font-size: 0.92rem;
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 0.2em;
-  }
-  .header-links :global([aria-current]) {
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
+  }
+  .header-links :global(a.header-button:hover) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+  /* You are here: the place is pressed into the page. */
+  .header-links :global([aria-current]) {
+    background: color-mix(in srgb, var(--crest) 24%, transparent);
+    box-shadow: var(--sink);
   }
   .plans-slot {
     display: inline-flex;

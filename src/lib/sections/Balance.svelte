@@ -137,7 +137,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
     gap: 12px 20px;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--line);
     padding-top: 10px;
     margin-bottom: 0.75rem;
   }

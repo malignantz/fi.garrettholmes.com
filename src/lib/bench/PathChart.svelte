@@ -18,14 +18,16 @@
     /** Base under bonus; otherwise each bar is one plain amount. */
     split: boolean;
     top: number;
+    /** Spending of all full start years by age: the 90th, 50th and 10th percentile, far to near. */
+    hills: { far: number[]; mid: number[]; near: number[] } | null;
     label: string;
     index: number | null;
     describedby: string;
   }
-  let { line, horizon, startAge, floor, split, top, label, index = $bindable(null), describedby }: Props = $props();
+  let { line, horizon, startAge, floor, split, top, hills, label, index = $bindable(null), describedby }: Props = $props();
 
   let w = $state(0);
-  const height = $derived(w < 560 ? 220 : 270);
+  const height = $derived(w < 560 ? 220 : 280);
   const m = $derived({ t: 14, r: 2, b: 26, l: w < 560 ? 44 : 50 });
   const n = $derived(line.spend.length);
   const slot = $derived((w - m.l - m.r) / Math.max(1, horizon));
@@ -35,6 +37,15 @@
   const ticksY = $derived(zeroTicks(top, 4).filter((t) => t <= top));
   const ticksX = $derived(wholeTicks(startAge, startAge + horizon - 1, Math.min(8, ticksFor(w - m.l - m.r, 44))));
   const failed = $derived(new Set(line.failed));
+  const uid = $props.id();
+  /** A ridge through the middle of each year, level to the edges of the first and last one. */
+  const crest = (v: readonly number[]): string =>
+    v.length ? `M${m.l},${y(v[0])}${v.map((s, i) => `L${cx[i]},${y(s)}`).join('')}L${w - m.r},${y(v[v.length - 1])}` : '';
+  const ridges = $derived(
+    hills && hills.near.length === horizon ? ([['far', hills.far], ['mid', hills.mid], ['near', hills.near]] as const).map(([at, v]) => ({ at, d: crest(v) })) : [],
+  );
+  /** The bars as one outline, so that the ridges behind them can be traced over them in a light line. */
+  const inFront = $derived(line.spend.slice(0, horizon).map((s, i) => `M${cx[i] - bw / 2},${y(0)}V${y(Math.min(Math.max(0, s), top))}h${bw}V${y(0)}Z`).join(''));
   const sel = $derived(index !== null && index < n ? index : null);
 </script>
 
@@ -52,7 +63,22 @@
       onpointerleave={(e) => e.pointerType === 'mouse' && (index = null)}
       {@attach scrub(() => ({ xs: cx.slice(0, n), width: w, index: sel, set: (i) => (index = i) }))}
     >
+      <defs>
+        <clipPath id={`${uid}-frame`}><rect x={m.l} y={m.t - 6} width={Math.max(0, w - m.l - m.r)} height={y(0) - m.t + 6} /></clipPath>
+        <clipPath id={`${uid}-front`}><path d={inFront} /></clipPath>
+        {#each ridges as r (r.at)}
+          <linearGradient id={`${uid}-${r.at}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={m.t} y2={y(0)}>
+            <stop offset="0" class={`hill-${r.at}`} /><stop offset="1" class={`hill-${r.at} haze`} />
+          </linearGradient>
+        {/each}
+      </defs>
       <rect class="hit" width={w} {height} />
+      <g clip-path={`url(#${uid}-frame)`}>
+        {#each ridges as r (r.at)}
+          <path d={`${r.d}V${y(0)}H${m.l}Z`} fill={`url(#${uid}-${r.at})`} />
+          <path class="crest" d={r.d} />
+        {/each}
+      </g>
       <g class="grid">
         {#each ticksY as t (t)}
           <line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} class={{ zero: t === 0 }} />
@@ -62,7 +88,7 @@
           <text x={cx[t - startAge]} y={height - 6} text-anchor="middle">{t}</text>
         {/each}
       </g>
-      <g class={{ dimmed: sel !== null }}>
+      <g>
         {#each { length: horizon } as _, i (i)}
           {const paid = $derived(i < n ? Math.max(0, line.spend[i]) : 0)}
           {const shown = $derived(Math.min(paid, top))}
@@ -74,6 +100,9 @@
             {#if failed.has(i)}<text class="mark-bad" x={cx[i]} y={y(shown) - 3} text-anchor="middle">×</text>{/if}
           </g>
         {/each}
+      </g>
+      <g clip-path={`url(#${uid}-front)`}>
+        {#each ridges as r (r.at)}<path class="traced" d={r.d} />{/each}
       </g>
       {#if n < horizon}
         <text class="ended" x={w - m.r - 4} y={m.t + 12} text-anchor="end">No data after {line.startYear + n - 1}</text>
@@ -119,8 +148,36 @@
   .b-bad {
     fill: var(--bad);
   }
-  .dimmed > g:not(.on) {
-    opacity: 0.55;
+  .hill-far {
+    stop-color: var(--hill-far);
+  }
+  .hill-mid {
+    stop-color: var(--hill-mid);
+  }
+  .hill-near {
+    stop-color: var(--hill-near);
+  }
+  /* Haze settles in the valleys: each hill fades a little towards its foot. */
+  .haze {
+    stop-color: color-mix(in srgb, var(--haze-of, var(--hill-far)) 60%, var(--paper));
+  }
+  .hill-mid.haze {
+    --haze-of: var(--hill-mid);
+  }
+  .hill-near.haze {
+    --haze-of: var(--hill-near);
+  }
+  .crest {
+    fill: none;
+    stroke: var(--crest);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .traced {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 1.25;
+    opacity: 0.5;
   }
   .cut {
     stroke: var(--paper);
@@ -129,8 +186,12 @@
   .grid line {
     stroke: var(--rule);
   }
+  .grid line {
+    opacity: 0.8;
+  }
   .grid line.zero {
-    stroke: var(--line);
+    opacity: 1;
+    stroke: var(--ink);
   }
   .grid text,
   .ended {
@@ -148,7 +209,8 @@
     stroke-dasharray: 6 4;
   }
   .sel {
-    fill: none;
+    fill: color-mix(in srgb, var(--surface) 22%, transparent);
     stroke: var(--ink);
+    stroke-width: 1.5;
   }
 </style>

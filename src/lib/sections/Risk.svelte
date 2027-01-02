@@ -209,7 +209,7 @@
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
     gap: 0 28px;
     margin: 0 0 1rem;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--line);
   }
   .fact {
     padding: 10px 0 12px;
@@ -223,7 +223,7 @@
     margin: 0;
   }
   .v {
-    font-family: var(--serif);
+    font-family: var(--display);
     font-size: 1.5rem;
     line-height: 1.25;
     font-variant-numeric: tabular-nums lining-nums;

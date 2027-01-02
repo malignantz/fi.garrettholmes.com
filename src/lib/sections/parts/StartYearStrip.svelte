@@ -151,7 +151,7 @@
     height: 34px;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 2px;
+    border-radius: 6px;
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums lining-nums;
     cursor: pointer;
@@ -160,8 +160,9 @@
   .cell.empty {
     background: none;
   }
-  .cell:hover {
+  .cell:not(.sample):hover {
     border-color: var(--ink);
+    box-shadow: var(--lift-high);
   }
   .cell.selected {
     outline: 2px solid var(--ink);

@@ -5,6 +5,7 @@
 <script lang="ts">
   import { app } from '../state/app.svelte';
   import { money } from '../format';
+  import { percentileSorted } from '../../engine/aggregates';
   import { plural } from '../charts/scale';
   import { results, showReplay } from '../sections/parts/shared.svelte';
   import IncomeNote from '../sections/parts/IncomeNote.svelte';
@@ -26,6 +27,14 @@
   // The last axis is remembered, so it changes only when the bars no longer suit it.
   let lastTop: number | null = null;
   const top = $derived((lastTop = axisTop(lines, floor, lastTop)));
+
+  /** What all full start years spent at each age, from the same run as the bars in front of them. */
+  const hills = $derived.by(() => {
+    const full = lines.filter((l) => !l.partial);
+    if (!bundle || !full.length) return null;
+    const byAge = Array.from({ length: bundle.horizon }, (_, i) => full.map((l) => l.spend[i] ?? 0).sort((a, b) => a - b));
+    return { far: byAge.map((v) => percentileSorted(v, 0.9)), mid: byAge.map((v) => percentileSorted(v, 0.5)), near: byAge.map((v) => percentileSorted(v, 0.1)) };
+  });
 
   const ranked = $derived(inOrder(lines, 'market'));
   let chosen = $state<StartOrder>('time');
@@ -87,6 +96,7 @@
         ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus' }] : []),
         ...(floor > 0 ? [{ kind: 'floor' as const, label: `Fixed costs ${money(floor)}` }] : []),
         ...(canFail ? [{ kind: 'bad' as const, label: floor > 0 ? '× Base not paid' : '× Not paid in full' }] : []),
+        { kind: 'hills' as const, label: 'Behind: all start years, 90th, 50th and 10th percentile' },
       ]}
     />
   </div>
@@ -95,7 +105,7 @@
 
   {#if line && bundle}
     <IncomeNote link />
-    <PathChart {line} horizon={bundle.horizon} {startAge} {floor} {split} {top} {label} bind:index describedby="stage-readout" />
+    <PathChart {line} horizon={bundle.horizon} {startAge} {floor} {split} {top} {hills} {label} bind:index describedby="stage-readout" />
     <p class="readout" id="stage-readout" aria-live={playing ? 'off' : 'polite'}>
       {#if sel !== null}
         <strong>Age {startAge + sel}</strong> ({line.startYear + sel}): would have spent <strong>{money(line.spend[sel], 100)}</strong>{#if split}, {money(line.base[sel], 100)} base and
@@ -108,7 +118,7 @@
       {/if}
     </p>
 
-    <div class="picker">
+    <div class="picker sheet">
       <div class="picker-head">
         <p class="picker-title"><strong>Pick a start year.</strong> <span class="muted">Taller bar = better market to retire into.</span></p>
         {#if ranked.length > 1}
@@ -142,9 +152,7 @@
 
 <style>
   .stage {
-    margin: 20px 0 36px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
+    margin: 22px 0 34px;
   }
   .stage-head {
     display: flex;
@@ -168,6 +176,15 @@
   .bad {
     color: var(--bad);
     font-weight: 600;
+  }
+  /* The start years lie on a near sheet of their own, at the foot of the picture. */
+  .picker {
+    padding: 14px 16px 16px;
+  }
+  @media (min-width: 720px) {
+    .picker {
+      padding: 14px 28px 18px;
+    }
   }
   .picker-head {
     display: flex;
@@ -201,8 +218,9 @@
   }
   .swatch {
     display: inline-block;
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
     margin-right: 6px;
     background: var(--base);
   }
@@ -231,6 +249,8 @@
     min-width: 44px;
     padding-inline: 0;
     justify-content: center;
+    font-size: 1.3rem;
+    line-height: 1;
   }
   .play {
     min-width: 5em;
@@ -242,7 +262,7 @@
   }
   @media (max-width: 719px) {
     .stage-head {
-      min-height: 80px;
+      min-height: 104px;
       align-content: flex-start;
     }
     .readout {

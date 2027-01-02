@@ -13,14 +13,14 @@
     lines: readonly PathLine[];
     order: StartOrder;
     floor: number;
-    /** Base and bonus: green bars. Any other strategy: the plain colour of the chart above. */
+    /** Base and bonus: blue. Any other strategy: the plain colour of the chart above. */
     split: boolean;
     year: number;
     onpick: (year: number) => void;
   }
   let { lines, order, floor, split, year, onpick }: Props = $props();
 
-  const H = 126;
+  const H = 134;
   const TOP = 8;
   const BASE = 100;
   const LABEL = 92;
@@ -38,7 +38,10 @@
   const highest = $derived(ranked[ranked.length - 1]?.levelRate ?? 0);
   const tall = (l: PathLine) => (l.partial || highest <= 0 ? PARTIAL : Math.max(3, ((BASE - TOP) * l.levelRate) / highest));
   const firstPartial = $derived(shown.findIndex((l) => l.partial));
-  const tagX = $derived(Math.min(w - 22, Math.max(22, xs[index] ?? 0)));
+  const tagX = $derived(Math.min(w - 32, Math.max(32, xs[index] ?? 0)));
+
+  /** The skyline over the start years: one level step a year, so each height reads exactly. */
+  const skyline = $derived(shown.length ? `M0,${BASE}${shown.map((l, i) => (l.partial ? '' : `V${BASE - tall(l)}H${slot * (i + 1)}`)).join('')}V${BASE}` : '');
 
   const ends = $derived.by(() => {
     if (ranked.length < 2 || w <= 0) return [];
@@ -56,7 +59,7 @@
       order === 'time'
         ? shown.flatMap((l, i) => (l.startYear % (w < 560 ? 40 : 20) === 0 ? [{ text: String(l.startYear), x: xs[i] }] : []))
         : [25, 50, 75].map((q) => ({ text: q === 50 ? 'Middle' : `${q}th percentile`, x: xs[Math.round((q / 100) * (shown.length - 1))] ?? 0 }));
-    return all.filter((t) => Math.abs(t.x - tagX) > 26 + t.text.length * 3.2);
+    return all.filter((t) => Math.abs(t.x - tagX) > 36 + t.text.length * 3.2);
   });
 
   const valueText = $derived.by(() => {
@@ -117,8 +120,9 @@
       {/if}
       {#each shown as l, i (l.startYear)}
         {const h = $derived(tall(l))}
-        <rect class={['h', outcome(l, floor), { plain: !split, faint: l.partial }]} x={slot * i} y={BASE - h} width={Math.max(1, slot - (slot > 3 ? 1 : 0.5))} height={h} />
+        <rect class={['h', outcome(l, floor), { plain: !split, faint: l.partial }]} x={slot * i} y={BASE - h} width={l.partial ? Math.max(1, slot - 1) : slot + 0.4} height={h} />
       {/each}
+      <path class="skyline" d={skyline} />
       {#each ends as e (e.word)}
         <path class="lead" d={`M${Math.abs(e.at - e.x) < LABEL / 2 ? e.x : e.at} 0V3H${e.x}V${Math.max(3, BASE - tall(e.line) - 1)}`} />
       {/each}
@@ -128,8 +132,13 @@
       {/each}
       {#if now}
         <line class="thumb" x1={xs[index]} x2={xs[index]} y1={BASE - tall(now)} y2={BASE + 6} />
-        <rect class="tag" x={tagX - 22} y={BASE + 5} width="44" height="20" rx="3" />
-        <text class="tag-text" x={tagX} y={BASE + 19.5} text-anchor="middle">{now.startYear}</text>
+        <circle class="cap" cx={xs[index]} cy={BASE - tall(now)} r="4.5" />
+        <g class="stone">
+          <rect class="under" x={tagX - 31} y={BASE + 7} width="62" height="27" rx="13.5" />
+          <rect class="tag" x={tagX - 31} y={BASE + 4} width="62" height="27" rx="13.5" />
+          <path class="grip" d={`M${tagX - 23} ${BASE + 13}v9M${tagX + 23} ${BASE + 13}v9`} />
+          <text class="tag-text" x={tagX} y={BASE + 22.5} text-anchor="middle">{now.startYear}</text>
+        </g>
       {/if}
     </svg>
   {/if}
@@ -170,11 +179,14 @@
     stroke: var(--muted);
   }
   .history {
-    min-height: 126px;
-    cursor: ew-resize;
+    min-height: 134px;
+    cursor: grab;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
+  }
+  .history:active {
+    cursor: grabbing;
   }
   .history:focus-visible {
     outline: 3px solid var(--focus);
@@ -199,6 +211,12 @@
   .faint {
     opacity: 0.45;
   }
+  .skyline {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
   .partial {
     fill: var(--wash);
   }
@@ -210,15 +228,46 @@
     fill: var(--muted);
   }
   .thumb {
-    stroke: var(--ink);
-    stroke-width: 2;
+    stroke: var(--surface);
+    stroke-width: 2.5;
+  }
+  .cap {
+    fill: var(--surface);
+    stroke: var(--near);
+    stroke-width: 2.5;
+  }
+  .under {
+    fill: var(--ink);
+    opacity: 0.22;
   }
   .tag {
-    fill: var(--ink);
+    fill: var(--near);
+    stroke: var(--near);
+  }
+  .grip {
+    stroke: var(--near-ink);
+    stroke-width: 1.5;
+    opacity: 0.6;
+  }
+  /* The handle lifts under the pointer and sits down while it is dragged. */
+  .tag,
+  .grip,
+  .tag-text {
+    transition: transform 0.12s ease;
+  }
+  .history:hover .tag,
+  .history:hover .grip,
+  .history:hover .tag-text {
+    transform: translateY(-1.5px);
+  }
+  .history:active .tag,
+  .history:active .grip,
+  .history:active .tag-text {
+    transform: translateY(2px);
   }
   .tag-text {
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 700;
-    fill: var(--paper);
+    fill: var(--near-ink);
   }
 </style>

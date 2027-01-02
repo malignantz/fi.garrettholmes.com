@@ -129,7 +129,7 @@
     margin-bottom: 0.4rem;
   }
   .intro {
-    font-family: var(--serif);
+    font-family: var(--display);
     font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
     line-height: 1.4;
     max-width: 34ch;
@@ -156,7 +156,7 @@
     margin-bottom: 0.6rem;
   }
   .figure {
-    font-family: var(--serif);
+    font-family: var(--display);
     font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.2rem);
     line-height: 1.1;
     margin: 0.5rem 0;

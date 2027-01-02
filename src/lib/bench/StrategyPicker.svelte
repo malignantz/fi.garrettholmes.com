@@ -23,34 +23,55 @@
 </p>
 
 <style>
+  /* One channel across the sheet, with the chosen strategy standing up in it. */
   .strategy {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
     margin: 0;
-    padding: 0;
-    border: 0;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--well);
+    box-shadow: var(--sink);
     min-width: 0;
   }
   label {
     position: relative;
-    display: inline-flex;
+    grid-column: span 2;
+    display: flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
+    justify-content: center;
+    min-height: 48px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
     cursor: pointer;
+    transition:
+      box-shadow 0.12s ease,
+      transform 0.12s ease;
   }
-  label:hover {
-    background: var(--wash);
+  label:nth-of-type(n + 4) {
+    grid-column: span 3;
+  }
+  label:hover:not(.checked) {
+    background: linear-gradient(var(--stone-top), var(--stone));
+    border-color: var(--line);
+    box-shadow: var(--lift-stone);
+  }
+  label:active {
+    transform: translateY(1px);
   }
   label.checked {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
+    background: linear-gradient(var(--near-top), var(--near));
+    border-color: var(--near);
+    box-shadow: var(--lift-near);
+    color: var(--near-ink);
+    font-weight: 700;
   }
   label:has(input:focus-visible) {
     outline: 3px solid var(--focus);
@@ -68,16 +89,19 @@
     color: var(--muted);
     max-width: none;
   }
-  @media (max-width: 559px) {
+  @media (max-width: 719px) {
     .line {
       min-height: 3.2em;
     }
+  }
+  @media (min-width: 720px) {
     .strategy {
-      gap: 6px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
-    label {
-      padding: 0 12px;
-      font-size: 0.95rem;
+    label,
+    label:nth-of-type(n + 4) {
+      grid-column: auto;
+      font-size: 1rem;
     }
   }
 </style>

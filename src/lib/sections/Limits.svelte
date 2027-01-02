@@ -274,6 +274,13 @@
     min-height: 44px;
     font-weight: 600;
   }
+  .limits summary::marker {
+    color: var(--crest);
+  }
+  .limits summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .limits p {
     margin: 0;
     padding: 0 0 12px 1.1em;

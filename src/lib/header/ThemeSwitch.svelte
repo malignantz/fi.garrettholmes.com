@@ -17,5 +17,37 @@
 </script>
 
 <button type="button" class="header-button theme-switch" onclick={next} aria-label={`Colours: ${names[choice]}. Change`}>
-  <span class="muted">Colours</span> {names[choice]}
+  <span class={['disc', choice]} aria-hidden="true"></span> <span class="word">Colours</span> {names[choice]}
 </button>
+
+<style>
+  .theme-switch {
+    background: linear-gradient(var(--stone-top), var(--stone));
+    border-color: var(--line);
+    box-shadow: var(--lift-stone);
+  }
+  .theme-switch:hover {
+    box-shadow: var(--lift-high);
+  }
+  .theme-switch:active {
+    background: var(--well);
+    box-shadow: var(--sink);
+  }
+  .word {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  /* Day, night, or half of each when the device decides. */
+  .disc {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+  }
+  .disc.dark {
+    background: var(--ink);
+  }
+  .disc.system {
+    background: linear-gradient(to right, transparent 50%, var(--ink) 50%);
+  }
+</style>

@@ -82,8 +82,6 @@
     font-family: var(--sans);
     font-size: 0.8rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--muted);
     margin: 0 0 0.5rem;
   }
@@ -134,7 +132,7 @@
     overflow-x: auto;
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-left: 3px solid var(--base);
+    border-radius: var(--radius);
     border-radius: var(--radius);
     padding: 12px 14px;
     margin: 0.75rem 0 1rem;
@@ -186,7 +184,7 @@
   }
   .m-doc :global(.m-callout) {
     max-width: var(--m-measure);
-    border-left: 3px solid var(--bad);
+    border-radius: var(--radius);
     background: var(--bad-wash);
     padding: 10px 14px;
     margin: 1rem 0;

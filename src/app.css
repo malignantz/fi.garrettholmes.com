@@ -1,15 +1,18 @@
 /*
- * Withdrawal Calculator: shared styles. Colour carries meaning and nothing else (docs/design/ui-brief.md):
- * pine is the base, amber the bonus, brick the bad case, slate the comparison rules.
+ * Withdrawal Calculator: shared styles (docs/design/ui-brief.md, "Look"). What is looked at is far off
+ * and what is touched is near. In the charts colour carries meaning and nothing else: lake blue is the
+ * base, lichen the bonus, red the bad case, campion the comparison rules, and grey-blue hills the range
+ * of all start years.
  */
 
 /* Fonts are bundled with the build (Latin subsets); no font service is ever contacted. */
 @font-face {
-  font-family: 'Fraunces';
+  font-family: 'Mona Sans';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  src: url('@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2') format('woff2-variations');
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
     U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
 }
@@ -26,31 +29,55 @@
 
 :root {
   color-scheme: light;
-  --paper: #f8f5ee;
-  --surface: #fffdf8;
-  --ink: #1c2320;
-  --muted: #5a635e;
-  --rule: #e2dcd0;
-  /* Input borders need 3:1 against the paper; the rule colour is too faint for that. */
-  --line: #7f8781;
-  --base: #1f5d4c;
-  --bonus: #bc8017;
-  --bad: #a5412d;
-  --compare: #56697f;
-  --focus: #1b6fd0;
-  --wash: rgba(28, 35, 32, 0.045);
-  --base-wash: rgba(31, 93, 76, 0.1);
-  --bad-wash: rgba(165, 65, 45, 0.08);
-  --bonus-wash: rgba(194, 132, 26, 0.12);
+  /* Distance: the sky overhead, the haze at the horizon, and the sheets that lie near the reader. */
+  --sky: #c9dbe6;
+  --paper: #eaf1f4;
+  --surface: #fbfdfd;
+  --ink: #142833;
+  --muted: #47606d;
+  --rule: #d3dfe5;
+  /* Control edges need 3:1 against the haze and the sheets; the rule colour is too faint for that. */
+  --line: #6d8796;
+  /* Nearest of all: a chosen control, and the filled part of a slider. */
+  --foot: #1b3f50;
+  --near: #1b3f50;
+  --near-top: #2f5d72;
+  --near-ink: #f7fbfc;
+  /* A raised stone, and a hollow in the sheet. */
+  --stone-top: #ffffff;
+  --stone: #e6eff3;
+  --well: #e3ecf0;
+  /* Hills: the range of all start years, paler the further off. */
+  --hill-far: #d6e3ea;
+  --hill-mid: #bed0da;
+  --hill-near: #a2b9c5;
+  --crest: #64808f;
+  --base: #17587a;
+  --bonus: #7c8b12;
+  --bad: #b2352c;
+  --compare: #7a4f82;
+  --focus: #0b62c9;
+  --wash: rgba(23, 66, 88, 0.06);
+  --base-wash: rgba(23, 88, 122, 0.1);
+  --bad-wash: rgba(178, 53, 44, 0.09);
+  --bonus-wash: rgba(124, 139, 18, 0.15);
   /* Start-year strip, "85% to 100%" cells: chosen so the digits pass 4.5:1 in each theme. */
-  --strip-high-bg: color-mix(in srgb, var(--base) 60%, var(--surface));
+  --strip-high-bg: color-mix(in srgb, var(--base) 45%, var(--surface));
   --strip-high-ink: var(--ink);
+  /* One light, from above: a lit upper edge and a shadow that falls further the nearer a thing is. */
+  --lit: rgba(255, 255, 255, 0.95);
+  --lift-stone: inset 0 1px 0 var(--lit), 0 1px 1px rgba(20, 54, 72, 0.16), 0 3px 5px -1px rgba(20, 54, 72, 0.2);
+  --lift-high: inset 0 1px 0 var(--lit), 0 2px 2px rgba(20, 54, 72, 0.14), 0 7px 12px -3px rgba(20, 54, 72, 0.3);
+  --lift-near: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(12, 38, 52, 0.35), 0 5px 10px -3px rgba(12, 38, 52, 0.45);
+  --lift-sheet: inset 0 1px 0 var(--lit), 0 1px 2px rgba(20, 54, 72, 0.12), 0 18px 32px -18px rgba(20, 54, 72, 0.38);
+  --lift-over: inset 0 1px 0 var(--lit), 0 2px 6px rgba(20, 54, 72, 0.16), 0 28px 60px -16px rgba(20, 54, 72, 0.5);
+  --sink: inset 0 1px 3px rgba(20, 54, 72, 0.32), 0 1px 0 var(--lit);
 
-  --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --display: 'Mona Sans', 'Atkinson Next', 'Segoe UI', system-ui, sans-serif;
   --sans: 'Atkinson Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --measure: 68ch;
   --gutter: 16px;
-  --radius: 3px;
+  --radius: 10px;
   --thumb: 22px;
   --step: 8px;
 }
@@ -58,44 +85,84 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #131715;
-    --surface: #1a201d;
-    --ink: #ebe7df;
-    --muted: #a3aba5;
-    --rule: #2c3430;
-    --line: #6f7873;
-    --base: #5dbb9d;
-    --bonus: #e4b351;
-    --bad: #e58a73;
-    --compare: #9db0c7;
-    --focus: #7db4ff;
-    --wash: rgba(235, 231, 223, 0.05);
-    --base-wash: rgba(93, 187, 157, 0.12);
-    --bad-wash: rgba(229, 138, 115, 0.1);
-    --bonus-wash: rgba(228, 179, 81, 0.12);
-  --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
-  --strip-high-ink: var(--paper);
+    /* The same view at blue hour: the last light is at the horizon and the near ridges are darkest. */
+    --sky: #0f1c28;
+    --paper: #1d2f3d;
+    --surface: #283d4c;
+    --ink: #edf4f6;
+    --muted: #b0c3cd;
+    --rule: #3b5160;
+    --line: #839aa7;
+    --foot: #0f1c28;
+  --near: #bcd3de;
+    --near-top: #e4f0f5;
+    --near-ink: #10222e;
+    --stone-top: #456073;
+    --stone: #344c5c;
+    --well: #182834;
+    --hill-far: #2e4657;
+    --hill-mid: #263b4a;
+    --hill-near: #172733;
+    --crest: #7e99a8;
+    --base: #6cb9dc;
+    --bonus: #c9cf62;
+    --bad: #f5988a;
+    --compare: #cbaad6;
+    --focus: #8fc4ff;
+    --wash: rgba(214, 234, 244, 0.07);
+    --base-wash: rgba(108, 185, 220, 0.14);
+    --bad-wash: rgba(245, 152, 138, 0.13);
+    --bonus-wash: rgba(201, 207, 98, 0.13);
+    --strip-high-bg: color-mix(in srgb, var(--base) 78%, var(--surface));
+    --strip-high-ink: #10222e;
+    --lit: rgba(222, 240, 250, 0.2);
+    --lift-stone: inset 0 1px 0 var(--lit), 0 1px 1px rgba(4, 12, 19, 0.5), 0 3px 6px -1px rgba(4, 12, 19, 0.45);
+    --lift-high: inset 0 1px 0 rgba(222, 240, 250, 0.3), 0 2px 2px rgba(4, 12, 19, 0.5), 0 8px 14px -3px rgba(4, 12, 19, 0.6);
+    --lift-near: inset 0 1px 0 #fff, 0 1px 2px rgba(4, 12, 19, 0.6), 0 5px 11px -3px rgba(4, 12, 19, 0.7);
+    --lift-sheet: inset 0 1px 0 rgba(222, 240, 250, 0.13), 0 1px 2px rgba(4, 12, 19, 0.4), 0 20px 34px -18px rgba(4, 12, 19, 0.75);
+    --lift-over: inset 0 1px 0 var(--lit), 0 2px 8px rgba(4, 12, 19, 0.5), 0 28px 60px -14px rgba(4, 12, 19, 0.85);
+    --sink: inset 0 1px 3px rgba(4, 12, 19, 0.65), 0 1px 0 rgba(222, 240, 250, 0.1);
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #131715;
-  --surface: #1a201d;
-  --ink: #ebe7df;
-  --muted: #a3aba5;
-  --rule: #2c3430;
-  --line: #6f7873;
-  --base: #5dbb9d;
-  --bonus: #e4b351;
-  --bad: #e58a73;
-  --compare: #9db0c7;
-  --focus: #7db4ff;
-  --wash: rgba(235, 231, 223, 0.05);
-  --base-wash: rgba(93, 187, 157, 0.12);
-  --bad-wash: rgba(229, 138, 115, 0.1);
-  --bonus-wash: rgba(228, 179, 81, 0.12);
-  --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
-  --strip-high-ink: var(--paper);
+  /* The same view at blue hour: the last light is at the horizon and the near ridges are darkest. */
+  --sky: #0f1c28;
+  --paper: #1d2f3d;
+  --surface: #283d4c;
+  --ink: #edf4f6;
+  --muted: #b0c3cd;
+  --rule: #3b5160;
+  --line: #839aa7;
+  --foot: #0f1c28;
+  --near: #bcd3de;
+  --near-top: #e4f0f5;
+  --near-ink: #10222e;
+  --stone-top: #456073;
+  --stone: #344c5c;
+  --well: #182834;
+  --hill-far: #2e4657;
+  --hill-mid: #263b4a;
+  --hill-near: #172733;
+  --crest: #7e99a8;
+  --base: #6cb9dc;
+  --bonus: #c9cf62;
+  --bad: #f5988a;
+  --compare: #cbaad6;
+  --focus: #8fc4ff;
+  --wash: rgba(214, 234, 244, 0.07);
+  --base-wash: rgba(108, 185, 220, 0.14);
+  --bad-wash: rgba(245, 152, 138, 0.13);
+  --bonus-wash: rgba(201, 207, 98, 0.13);
+  --strip-high-bg: color-mix(in srgb, var(--base) 78%, var(--surface));
+  --strip-high-ink: #10222e;
+  --lit: rgba(222, 240, 250, 0.2);
+  --lift-stone: inset 0 1px 0 var(--lit), 0 1px 1px rgba(4, 12, 19, 0.5), 0 3px 6px -1px rgba(4, 12, 19, 0.45);
+  --lift-high: inset 0 1px 0 rgba(222, 240, 250, 0.3), 0 2px 2px rgba(4, 12, 19, 0.5), 0 8px 14px -3px rgba(4, 12, 19, 0.6);
+  --lift-near: inset 0 1px 0 #fff, 0 1px 2px rgba(4, 12, 19, 0.6), 0 5px 11px -3px rgba(4, 12, 19, 0.7);
+  --lift-sheet: inset 0 1px 0 rgba(222, 240, 250, 0.13), 0 1px 2px rgba(4, 12, 19, 0.4), 0 20px 34px -18px rgba(4, 12, 19, 0.75);
+  --lift-over: inset 0 1px 0 var(--lit), 0 2px 8px rgba(4, 12, 19, 0.5), 0 28px 60px -14px rgba(4, 12, 19, 0.85);
+  --sink: inset 0 1px 3px rgba(4, 12, 19, 0.65), 0 1px 0 rgba(222, 240, 250, 0.1);
 }
 
 *,
@@ -112,7 +179,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* The sky: deepest overhead, palest at the horizon, where the picture stands. */
+  background: linear-gradient(var(--sky), var(--paper) 1100px) var(--paper) no-repeat;
   color: var(--ink);
   font-family: var(--sans);
   font-size: 17px;
@@ -135,19 +203,19 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--serif);
-  font-weight: 560;
+  font-family: var(--display);
+  font-weight: 680;
+  font-stretch: 108%;
   line-height: 1.2;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
 }
 h2 {
-  font-size: 1.6rem;
-  font-variation-settings: 'opsz' 48;
+  font-size: 1.5rem;
 }
 h3 {
-  font-size: 1.2rem;
+  font-size: 1.12rem;
 }
 p {
   margin: 0 0 0.75em;
@@ -186,7 +254,6 @@ hr {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 2px;
 }
 
 .sr-only {
@@ -226,6 +293,13 @@ hr {
   padding: 0 var(--gutter);
 }
 
+/* A sheet lies near the reader and holds the things to touch; the scene behind it does not. */
+.sheet {
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--lift-sheet);
+}
+
 /* ---------------------------------------------------------------------------------------- */
 /* Buttons and links that act                                                                */
 /* ---------------------------------------------------------------------------------------- */
@@ -234,22 +308,53 @@ button {
   font: inherit;
   color: inherit;
 }
+/* A raised stone: lit from above, it lifts a little under the pointer and sinks when pressed. */
 .button {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: 14px;
+  background: linear-gradient(var(--stone-top), var(--stone));
+  box-shadow: var(--lift-stone);
   color: var(--ink);
   cursor: pointer;
   font-size: 0.95rem;
+  font-weight: 600;
   text-decoration: none;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 .button:hover {
-  background: var(--wash);
+  box-shadow: var(--lift-high);
+  transform: translateY(-1px);
+}
+.button:active,
+.button[aria-pressed='true'] {
+  background: var(--well);
+  box-shadow: var(--sink);
+  transform: translateY(1px);
+}
+.button.primary {
+  background: linear-gradient(var(--near-top), var(--near));
+  border-color: var(--near);
+  box-shadow: var(--lift-near);
+  color: var(--near-ink);
+}
+.button.primary:active {
+  background: var(--near);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+.button:disabled {
+  background: none;
+  border: 1px dashed var(--line);
+  box-shadow: none;
+  color: var(--muted);
+  transform: none;
+  cursor: default;
 }
 .link-button {
   background: none;
@@ -266,6 +371,7 @@ button {
 }
 .link-button:hover {
   text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
 }
 
 /* ---------------------------------------------------------------------------------------- */
@@ -307,16 +413,31 @@ fieldset.field > .field-head legend {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--well);
+  box-shadow: var(--sink);
   color: var(--ink);
   font: inherit;
   font-size: 1rem;
+  transition: background 0.12s ease;
+}
+/* An amount is cut into the sheet; while it is being typed the hollow fills with light. */
+.text-input:hover,
+.text-input:focus {
+  background: var(--stone-top);
+}
+select.text-input {
+  background: linear-gradient(var(--stone-top), var(--stone));
+  box-shadow: var(--lift-stone);
+  cursor: pointer;
 }
 .text-input[aria-invalid='true'] {
   border-color: var(--bad);
 }
 .text-input:disabled {
-  opacity: 0.6;
+  background: none;
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--muted);
 }
 .field-msg {
   margin: 4px 0 0;
@@ -371,19 +492,24 @@ fieldset.field > .field-head legend {
 .hint-toggle span {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--muted);
-  background: var(--surface);
+  color: var(--ink);
+  background: linear-gradient(var(--stone-top), var(--stone));
+  box-shadow: var(--lift-stone);
+}
+.hint-toggle:hover span {
+  box-shadow: var(--lift-high);
 }
 .hint-toggle[aria-expanded='true'] span {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: var(--near);
+  box-shadow: none;
+  color: var(--near-ink);
+  border-color: var(--near);
 }
 /* Switch */
 .switch-row {
@@ -407,29 +533,40 @@ fieldset.field > .field-head legend {
 .switch-track {
   flex: none;
   position: relative;
-  width: 40px;
-  height: 24px;
+  width: 50px;
+  height: 28px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  border-radius: 14px;
+  background: var(--well);
+  box-shadow: var(--sink);
+  transition: background 0.15s ease;
 }
 .switch-thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
+  top: 1px;
+  left: 1px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--muted);
+  background: linear-gradient(var(--stone-top), var(--stone));
+  box-shadow: var(--lift-stone);
   transition: transform 0.15s ease;
 }
+.switch:hover .switch-thumb {
+  box-shadow: var(--lift-high);
+}
 .switch[aria-checked='true'] .switch-track {
-  background: var(--base);
-  border-color: var(--base);
+  background: var(--near);
+  border-color: var(--near);
 }
 .switch[aria-checked='true'] .switch-thumb {
-  transform: translateX(16px);
-  background: var(--surface);
+  transform: translateX(22px);
+  border-color: transparent;
+}
+.switch:disabled {
+  color: var(--muted);
+  cursor: default;
 }
 .switch-label {
   font-weight: 600;
@@ -443,17 +580,19 @@ fieldset.field > .field-head legend {
   min-width: 2em;
 }
 .switch-field .hint {
-  margin-left: 52px;
+  margin-left: 62px;
 }
 
-/* Segmented control */
+/* Segmented control: a channel cut in the sheet, with one stone lying in it. */
 .segmented {
   display: flex;
+  gap: 3px;
   margin-top: 4px;
+  padding: 3px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
+  border-radius: 14px;
+  background: var(--well);
+  box-shadow: var(--sink);
   clear: both;
 }
 .seg-option {
@@ -462,34 +601,122 @@ fieldset.field > .field-head legend {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   text-align: center;
   cursor: pointer;
   font-size: 0.95rem;
   line-height: 1.2;
 }
-.seg-option + .seg-option {
-  border-left: 1px solid var(--line);
+.seg-option:hover:not(.checked) {
+  background: var(--wash);
 }
 .seg-option input {
   position: absolute;
   opacity: 0;
-  inset: 0;
+  inset: -4px 0;
   margin: 0;
   cursor: pointer;
 }
 .seg-option.checked {
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 600;
+  background: linear-gradient(var(--stone-top), var(--stone));
+  border-color: var(--line);
+  box-shadow: var(--lift-stone);
+  font-weight: 700;
 }
 .seg-option:has(input:focus-visible) {
   outline: 3px solid var(--focus);
-  outline-offset: -3px;
+  outline-offset: 1px;
 }
 .segmented.small .seg-option {
   font-size: 0.875rem;
+}
+
+/*
+ * Every slider: a channel in the sheet, filled up to the stone that rides in it. A component that knows
+ * the value sets --fill (0 to 1); the filled part ends under the middle of the stone.
+ */
+input[type='range'] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  --end: calc(var(--fill, 0) * (100% - 32px) + 16px);
+  --channel: linear-gradient(to right, var(--near) var(--end), transparent var(--end)), var(--well);
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--channel);
+  box-shadow: var(--sink);
+}
+input[type='range']::-moz-range-track {
+  box-sizing: border-box;
+  height: 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--channel);
+  box-shadow: var(--sink);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  margin-top: -10px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--near) 4px, transparent 4.8px),
+    linear-gradient(var(--stone-top), var(--stone));
+  box-shadow: var(--lift-high);
+}
+input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--near) 4px, transparent 4.8px),
+    linear-gradient(var(--stone-top), var(--stone));
+  box-shadow: var(--lift-high);
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  border-color: var(--near);
+  background:
+    radial-gradient(circle, var(--near) 6px, transparent 6.8px),
+    linear-gradient(var(--stone-top), var(--stone));
+}
+input[type='range']:hover::-moz-range-thumb {
+  border-color: var(--near);
+  background:
+    radial-gradient(circle, var(--near) 6px, transparent 6.8px),
+    linear-gradient(var(--stone-top), var(--stone));
+}
+/* Pressed, the stone sits down in its channel. */
+input[type='range']:active::-webkit-slider-thumb {
+  background:
+    radial-gradient(circle, var(--near) 8px, transparent 8.8px),
+    var(--stone);
+  box-shadow: var(--lift-stone);
+}
+input[type='range']:active::-moz-range-thumb {
+  background:
+    radial-gradient(circle, var(--near) 8px, transparent 8.8px),
+    var(--stone);
+  box-shadow: var(--lift-stone);
+}
+input[type='range']:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+  border-radius: 16px;
 }
 
 /* Slider with its number field */
@@ -501,16 +728,10 @@ fieldset.field > .field-head legend {
 }
 .slider-track {
   position: relative;
-  padding: 10px 0 34px;
+  padding: 6px 0 34px;
 }
 .slider-track input[type='range'] {
-  display: block;
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  accent-color: var(--base);
-  background: transparent;
-  cursor: pointer;
+  height: 32px;
 }
 .slider-mark {
   position: absolute;
@@ -576,7 +797,7 @@ fieldset.field > .field-head legend {
   list-style: none;
   cursor: pointer;
   position: relative;
-  padding: 10px 32px 10px 0;
+  padding: 10px 42px 10px 0;
   min-height: 48px;
   line-height: 1.4;
 }
@@ -586,18 +807,37 @@ fieldset.field > .field-head legend {
 .group > summary::after {
   content: '';
   position: absolute;
-  right: 8px;
-  top: 19px;
+  right: 11px;
+  top: 21px;
   width: 8px;
   height: 8px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
   transform: rotate(45deg);
   transition: transform 0.15s ease;
 }
+.group > summary::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: linear-gradient(var(--stone-top), var(--stone));
+  box-shadow: var(--lift-stone);
+}
+.group > summary:hover::before {
+  box-shadow: var(--lift-high);
+}
+.group[open] > summary::before {
+  background: var(--well);
+  box-shadow: var(--sink);
+}
 .group[open] > summary::after {
   transform: rotate(-135deg);
-  top: 23px;
+  top: 25px;
 }
 .group > summary:hover .group-label {
   text-decoration: underline;
@@ -622,11 +862,10 @@ fieldset.field > .field-head legend {
 }
 .subhead {
   font-family: var(--sans);
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-stretch: normal;
+  letter-spacing: 0;
   margin: 1.25rem 0 0.5rem;
 }
 .rows-list {
@@ -635,7 +874,7 @@ fieldset.field > .field-head legend {
   padding: 0;
 }
 .row-card {
-  border-top: 1px dashed var(--line);
+  border-top: 1px solid var(--rule);
   padding: 12px 0 4px;
 }
 .row-card-head {
@@ -659,7 +898,8 @@ fieldset.field > .field-head legend {
   gap: 12px;
   align-items: flex-start;
   justify-content: space-between;
-  border-left: 3px solid var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   background: var(--wash);
   padding: 10px 14px;
   margin: 0 0 1rem;
@@ -669,11 +909,11 @@ fieldset.field > .field-head legend {
   margin: 0;
 }
 .notice-caution {
-  border-left-color: var(--bonus);
+  border-color: var(--bonus);
   background: var(--bonus-wash);
 }
 .notice-bad {
-  border-left-color: var(--bad);
+  border-color: var(--bad);
   background: var(--bad-wash);
 }
 .notice-close {
@@ -692,8 +932,11 @@ fieldset.field > .field-head legend {
   gap: 6px;
 }
 .figure-value {
-  font-family: var(--serif);
-  font-size: 1.5rem;
+  font-family: var(--display);
+  font-weight: 680;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+  font-size: 1.4rem;
   line-height: 1.2;
 }
 .figure-note {
@@ -704,7 +947,7 @@ fieldset.field > .field-head legend {
   display: inline-block;
   width: 0.8em;
   height: 0.8em;
-  border-radius: 1px;
+  border-radius: 3px;
   flex: none;
   vertical-align: -0.05em;
 }
@@ -738,8 +981,8 @@ fieldset.field > .field-head legend {
   margin-bottom: 1.25rem;
 }
 .placeholder {
-  border: 1px dashed var(--line);
   border-radius: var(--radius);
+  background: var(--wash);
   padding: 14px 16px;
   color: var(--muted);
   font-size: 0.9rem;
@@ -756,16 +999,62 @@ fieldset.field > .field-head legend {
 .fold-body > :last-child {
   margin-bottom: 0;
 }
+/* Folded away: a low stone with a pointer that turns down when it opens. */
 .data-table > summary,
 .fold > summary {
+  position: relative;
   cursor: pointer;
+  width: fit-content;
   min-height: 44px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  font-size: 0.9rem;
+  gap: 10px;
+  list-style: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.data-table > summary::-webkit-details-marker,
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.data-table > summary::before,
+.fold > summary::before {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: linear-gradient(var(--stone-top), var(--stone));
+  box-shadow: var(--lift-stone);
+}
+.data-table > summary::after,
+.fold > summary::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+.data-table[open] > summary::before,
+.fold[open] > summary::before {
+  background: var(--well);
+  box-shadow: var(--sink);
+}
+.data-table[open] > summary::after,
+.fold[open] > summary::after {
+  transform: translate(0.5px, -2px) rotate(45deg);
+}
+.data-table > summary:hover,
+.fold > summary:hover {
   text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
 }
 .table-scroll {
   overflow-x: auto;
@@ -820,16 +1109,33 @@ tbody tr:last-child > * {
   :root,
   :root[data-theme='dark'] {
     color-scheme: light;
+    --sky: #fff;
     --paper: #fff;
     --surface: #fff;
+    --stone-top: #fff;
+    --stone: #fff;
+    --well: #fff;
+    --near: #1b3f50;
+    --near-top: #1b3f50;
+    --near-ink: #fff;
+    --hill-far: #e3e9ec;
+    --hill-mid: #ccd6db;
+    --hill-near: #b2c0c8;
+    --crest: #64808f;
     --ink: #000;
     --muted: #444;
     --rule: #ccc;
     --line: #888;
-    --base: #1f5d4c;
-    --bonus: #bc8017;
-    --bad: #a5412d;
-    --compare: #56697f;
+    --base: #17587a;
+    --bonus: #7c8b12;
+    --bad: #b2352c;
+    --compare: #7a4f82;
+    --lift-stone: none;
+    --lift-high: none;
+    --lift-near: none;
+    --lift-sheet: none;
+    --lift-over: none;
+    --sink: none;
   }
   body {
     background: #fff;

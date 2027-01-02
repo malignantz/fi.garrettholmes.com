@@ -1,7 +1,7 @@
 <!-- A chart legend: each entry has a drawn sample (line style or swatch), never colour alone. -->
 <script lang="ts">
   export interface LegendItem {
-    kind: 'band' | 'median' | 'fixed' | 'compare' | 'context' | 'floor' | 'base' | 'bonus' | 'bad';
+    kind: 'band' | 'median' | 'fixed' | 'compare' | 'context' | 'floor' | 'base' | 'bonus' | 'bad' | 'hills';
     label: string;
   }
   let { items }: { items: LegendItem[] } = $props();
@@ -13,8 +13,10 @@
       <svg width="26" height="12" aria-hidden="true" class="sample">
         {#if it.kind === 'band'}
           <rect x="1" y="1" width="24" height="10" class="s-band" />
+        {:else if it.kind === 'hills'}
+          <path class="s-far" d="M1 11V4L9 1L25 3V11Z" /><path class="s-mid" d="M1 11V7L14 4L25 6V11Z" /><path class="s-near" d="M1 11V9L10 8L25 9V11Z" />
         {:else if it.kind === 'base' || it.kind === 'bonus' || it.kind === 'bad'}
-          <rect x="7" y="1" width="10" height="10" class={`s-${it.kind}`} />
+          <rect x="12" y="0" width="12" height="12" rx="3" class={`s-${it.kind}`} />
         {:else}
           <line x1="1" x2="25" y1="6" y2="6" class={`s-${it.kind}`} />
         {/if}
@@ -46,7 +48,22 @@
     transform: translateY(1px);
   }
   .s-band {
-    fill: color-mix(in srgb, var(--ink) 11%, transparent);
+    fill: color-mix(in srgb, var(--crest) 36%, transparent);
+  }
+  .s-far {
+    fill: var(--hill-far);
+  }
+  .s-mid {
+    fill: var(--hill-mid);
+  }
+  .s-near {
+    fill: var(--hill-near);
+  }
+  .s-far,
+  .s-mid,
+  .s-near {
+    stroke: var(--crest);
+    stroke-width: 0.8;
   }
   .s-median {
     stroke: var(--ink);

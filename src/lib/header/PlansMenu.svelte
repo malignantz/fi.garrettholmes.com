@@ -489,16 +489,22 @@
     gap: 0.45em;
     min-height: 44px;
     max-width: 62vw;
-    padding: 0 10px;
+    padding: 0 14px;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
+    border-radius: 14px;
+    background: linear-gradient(var(--stone-top), var(--stone));
+    box-shadow: var(--lift-stone);
     color: var(--ink);
     cursor: pointer;
     font-size: 0.92rem;
   }
   .plans-trigger:hover {
-    background: var(--wash);
+    box-shadow: var(--lift-high);
+  }
+  .plans-trigger:active,
+  .plans-trigger[aria-expanded='true'] {
+    background: var(--well);
+    box-shadow: var(--sink);
   }
   .plans-name {
     overflow: hidden;
@@ -533,9 +539,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 14px var(--gutter) 24px;
-    background: var(--paper);
+    background: var(--surface);
     color: var(--ink);
-    border-top: 2px solid var(--ink);
+    border-radius: 24px 24px 0 0;
+    box-shadow: var(--lift-over);
     text-align: left;
   }
   @media (min-width: 720px) {
@@ -550,9 +557,7 @@
       top: calc(100% + 6px);
       width: min(420px, 92vw);
       max-height: min(80vh, 760px);
-      border: 1px solid var(--line);
-      border-top: 2px solid var(--ink);
-      border-radius: var(--radius);
+      border-radius: 22px;
       padding: 14px 18px 18px;
     }
   }
@@ -583,7 +588,7 @@
     gap: 0 12px;
     padding: 4px 10px;
     margin: 0 0 10px;
-    border-left: 3px solid var(--base);
+    border-radius: var(--radius);
     background: var(--base-wash);
   }
   .group {
@@ -592,11 +597,10 @@
   }
   .group-title {
     font-family: var(--sans);
-    font-size: 0.8rem;
+    font-size: 0.95rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-stretch: 100%;
+    letter-spacing: 0;
     margin: 0 0 8px;
   }
   .actions,
@@ -610,16 +614,6 @@
     flex: 1 1 12rem;
     width: auto;
     margin: 0;
-  }
-  .button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .button.primary {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-    font-weight: 600;
   }
   .button.danger {
     border-color: var(--bad);
@@ -687,6 +681,7 @@
   .check input {
     width: 22px;
     height: 22px;
+    accent-color: var(--near);
     margin: 0;
     flex: none;
   }
@@ -706,10 +701,11 @@
     max-height: 100dvh;
     margin: auto;
     padding: 0;
-    border: 1px solid var(--line);
-    border-top: 2px solid var(--ink);
-    border-radius: var(--radius);
-    background: var(--paper);
+    border: 0;
+    border-radius: 22px;
+    box-shadow: var(--lift-over);
+    --paper: var(--surface);
+    background: var(--surface);
     color: var(--ink);
   }
   .compare-dialog::backdrop {

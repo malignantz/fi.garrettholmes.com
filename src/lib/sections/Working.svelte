@@ -237,7 +237,7 @@
     list-style: none;
     margin: 0 0 1rem;
     padding: 0;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--line);
     counter-reset: step;
   }
   .working li {

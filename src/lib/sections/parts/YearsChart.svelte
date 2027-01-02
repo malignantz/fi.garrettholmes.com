@@ -1,6 +1,6 @@
 <!--
   One strategy from every start year: for each, a bar from its lowest year up to its average year
-  (with a dot at the average), on a money axis from zero. A start year that fell short is brick with
+  (with a dot at the average), on a money axis from zero. A start year that fell short is red with
   a cross under the axis. The pointer and arrow keys move the readout; a click or Enter picks the year.
 -->
 <script lang="ts">

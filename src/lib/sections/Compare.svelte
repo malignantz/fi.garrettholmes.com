@@ -469,9 +469,11 @@
     font: inherit;
     font-weight: 400;
     color: var(--ink);
-    background: var(--surface);
+    background: linear-gradient(var(--stone-top), var(--stone));
+    box-shadow: var(--lift-stone);
+    cursor: pointer;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 12px;
   }
   .bad {
     color: var(--bad);
@@ -499,7 +501,7 @@
     list-style: none;
     padding: 0;
     margin: 0.25rem 0 0.75rem;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--line);
   }
   .rules li {
     padding: 8px 0;

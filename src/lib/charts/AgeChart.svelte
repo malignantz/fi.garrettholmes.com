@@ -1,6 +1,6 @@
 <!--
   Money by age: an optional 10th–90th percentile band, lines (median ink, "returns equal the
-  assumed rate" thin pine, comparison rule slate, rules in the background thin and faint), and the floor as a
+  assumed rate" thin base blue, comparison rule campion, rules in the background thin and faint), and the floor as a
   dashed ink line labelled on the chart. The y-axis starts at zero. Pointer, touch and the arrow
   keys move `index`; the parent shows the readout as plain text outside the SVG.
 -->
@@ -168,7 +168,7 @@
     stroke-linejoin: round;
   }
   .band {
-    fill: color-mix(in srgb, var(--ink) 11%, transparent);
+    fill: color-mix(in srgb, var(--crest) 36%, transparent);
   }
   .line {
     fill: none;

@@ -145,7 +145,7 @@
   .ss-panel {
     margin: 1rem 0 0.5rem;
     padding-top: 0.75rem;
-    border-top: 1px dashed var(--line);
+    border-top: 1px solid var(--rule);
   }
   .panel-head {
     font-family: var(--sans);
@@ -159,7 +159,7 @@
   .methods {
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--surface);
+    overflow: hidden;
     margin: 0 0 1rem;
     padding: 0;
     min-width: 0;
@@ -182,7 +182,7 @@
     width: 18px;
     height: 18px;
     flex: none;
-    accent-color: var(--ink);
+    accent-color: var(--near);
   }
   .method:has(input:focus-visible) {
     outline: 3px solid var(--focus);
@@ -192,8 +192,7 @@
     outline: none;
   }
   .method.checked {
-    background: var(--wash);
-    box-shadow: inset 3px 0 0 var(--ink);
+    background: var(--base-wash);
   }
   .method-text {
     display: flex;

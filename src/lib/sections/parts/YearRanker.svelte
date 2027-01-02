@@ -158,9 +158,11 @@
     padding: 0 10px;
     font: inherit;
     color: var(--ink);
-    background: var(--surface);
+    background: linear-gradient(var(--stone-top), var(--stone));
+    box-shadow: var(--lift-stone);
+    cursor: pointer;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 12px;
   }
   .note {
     margin: 0.5rem 0 0;
