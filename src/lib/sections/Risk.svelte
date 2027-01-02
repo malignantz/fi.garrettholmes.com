@@ -224,7 +224,9 @@
   }
   .v {
     font-family: var(--display);
-    font-size: 1.5rem;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    font-size: 1.4rem;
     line-height: 1.25;
     font-variant-numeric: tabular-nums lining-nums;
   }

@@ -134,7 +134,7 @@
   /* As tall as a dial with its note. */
   .no-dial {
     box-sizing: border-box;
-    min-height: 118px;
+    min-height: 126px;
     margin: 0;
     padding: 14px 0 0;
   }
@@ -158,5 +158,10 @@
   }
   .no-dial .link-button {
     margin-left: 8px;
+  }
+  @media (min-width: 720px) and (max-width: 1199px) {
+    .no-dial {
+      min-height: 136px;
+    }
   }
 </style>

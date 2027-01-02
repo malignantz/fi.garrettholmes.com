@@ -245,7 +245,7 @@
   .detail {
     margin: 10px 0 4px;
     /* Room for the longer wording, when some start years failed. */
-    min-height: 4lh;
+    min-height: 5lh;
   }
   .hero-caution {
     margin: 0;
@@ -283,6 +283,15 @@
     }
     .detail {
       min-height: 2lh;
+    }
+  }
+  @media (min-width: 720px) and (max-width: 1199px) {
+    .facts {
+      column-gap: 14px;
+      font-size: 0.94em;
+    }
+    .detail {
+      min-height: 3lh;
     }
   }
 

@@ -136,10 +136,13 @@
   }
   .big {
     font-family: var(--display);
-    font-size: 2rem;
+    font-weight: 700;
+    font-stretch: 108%;
+    letter-spacing: -0.03em;
+    font-size: 1.9rem;
     line-height: 1.2;
     margin: 0.25rem 0 0.25rem;
-    font-variant-numeric: tabular-nums lining-nums;
+    font-variant-numeric: proportional-nums lining-nums;
   }
   .caveat {
     color: var(--muted);

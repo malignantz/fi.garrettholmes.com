@@ -265,7 +265,8 @@
   }
   .dec-mid {
     font-family: var(--display);
-    font-size: 1.25rem;
+    font-weight: 680;
+    font-size: 1.15rem;
   }
   .dec-range {
     font-size: 0.8rem;

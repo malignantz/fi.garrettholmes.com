@@ -115,6 +115,19 @@
   .groups {
     padding-bottom: 20px;
   }
+  @media (max-width: 719px) {
+    .assumptions > summary {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      padding-block: 4px 8px;
+    }
+    .line {
+      line-height: 1.4;
+      font-size: 0.82rem;
+    }
+  }
   @media (min-width: 720px) {
     .assumptions {
       margin-inline: 16px;

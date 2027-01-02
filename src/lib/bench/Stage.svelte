@@ -98,6 +98,7 @@
 
   {#if line && bundle}
     <PathChart {line} horizon={bundle.horizon} {startAge} {floor} {split} {top} {hills} {label} bind:index describedby="stage-readout" />
+    <div class="picture-key">
     <Legend
       items={[
         ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus' }] : []),
@@ -106,6 +107,7 @@
         { kind: 'hills' as const, label: 'Behind: all start years, 90th, 50th and 10th percentile' },
       ]}
     />
+    </div>
     <p class="readout" id="stage-readout" aria-live={playing ? 'off' : 'polite'}>
       {#if sel !== null}
         <strong>Age {startAge + sel}</strong> ({line.startYear + sel}): would have spent <strong>{money(line.spend[sel], 100)}</strong>{#if split}, {money(line.base[sel], 100)} base and
@@ -179,7 +181,7 @@
   }
   /* The start years lie on a near sheet of their own, at the foot of the picture. */
   .picker {
-    padding: 14px 16px 16px;
+    padding: 12px 16px 8px;
   }
   @media (min-width: 720px) {
     .picker {
@@ -264,6 +266,9 @@
     .stage-head {
       min-height: 58px;
       align-content: flex-start;
+    }
+    .picture-key {
+      min-height: 72px;
     }
     .readout {
       min-height: 3lh;

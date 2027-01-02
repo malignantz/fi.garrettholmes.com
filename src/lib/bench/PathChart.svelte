@@ -27,7 +27,7 @@
   let { line, horizon, startAge, floor, split, top, hills, label, index = $bindable(null), describedby }: Props = $props();
 
   let w = $state(0);
-  const height = $derived(w < 560 ? 230 : 320);
+  const height = $derived(w < 560 ? 218 : 320);
   const m = $derived({ t: 14, r: 2, b: 26, l: w < 560 ? 44 : 50 });
   const n = $derived(line.spend.length);
   const slot = $derived((w - m.l - m.r) / Math.max(1, horizon));

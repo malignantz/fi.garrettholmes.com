@@ -102,7 +102,7 @@
     border: 1px solid var(--line);
     border-bottom: 0;
     border-radius: 14px 14px 0 0;
-    background: linear-gradient(var(--hill-far), var(--hill-mid));
+    background: linear-gradient(var(--tab-top), var(--tab));
     box-shadow: inset 0 1px 0 var(--lit);
     font-size: 0.95rem;
     font-weight: 600;
@@ -114,7 +114,7 @@
     margin-left: -1px;
   }
   .tabs button:hover {
-    background: var(--hill-far);
+    background: var(--tab-top);
     min-height: 50px;
   }
   .tabs button:active {

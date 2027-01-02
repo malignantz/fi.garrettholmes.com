@@ -191,7 +191,7 @@
     color: var(--strip-high-ink);
   }
   .c-mid {
-    background: color-mix(in srgb, var(--base) 42%, var(--surface));
+    background: color-mix(in srgb, var(--base) 40%, var(--surface));
   }
   .c-low {
     background: color-mix(in srgb, var(--base) 14%, var(--surface));

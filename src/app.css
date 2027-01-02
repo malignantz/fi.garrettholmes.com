@@ -62,8 +62,10 @@
   --bad-wash: rgba(178, 53, 44, 0.09);
   --bonus-wash: rgba(124, 139, 18, 0.15);
   /* Start-year strip, "85% to 100%" cells: chosen so the digits pass 4.5:1 in each theme. */
-  --strip-high-bg: color-mix(in srgb, var(--base) 45%, var(--surface));
-  --strip-high-ink: var(--ink);
+  --strip-high-bg: color-mix(in srgb, var(--base) 80%, var(--surface));
+  --strip-high-ink: #ffffff;
+  --tab-top: var(--hill-far);
+  --tab: var(--hill-mid);
   /* One light, from above: a lit upper edge and a shadow that falls further the nearer a thing is. */
   --lit: rgba(255, 255, 255, 0.95);
   --lift-stone: inset 0 1px 0 var(--lit), 0 1px 1px rgba(20, 54, 72, 0.16), 0 3px 5px -1px rgba(20, 54, 72, 0.2);
@@ -115,6 +117,8 @@
     --bonus-wash: rgba(201, 207, 98, 0.13);
     --strip-high-bg: color-mix(in srgb, var(--base) 78%, var(--surface));
     --strip-high-ink: #10222e;
+  --tab-top: #22333f;
+  --tab: #182733;
     --lit: rgba(222, 240, 250, 0.2);
     --lift-stone: inset 0 1px 0 var(--lit), 0 1px 1px rgba(4, 12, 19, 0.5), 0 3px 6px -1px rgba(4, 12, 19, 0.45);
     --lift-high: inset 0 1px 0 rgba(222, 240, 250, 0.3), 0 2px 2px rgba(4, 12, 19, 0.5), 0 8px 14px -3px rgba(4, 12, 19, 0.6);
@@ -156,6 +160,8 @@
   --bonus-wash: rgba(201, 207, 98, 0.13);
   --strip-high-bg: color-mix(in srgb, var(--base) 78%, var(--surface));
   --strip-high-ink: #10222e;
+  --tab-top: #22333f;
+  --tab: #182733;
   --lit: rgba(222, 240, 250, 0.2);
   --lift-stone: inset 0 1px 0 var(--lit), 0 1px 1px rgba(4, 12, 19, 0.5), 0 3px 6px -1px rgba(4, 12, 19, 0.45);
   --lift-high: inset 0 1px 0 rgba(222, 240, 250, 0.3), 0 2px 2px rgba(4, 12, 19, 0.5), 0 8px 14px -3px rgba(4, 12, 19, 0.6);
@@ -419,6 +425,49 @@ fieldset.field > .field-head legend {
   font: inherit;
   font-size: 1rem;
   transition: background 0.12s ease;
+}
+/* A box to tick or a choice to make is a small well; choosing fills it. */
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--well);
+  box-shadow: var(--sink);
+}
+input[type='radio'] {
+  border-radius: 50%;
+}
+input:is([type='checkbox'], [type='radio']):not(:disabled) {
+  cursor: pointer;
+}
+input[type='checkbox']:checked {
+  border-color: var(--near);
+  background: var(--near);
+  box-shadow: none;
+}
+input[type='checkbox']:checked::after {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 12px;
+  margin: 2px auto 0;
+  border-right: 3px solid var(--near-ink);
+  border-bottom: 3px solid var(--near-ink);
+  transform: rotate(42deg);
+}
+input[type='radio']:checked {
+  border: 6px solid var(--near);
+  background: var(--near-ink);
+  box-shadow: none;
+}
+input:is([type='checkbox'], [type='radio']):disabled {
+  border-style: dashed;
+  background-color: transparent;
 }
 /* An amount is cut into the sheet; while it is being typed the hollow fills with light. */
 .text-input:hover,
