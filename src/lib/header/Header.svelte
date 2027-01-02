@@ -4,7 +4,7 @@
   import ThemeSwitch from './ThemeSwitch.svelte';
   import type { Snippet } from 'svelte';
 
-  type Page = 'calculator' | 'base-and-bonus' | 'methodology';
+  type Page = 'calculator' | 'vista' | 'methodology';
   interface Props {
     page?: Page;
     /** The saved-plans menu (calculator only). */
@@ -15,7 +15,7 @@
   const home = $derived(page === 'calculator' ? './' : '../');
   const LINKS: { page: Page; path: string; label: string }[] = [
     { page: 'calculator', path: '', label: 'Calculator' },
-    { page: 'base-and-bonus', path: 'base-and-bonus/', label: 'Base & Bonus' },
+    { page: 'vista', path: 'vista/', label: 'VISTA' },
     { page: 'methodology', path: 'methodology/', label: 'Methodology' },
   ];
 </script>

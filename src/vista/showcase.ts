@@ -1,4 +1,4 @@
-// Every figure on the Base & Bonus page, worked out by the engine on the default plan when the page
+// Every figure on the VISTA page, worked out by the engine on the default plan when the page
 // loads, so the page cannot drift from the code.
 import { defaultPlan, effectiveFloor, planCompare, planReplay, planThisYear, resolveFloor } from '../engine/plan';
 import type { Plan } from '../engine/plan';

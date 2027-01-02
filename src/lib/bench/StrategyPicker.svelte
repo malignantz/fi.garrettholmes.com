@@ -19,7 +19,7 @@
 </fieldset>
 <p class="line" id="strategy-line">
   {text(app.strategy).line}
-  {#if app.combined}<a href="base-and-bonus/">How it works</a>{/if}
+  {#if app.combined}<a href="vista/">How it works</a>{/if}
 </p>
 
 <style>

@@ -12,7 +12,7 @@
   </p>
   <p>
     Four are standard rules, <a href="#comparison-rules">defined below</a>. The fifth,
-    <a href="../base-and-bonus/">Base & Bonus</a>, is this site’s own, and most of this page is about it. It works out the year’s spending again each January, in two parts. The <strong>base</strong> is for fixed
+    <a href="../vista/">VISTA</a>, (Valuation-Informed Spending Through Amortization), is this site’s own, and most of this page is about it. It works out the year’s spending again each January, in two parts. The <strong>base</strong> is for fixed
     costs: a level amount after inflation. The page works it out, as the most that would have been paid in every
     past start year, unless you type your own figure. The <strong>bonus</strong> is the rest of the year’s spending,
     and it varies. In some past years it was nothing. The base was paid only as long as the money lasted, and a future worse than the

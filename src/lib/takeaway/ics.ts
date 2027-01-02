@@ -71,7 +71,7 @@ export function reminderIcs(opts: ReminderOptions): string {
   const start = `${y}${pad(m)}${pad(d)}`;
   const next = new Date(Date.UTC(y, m - 1, d + 1));
   const end = `${next.getUTCFullYear()}${pad(next.getUTCMonth() + 1)}${pad(next.getUTCDate())}`;
-  const host = opts.siteUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'base-and-bonus';
+  const host = opts.siteUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'fi.garrettholmes.com';
   const uid = `${opts.uid ?? randomUid()}@${host}`;
   const description =
     'Time for the yearly check-in. Open the calculator, choose January check-in, and enter this year’s balance, ' +
@@ -80,7 +80,7 @@ export function reminderIcs(opts: ReminderOptions): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Base & Bonus//January reminder//EN',
+    'PRODID:-//VISTA//January reminder//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

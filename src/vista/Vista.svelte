@@ -1,5 +1,5 @@
 <!--
-  Base and bonus, explained: what it is, one hard start year drawn, how it compares, and where it
+  VISTA, explained: what it is, one hard start year drawn, how it compares, and where it
   is weak. Every figure comes from showcase.ts (the engine on the default plan); the claims made in
   words are checked in showcase.test.ts.
 -->
@@ -25,10 +25,11 @@
 </script>
 
 <a class="skip-link" href="#main">Skip to the content</a>
-<Header page="base-and-bonus" />
+<Header page="vista" />
 <main class="page showcase" id="main">
-  <h1>Base &amp; Bonus</h1>
+  <h1>VISTA</h1>
   <p class="intro">Know the most you could commit to fixed costs, and spend the rest as a bonus that moves with markets.</p>
+  <p class="small muted">VISTA stands for Valuation-Informed Spending Through Amortization: the year’s figure comes from spreading your money over the years left, and from how expensive stocks are.</p>
   <p><a class="button" href="../#strategy=combined">Try it with your numbers</a></p>
 
   <section aria-labelledby="idea">

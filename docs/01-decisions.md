@@ -251,6 +251,10 @@ changes are in `CHANGELOG.md`.
   low from about 50, zero under ten years of work. The savings rate can be changed, because it removes
   most of the error. It is not the default, and no earlier result changes. The estimate is held still
   where a check changes the portfolio, since a market fall does not change a benefit already earned.
+- **D54. The strategy is called VISTA** (Garrett, 2027-01-01): Valuation-Informed Spending Through
+  Amortization. It was "Base & Bonus"; base and bonus stay as the names of its two parts. Its page moves
+  to `/vista/`, and `public/_redirects` sends the old address there. The kind written in exported
+  files, and the prefix for plans kept in the browser, keep the old name so saved plans still open.
 - **Known gap in D52 (open).** With a small portfolio and Social Security years away, the worked-out base
   is $0 (default plan at 40: under about $500,000), though the same portfolio with no Social Security
   counted would have carried about 2.8% a year. The rule's total includes the value of the later

@@ -21,10 +21,10 @@ export function ruleText(rule: RuleName, rate: number): RuleText {
   switch (rule) {
     case 'combined':
       return {
-        name: 'Base & Bonus',
-        pick: 'Base & Bonus',
+        name: 'VISTA',
+        pick: 'VISTA',
         line: 'Worked out again every year from what is left, with a level base under it.',
-        short: 'Base & Bonus',
+        short: 'VISTA',
         what: 'Each year, spending is worked out again from the portfolio, outside income and the years left, and never set below the base while the money lasts. The base is the most that was paid in every past start year; the bonus is the rest, and varies.',
         strength: 'Keeps a level base while spending more when markets allow.',
         weakness: 'Spending can drop sharply in one year when the balance falls.',

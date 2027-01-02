@@ -66,7 +66,7 @@ the top:
 
 1. **Header strip.** Site name, the three pages, the saved-plans menu, colours.
 2. **The setup.** The strategy, as a row of choices with one line about the chosen one, then the two
-   or three amounts that matter most to it: portfolio, age, and the floor (Base & Bonus) or the
+   or three amounts that matter most to it: portfolio, age, and the floor (VISTA) or the
    starting rate (fixed, Vanguard, Guyton-Klinger). "January check-in" is a link here, for Base &
    Bonus only, and its panel opens directly under the setup.
 3. **Assumptions**, closed on every screen, with its main settings on one line. Open, its groups sit
@@ -81,14 +81,14 @@ the top:
    how the strategy did. The worst and best start years are named above their bars and can be clicked.
    A switch puts the bars in time order or from worst to best; dragging, the arrows and Play follow it.
 6. **Panels**, one open at a time: Spending, Portfolio, Bad years, Compare strategies, The working
-   (Base & Bonus only), Limits, Save and share. Each has a question as heading and its own address
+   (VISTA only), Limits, Save and share. Each has a question as heading and its own address
    (`#limits` opens its panel). In a section: one sentence, the picture, one line of caveat, then
    closed disclosures. Nothing needed to avoid misreading a result is only behind a disclosure (D42).
 7. **Footer.** Disclaimer, version number with a link to the change log, data credits and licences,
    source code link, "nothing you type leaves this device".
 
 Base and bonus, and the pine/amber split, appear only when that strategy is chosen; the others are
-drawn in slate. What the strategy is and how it compares is on its own page, `/base-and-bonus/`.
+drawn in slate. What the strategy is and how it compares is on its own page, `/vista/`.
 
 On a phone the order is the same. While the answer is out of sight, a bar pinned to the bottom keeps
 the year's number and a small copy of the picture, so a dragged slider always moves something visible.

@@ -7,6 +7,7 @@ import { ENGINE_VERSION, RULE_VERSION } from '../../engine/VERSION';
 import { sanitizeRecord } from './storage';
 import type { SavedPlan } from './storage';
 
+/** The strategy's old name, kept so files saved before January 2027 still open. */
 export const FILE_KIND = 'base-and-bonus-plans';
 export const FILE_VERSION = 1;
 /** Files larger than this are refused (a plans file is a few kilobytes). */
@@ -56,7 +57,7 @@ export function exportPlans(records: SavedPlan[], opts: ExportOptions = {}): { f
     plans,
   };
   const date = now.toISOString().slice(0, 10);
-  const filename = records.length === 1 ? `base-and-bonus-${slug(records[0].name)}-${date}.json` : `base-and-bonus-plans-${date}.json`;
+  const filename = records.length === 1 ? `vista-${slug(records[0].name)}-${date}.json` : `vista-plans-${date}.json`;
   return { filename, text: JSON.stringify(file, null, 2) + '\n' };
 }
 

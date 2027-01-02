@@ -293,7 +293,7 @@ describe('plans file', () => {
     const s = store();
     const a = s.save({ name: 'Base case', plan: base(), earnings: { person1: '2020 50000' }, log: [entry(2026)] });
     const plain = exportPlans([a], { now: new Date('2027-01-03T00:00:00Z') });
-    expect(plain.filename).toBe('base-and-bonus-base-case-2027-01-03.json');
+    expect(plain.filename).toBe('vista-base-case-2027-01-03.json');
     expect(plain.text).not.toMatch(/50000/);
     const withE = exportPlans([a], { includeEarnings: true });
     expect(withE.text).toMatch(/2020 50000/);

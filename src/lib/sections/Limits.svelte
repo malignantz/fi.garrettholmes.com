@@ -44,7 +44,7 @@
       <details>
         <summary>{p.stockShare >= 0.999 ? 'This plan holds 100% stocks, which is aggressive.' : `This plan holds ${percentShort(1 - p.stockShare, 0)} in bonds.`}</summary>
         <p>
-      {#if app.combined}With Base & Bonus, holding 20–40% US bonds would have made the largest one-year cuts in spending smaller in the past, but it lowered
+      {#if app.combined}With VISTA, holding 20–40% US bonds would have made the largest one-year cuts in spending smaller in the past, but it lowered
       typical lifetime spending by 10–25% and did not make the base more secure. Spending a little less while staying in stocks
       protected the base better.{/if} Bonds suit you if big swings in yearly spending would lead you to sell or give up the plan. The bond
       history here is US only, and US bonds lost more than half their value after inflation from 1941 to 1981.

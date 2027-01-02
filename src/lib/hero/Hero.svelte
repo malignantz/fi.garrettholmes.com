@@ -262,7 +262,7 @@
     }
   }
   @media (max-width: 719px) {
-    /* Room for the two rows that Base & Bonus needs. */
+    /* Room for the two rows that VISTA needs. */
     .facts {
       min-height: 6.2rem;
       align-content: flex-start;

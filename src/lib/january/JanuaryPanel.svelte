@@ -173,7 +173,7 @@
 
   function exportLog(): void {
     const name = (app.active.name || 'plan').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'plan';
-    saveTextFile(`base-and-bonus-log-${name}.csv`, logCsv(log), 'text/csv');
+    saveTextFile(`vista-log-${name}.csv`, logCsv(log), 'text/csv');
     tell('Downloaded the log as a spreadsheet file.');
   }
 
