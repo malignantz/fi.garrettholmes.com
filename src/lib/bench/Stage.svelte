@@ -1,6 +1,6 @@
 <!--
   The picture that answers every control: this plan, run through a past start year of the reader's
-  choosing. The start-year slider sits right under the bars, so cause and effect share one screen.
+  choosing. The rack of start years stands right under the bars, so cause and effect share one screen.
 -->
 <script lang="ts">
   import { app } from '../state/app.svelte';
@@ -79,9 +79,9 @@
   );
 </script>
 
-<section class="stage" aria-labelledby="stage-title">
+<section class="stage slab" aria-labelledby="stage-title">
   <div class="stage-head">
-    <h2 id="stage-title">If your plan had started in <span class="tabular">{results.replayYear}</span></h2>
+    <h2 id="stage-title">If your plan had started in <span class="tabular year">{results.replayYear}</span></h2>
     <Legend
       items={[
         ...(split ? [{ kind: 'base' as const, label: 'Base' }, { kind: 'bonus' as const, label: 'Bonus' }] : []),
@@ -126,15 +126,18 @@
         {/if}
       </div>
       <HistoryBar {lines} {order} {floor} {split} year={results.replayYear} onpick={pick} />
+      <div class="under">
         <ul class="key">
           {#each outcomes as o (o)}<li><span class={['swatch', o, { plain: !split }]}></span>{outcomeWord[o]}</li>{/each}
         </ul>
       <div class="controls">
         <button type="button" class="button square" aria-label="Previous start year" disabled={at <= 0} onclick={() => step(-1)}>‹</button>
+        <button type="button" class="button play" onclick={play}>
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d={playing ? 'M1.5 1h3v10h-3zM7.5 1h3v10h-3z' : 'M2 .8 11 6 2 11.2z'} fill="currentColor" /></svg>{playing ? 'Pause' : 'Play'}</button>
         <button type="button" class="button square" aria-label="Next start year" disabled={at >= shown.length - 1} onclick={() => step(1)}>›</button>
-        <button type="button" class="button play" onclick={play}>{playing ? 'Pause' : 'Play'}</button>
         <span class="place"><strong>{results.replayYear}</strong> {line.partial ? 'data end early, not ranked' : marketRank(ranked.indexOf(line), ranked.length)}</span>
         <button type="button" class="link-button" onclick={() => { playing = false; showReplay(results.replayYear); }}>Year by year ↓</button>
+      </div>
       </div>
     </div>
   {/if}
@@ -142,9 +145,9 @@
 
 <style>
   .stage {
-    margin: 20px 0 36px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
+    margin: 0 0 30px;
+    padding-top: 14px;
+    padding-bottom: 16px;
   }
   .stage-head {
     display: flex;
@@ -156,6 +159,18 @@
   h2 {
     font-size: 1.3rem;
     margin: 0;
+  }
+  /* The tag that rides on the rack below, lying here beside the title. */
+  .year {
+    display: inline-block;
+    padding: 1px 9px 2px;
+    margin-left: 2px;
+    border-radius: 6px 7px 6px 8px;
+    background: var(--glazing);
+    color: var(--glaze-ink);
+    box-shadow:
+      0 0 0 1px var(--clay-edge),
+      0 2px 2px var(--shade);
   }
   .readout {
     min-height: 3.1em;
@@ -201,16 +216,19 @@
   }
   .swatch {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 6px;
+    width: 11px;
+    height: 13px;
+    margin-right: 7px;
+    vertical-align: -1px;
+    border-radius: 2px;
     background: var(--base);
+    border-bottom: 3px solid var(--clay-side);
   }
   .swatch.plain {
     background: var(--compare);
   }
   .swatch.floor {
-    background: var(--line);
+    background: var(--held);
   }
   .swatch.fail {
     background: var(--bad);
@@ -220,6 +238,13 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+  .under {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
     margin-top: 10px;
   }
   .place {
@@ -228,12 +253,15 @@
     font-variant-numeric: tabular-nums lining-nums;
   }
   .square {
-    min-width: 44px;
-    padding-inline: 0;
+    min-width: 52px;
+    padding: 0 0 3px;
+    font-size: 1.5rem;
+    line-height: 1;
     justify-content: center;
   }
   .play {
-    min-width: 5em;
+    min-width: 6.4em;
+    gap: 0.6em;
     justify-content: center;
   }
   /* Keep the same height whichever strategy or start year is shown. */

@@ -223,7 +223,6 @@
     margin: 0;
   }
   .v {
-    font-family: var(--serif);
     font-size: 1.5rem;
     line-height: 1.25;
     font-variant-numeric: tabular-nums lining-nums;

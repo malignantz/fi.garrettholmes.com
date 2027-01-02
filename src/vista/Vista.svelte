@@ -26,7 +26,7 @@
 
 <a class="skip-link" href="#main">Skip to the content</a>
 <Header page="vista" />
-<main class="page showcase" id="main">
+<main class="page showcase slab" id="main">
   <h1>VISTA</h1>
   <p class="intro">Know the most you could commit to fixed costs, and spend the rest as a bonus that moves with markets.</p>
   <p class="small muted">VISTA stands for Valuation-Informed Spending Through Amortization: the year’s figure comes from spreading your money over the years left, and from how expensive stocks are.</p>
@@ -121,15 +121,15 @@
 
 <style>
   .showcase {
-    padding-top: 2rem;
-    max-width: 52rem;
+    margin-block: 16px 24px;
+    padding: 1.5rem var(--pad) 2rem;
+    max-width: 54rem;
   }
   h1 {
     font-size: clamp(2.2rem, 1.5rem + 3vw, 3.4rem);
     margin-bottom: 0.4rem;
   }
   .intro {
-    font-family: var(--serif);
     font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
     line-height: 1.4;
     max-width: 34ch;
@@ -156,7 +156,6 @@
     margin-bottom: 0.6rem;
   }
   .figure {
-    font-family: var(--serif);
     font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.2rem);
     line-height: 1.1;
     margin: 0.5rem 0;
@@ -168,13 +167,17 @@
   .split-bar {
     display: flex;
     gap: 2px;
-    height: 14px;
+    height: 30px;
+    padding-bottom: 6px;
+    border-radius: 5px 6px 4px 6px;
+    overflow: hidden;
+    background: linear-gradient(to top, var(--clay-side) 6px, transparent 6px);
   }
   .split-base {
-    background: var(--base);
+    background: linear-gradient(to bottom, var(--base-hi) 1.5px, var(--base) 4px);
   }
   .split-bonus {
-    background: var(--bonus);
+    background: linear-gradient(to bottom, var(--bonus-hi) 1.5px, var(--bonus) 4px);
     flex: 1;
   }
   table {

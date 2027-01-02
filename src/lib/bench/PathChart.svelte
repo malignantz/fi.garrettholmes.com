@@ -1,5 +1,5 @@
 <!--
-  Yearly spending of one past start year, base under bonus, on a money axis shared by every start
+  Yearly spending of one past start year, base under bonus like a tile dipped twice, on a money axis shared by every start
   year. Bars glide to their new height when the plan or the start year changes. A bar taller than
   the axis is cut off with a notch; its amount is in the readout. Pointer or arrow keys move `index`.
 -->
@@ -26,7 +26,7 @@
 
   let w = $state(0);
   const height = $derived(w < 560 ? 220 : 270);
-  const m = $derived({ t: 14, r: 2, b: 26, l: w < 560 ? 44 : 50 });
+  const m = $derived({ t: 14, r: 2, b: 33, l: w < 560 ? 44 : 50 });
   const n = $derived(line.spend.length);
   const slot = $derived((w - m.l - m.r) / Math.max(1, horizon));
   const bw = $derived(Math.max(1, slot - (slot > 7 ? 2 : 1)));
@@ -70,11 +70,15 @@
           <g class={{ on: sel === i }}>
             <rect class={['bar', failed.has(i) ? 'b-bad' : split ? 'b-base' : 'b-plain']} x={cx[i] - bw / 2} width={bw} y={y(low)} height={y(0) - y(low)} style:y={`${y(low)}px`} style:height={`${y(0) - y(low)}px`} />
             <rect class="bar b-bonus" x={cx[i] - bw / 2} width={bw} y={y(shown)} height={y(low) - y(shown)} style:y={`${y(shown)}px`} style:height={`${y(low) - y(shown)}px`} />
+            <rect class={['bar', failed.has(i) ? 'r-bad' : split ? 'r-base' : 'r-plain']} x={cx[i] - bw / 2} width={bw} height={Math.min(1.5, y(0) - y(low))} style:y={`${y(low)}px`} />
+            <rect class="bar r-bonus" x={cx[i] - bw / 2} width={bw} height={Math.min(1.5, y(low) - y(shown))} style:y={`${y(shown)}px`} />
+            {#if i < n}<rect class="foot" x={cx[i] - bw / 2} width={bw} y={y(0)} height="4" />{/if}
             {#if paid > top}<path class="cut" d={`M${cx[i] - slot / 2},${m.t + 9}L${cx[i] + slot / 2},${m.t + 4}`} />{/if}
             {#if failed.has(i)}<text class="mark-bad" x={cx[i]} y={y(shown) - 3} text-anchor="middle">×</text>{/if}
           </g>
         {/each}
       </g>
+      <rect class="board" x={m.l} y={y(0) + 4} width={Math.max(0, w - m.l - m.r)} height="5" rx="1.5" />
       {#if n < horizon}
         <text class="ended" x={w - m.r - 4} y={m.t + 12} text-anchor="end">No data after {line.startYear + n - 1}</text>
       {/if}
@@ -118,6 +122,27 @@
   }
   .b-bad {
     fill: var(--bad);
+  }
+  /* Each dip breaks pale where it stops; under both, the bare foot. */
+  .r-base {
+    fill: var(--base-hi);
+  }
+  .r-bonus {
+    fill: var(--bonus-hi);
+  }
+  .r-plain {
+    fill: var(--compare-hi);
+  }
+  .r-bad {
+    fill: var(--bad-hi);
+  }
+  .foot {
+    fill: var(--clay-side);
+  }
+  .board {
+    fill: var(--clay);
+    stroke: var(--clay-edge);
+    stroke-width: 0.75;
   }
   .dimmed > g:not(.on) {
     opacity: 0.55;

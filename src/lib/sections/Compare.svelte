@@ -463,15 +463,7 @@
     font-size: 0.95rem;
   }
   .pick select {
-    min-height: 46px;
     min-width: 12rem;
-    padding: 0 10px;
-    font: inherit;
-    font-weight: 400;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
   }
   .bad {
     color: var(--bad);

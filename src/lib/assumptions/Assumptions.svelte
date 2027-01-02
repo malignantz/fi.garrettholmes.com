@@ -48,38 +48,56 @@
 </details>
 
 <style>
+  /* A drawer under the tray: shut, only its front shows. */
+  .assumptions {
+    margin-top: 10px;
+    border-radius: var(--radius-slab);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--clay-hi) 55%, var(--clay)), var(--clay) 46px);
+    color: var(--clay-ink);
+    box-shadow: var(--raised);
+  }
+  .assumptions[open] {
+    background: linear-gradient(to bottom, var(--clay) 50px, var(--clay-edge) 50px 51px, var(--paper) 51px);
+    color: var(--ink);
+  }
   .assumptions > summary {
     cursor: pointer;
-    min-height: 48px;
+    min-height: 50px;
+    padding: 2px var(--pad) 4px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     list-style: none;
+    color: var(--clay-ink);
+    border-radius: var(--radius-slab);
   }
   .assumptions > summary::-webkit-details-marker {
     display: none;
   }
   .assumptions > summary::before {
     content: '';
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid var(--muted);
-    border-bottom: 2px solid var(--muted);
-    transform: rotate(-45deg);
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--chevron) center / 12px no-repeat, var(--clay-hi);
+    box-shadow:
+      inset 0 2px 3px var(--pool),
+      inset 0 0 0 1px var(--clay-edge);
+    transition: transform 0.15s ease;
+  }
+  .assumptions > summary:hover::before {
+    box-shadow: inset 0 0 0 2px var(--clay-edge);
   }
   .assumptions[open] > summary::before {
-    transform: translateY(-2px) rotate(45deg);
+    transform: rotate(90deg);
   }
   .line {
-    color: var(--muted);
+    color: inherit;
     font-size: 0.92rem;
   }
-  .assumptions {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
   .groups {
-    padding-bottom: 16px;
+    padding: 8px var(--pad) 16px;
   }
   @media (min-width: 960px) {
     .groups {
@@ -90,7 +108,6 @@
     }
   }
   h2 {
-    font-family: var(--sans);
     font-size: 1rem;
     font-weight: 700;
     margin: 0;

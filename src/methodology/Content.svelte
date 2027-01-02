@@ -73,18 +73,15 @@
   }
   .m-toc {
     max-width: var(--m-measure);
-    border-top: 2px solid var(--ink);
+    border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
     padding: 0.75rem 0 1rem;
     margin: 1.5rem 0 2.5rem;
   }
   .m-toc-title {
     font-family: var(--sans);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 680;
     margin: 0 0 0.5rem;
   }
   .m-toc ol {
@@ -133,8 +130,7 @@
     max-width: var(--m-measure);
     overflow-x: auto;
     background: var(--surface);
-    border: 1px solid var(--rule);
-    border-left: 3px solid var(--base);
+    box-shadow: inset 0 0 0 1px var(--line);
     border-radius: var(--radius);
     padding: 12px 14px;
     margin: 0.75rem 0 1rem;
@@ -181,12 +177,14 @@
   }
   .m-doc :global(blockquote) {
     margin: 1rem 0;
-    padding: 0.25rem 0 0.25rem 1rem;
-    border-left: 3px solid var(--line);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    background: var(--wash);
   }
   .m-doc :global(.m-callout) {
     max-width: var(--m-measure);
-    border-left: 3px solid var(--bad);
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--bad);
     background: var(--bad-wash);
     padding: 10px 14px;
     margin: 1rem 0;

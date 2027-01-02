@@ -34,24 +34,20 @@
 </header>
 
 <style>
-  .site-header {
-    border-bottom: 1px solid var(--rule);
-  }
   .header-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 20px;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
   .brand {
-    font-family: var(--serif);
-    font-weight: 650;
-    font-size: 1.3rem;
-    font-variation-settings: 'opsz' 36;
+    font-weight: 740;
+    font-size: 1.35rem;
+    font-variation-settings: 'FLAR' 100;
     text-decoration: none;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -75,16 +71,36 @@
     font-size: 0.92rem;
     text-decoration: underline;
     text-decoration-color: var(--line);
-    text-underline-offset: 0.2em;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .header-links :global(a.header-button:hover) {
+    text-decoration-color: currentColor;
   }
   .header-links :global([aria-current]) {
     font-weight: 700;
-    text-decoration: none;
+    text-decoration-color: var(--glaze);
+    text-decoration-thickness: 4px;
   }
   .plans-slot {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  /* Phones: the colours sit beside the name, so the links and the plan fit on one row. */
+  @media (max-width: 719px) {
+    .header-inner {
+      position: relative;
+      gap: 2px 20px;
+    }
+    .header-links {
+      gap: 4px 13px;
+    }
+    .header-links :global(.theme-switch) {
+      position: absolute;
+      top: 8px;
+      right: var(--gutter);
+    }
   }
   @media (min-width: 720px) {
     .brand {

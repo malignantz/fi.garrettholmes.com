@@ -451,9 +451,11 @@
 
 <style>
   .january {
-    margin: 0 0 2rem;
-    padding: 1.5rem 0 1.75rem;
-    border-bottom: 1px solid var(--rule);
+    margin: 16px 0;
+    padding: 16px var(--pad) 20px;
+    background: var(--paper);
+    border-radius: var(--radius-slab);
+    box-shadow: var(--slab);
   }
   h2 {
     margin-bottom: 0.4rem;
@@ -504,16 +506,11 @@
     gap: 8px;
     margin: 10px 0 6px;
   }
-  .button.primary {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-    font-weight: 600;
-  }
   .ask {
     margin: 10px 0;
     padding: 10px 12px;
-    border-left: 3px solid var(--bonus);
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--bonus);
     background: var(--bonus-wash);
   }
   .ask label {

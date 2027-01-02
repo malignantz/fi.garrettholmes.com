@@ -121,10 +121,10 @@
     outline-offset: 3px;
   }
   .bar {
-    fill: color-mix(in srgb, var(--ink) 20%, var(--paper));
+    fill: color-mix(in srgb, var(--ink) 32%, var(--paper));
   }
   .bar.on {
-    fill: var(--ink);
+    fill: var(--glaze);
   }
   .rate {
     stroke: var(--compare);
@@ -152,15 +152,6 @@
     align-items: center;
     gap: 10px;
     margin-top: 0.5rem;
-  }
-  .direct select {
-    min-height: 44px;
-    padding: 0 10px;
-    font: inherit;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
   }
   .note {
     margin: 0.5rem 0 0;

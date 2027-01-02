@@ -254,9 +254,10 @@
     gap: 8px;
   }
   .quick .button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
+    background: var(--glazing);
+    color: var(--glaze-ink);
+    transform: translateY(2px);
+    box-shadow: var(--pressed);
   }
   .pick {
     display: flex;

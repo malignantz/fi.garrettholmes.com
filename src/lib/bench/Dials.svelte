@@ -9,6 +9,7 @@
   import { AGE_STOPS, PORTFOLIO_STOPS, RATE_STOPS } from './steps';
 
   const p = $derived(app.plan);
+  const short = (v: number) => (v >= 1e6 ? `$${v / 1e6}M` : `$${v / 1e3}k`);
   const pastPlanTo = $derived(!p.person2 && p.person1.age >= p.person1.planToAge);
   let asking = $state(false);
 
@@ -58,6 +59,8 @@
       max={PLAN_LIMITS.portfolio[1]}
       parse={(t) => parseMoney(t)}
       format={(v) => money(v)}
+      marks={[100_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000]}
+      {short}
       onset={(v) => (app.plan.portfolio = v)}
     />
 
@@ -70,6 +73,7 @@
       parse={(t) => parseNumber(t)}
       format={(v) => String(v)}
       integer
+      marks={[20, 30, 40, 50, 60, 70, 80, 90]}
       onset={(v) => (app.plan.person1.age = v)}
       note={pastPlanTo ? pastNote : undefined}
     />
@@ -84,6 +88,8 @@
           max={RATE_LIMITS[1]}
           parse={(t) => parsePercent(t)}
           format={(v) => percentShort(v, 2)}
+          marks={[0.02, 0.04, 0.06, 0.08, 0.1]}
+          short={(v) => percentShort(v, 0)}
           onset={(v) => app.setRate(v)}
           note={rateNote}
         />
@@ -107,6 +113,16 @@
 </section>
 
 <style>
+  /* The tray the controls lie in: everything to set is down here, everything to read stands above it. */
+  .dials {
+    background: var(--tray);
+    border-radius: var(--radius-slab);
+    box-shadow:
+      inset 0 4px 9px var(--pool),
+      inset 0 0 0 1px var(--line),
+      0 1px 0 var(--slab-rim);
+    padding: 6px var(--pad) 6px;
+  }
   .dials-head {
     display: flex;
     align-items: center;
@@ -128,9 +144,9 @@
   /* As tall as a dial with its note. */
   .no-dial {
     box-sizing: border-box;
-    min-height: 123px;
+    min-height: 137px;
     margin: 0;
-    padding: 14px 0 0;
+    padding: 12px 0 0;
   }
   .amounts {
     display: grid;
@@ -144,7 +160,7 @@
   @media (min-width: 720px) {
     .amounts {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      margin-top: 16px;
+      margin-top: 8px;
     }
   }
   .no-dial .link-button {

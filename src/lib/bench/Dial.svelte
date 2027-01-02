@@ -17,14 +17,18 @@
     format: (v: number) => string;
     integer?: boolean;
     onset: (v: number) => void;
+    /** Amounts stamped along the scale under the trough. */
+    marks: readonly number[];
+    short?: (v: number) => string;
     /** A short line under the slider. */
     note?: Snippet;
   }
-  let { label, value, stops, min, max, parse, format, integer = false, onset, note }: Props = $props();
+  let { label, value, stops, min, max, parse, format, integer = false, onset, marks, short = format, note }: Props = $props();
 
   const id = $props.id();
   const pos = $derived(nearestStop(stops, value));
-  const fill = $derived(stops.length > 1 ? pos / (stops.length - 1) : 0);
+  const share = (i: number) => (stops.length > 1 ? i / (stops.length - 1) : 0);
+  const fill = $derived(share(pos));
 </script>
 
 <div class="dial">
@@ -43,12 +47,15 @@
     style:--fill={fill}
     oninput={(e) => onset(stops[Number(e.currentTarget.value)])}
   />
+  <div class="scale" aria-hidden="true">
+    {#each marks as m (m)}<span class={{ past: m <= value }} style:--at={share(nearestStop(stops, m))}>{short(m)}</span>{/each}
+  </div>
   {#if note}<div class="dial-note">{@render note()}</div>{/if}
 </div>
 
 <style>
   .dial {
-    padding: 8px 0 10px;
+    padding: 4px 0 2px;
   }
   .dial-head {
     display: flex;
@@ -71,65 +78,50 @@
   .dial-head :global(.dial-field .text-input) {
     margin: 0;
     text-align: right;
-    font-weight: 600;
-    font-size: 1.1rem;
+    font-weight: 700;
+    font-size: 1.15rem;
   }
   input[type='range'] {
-    appearance: none;
-    display: block;
-    width: 100%;
-    height: 40px;
-    margin: 0;
-    background: none;
-    cursor: pointer;
-    touch-action: pan-y;
-    /* The filled part ends under the middle of the thumb. */
-    --end: calc(var(--fill) * (100% - 26px) + 13px);
-    --track: linear-gradient(to right, var(--ink) var(--end), var(--line) var(--end));
+    height: 42px;
+    --thumb: 34px;
   }
-  input[type='range']::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--track);
+  /* Stamped into the tray, so the glaze in the trough can be read against it. */
+  .scale {
+    position: relative;
+    height: 21px;
+    margin-top: -3px;
+    font-size: 0.78rem;
+    line-height: 15px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums lining-nums;
+    pointer-events: none;
   }
-  input[type='range']::-moz-range-track {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--track);
+  .scale span {
+    position: absolute;
+    left: calc(var(--at) * (100% - 34px) + 17px);
+    transform: translateX(-50%);
+    padding-top: 6px;
+    white-space: nowrap;
   }
-  input[type='range']::-webkit-slider-thumb {
-    appearance: none;
-    width: 26px;
-    height: 26px;
-    margin-top: -10px;
-    border-radius: 50%;
-    border: 2px solid var(--ink);
-    background: var(--surface);
+  .scale span::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 5px;
+    background: var(--line);
   }
-  input[type='range']::-moz-range-thumb {
-    box-sizing: border-box;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: 2px solid var(--ink);
-    background: var(--surface);
+  .scale .past {
+    color: var(--ink);
   }
-  input[type='range']:hover::-webkit-slider-thumb {
+  .scale .past::before {
     background: var(--ink);
-  }
-  input[type='range']:hover::-moz-range-thumb {
-    background: var(--ink);
-  }
-  input[type='range']:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: -4px;
-    border-radius: 6px;
   }
   .dial-note {
     font-size: 0.85rem;
     line-height: 1.45;
     color: var(--muted);
-    margin-top: -4px;
     min-height: 24px;
   }
   .dial-note :global(.link-button) {

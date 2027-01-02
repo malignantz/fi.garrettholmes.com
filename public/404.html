@@ -9,28 +9,28 @@
     <style>
       :root {
         color-scheme: light dark;
-        --paper: #f8f5ee;
-        --ink: #1c2320;
-        --muted: #5a635e;
-        --rule: #7f8781;
-        --base: #1f5d4c;
-        --bonus: #bc8017;
+        --paper: #b9ccc1;
+        --ink: #14231f;
+        --muted: #35463f;
+        --rule: #6f5745;
+        --base: #23479a;
+        --bonus: #b4741a;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --paper: #131715;
-          --ink: #ebe7df;
-          --muted: #a3aba5;
-          --rule: #6f7873;
-          --base: #5dbb9d;
-          --bonus: #e4b351;
+          --paper: #17100d;
+          --ink: #f3eae0;
+          --muted: #c3b2a3;
+          --rule: #a68a74;
+          --base: #7ea2ec;
+          --bonus: #e3ab45;
         }
       }
       body {
         margin: 0;
         background: var(--paper);
         color: var(--ink);
-        font: 18px/1.55 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+        font: 18px/1.55 'Segoe UI', system-ui, -apple-system, sans-serif;
       }
       main {
         max-width: 36rem;
@@ -39,13 +39,17 @@
       }
       h1 {
         font-size: 2.2rem;
-        font-weight: 600;
+        font-weight: 700;
         line-height: 1.15;
         margin: 0 0 1rem;
       }
       .bar {
         display: flex;
-        height: 10px;
+        height: 24px;
+        box-sizing: border-box;
+        border-bottom: 5px solid var(--rule);
+        border-radius: 5px 6px 4px 6px;
+        overflow: hidden;
         max-width: 12rem;
         margin: 0 0 2rem;
       }

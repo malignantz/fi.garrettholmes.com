@@ -1,6 +1,6 @@
 <!--
   The monthly benefit at each claiming age 62 to 70, as a radio group of bars: pick an age with a
-  click, a tap or the arrow keys. The bar is drawn in pine (part of what holds up the base); the
+  click, a tap or the arrow keys. The bar is drawn in cobalt (part of what holds up the base); the
   amount is always written out, so the bar is never the only carrier of the number.
 -->
 <script lang="ts">
@@ -50,8 +50,9 @@
     margin-bottom: 4px;
   }
   .strip-rows {
-    border: 1px solid var(--rule);
     border-radius: var(--radius);
+    box-shadow: var(--sunk);
+    overflow: hidden;
     background: var(--surface);
   }
   .strip-row {
@@ -66,6 +67,9 @@
     cursor: pointer;
     border-bottom: 1px solid var(--rule);
     font-size: 0.925rem;
+  }
+  .strip-row:hover:not(.chosen) {
+    background: var(--wash);
   }
   .strip-row:last-child {
     border-bottom: 0;
@@ -109,9 +113,13 @@
     color: var(--muted);
   }
   .chosen {
-    background: var(--base-wash);
+    background: var(--clay);
+    color: var(--clay-ink);
     font-weight: 700;
-    box-shadow: inset 3px 0 0 var(--base);
+    box-shadow: inset 0 1px 0 var(--clay-hi), inset 0 0 0 1px var(--clay-edge);
+  }
+  .chosen .strip-tag {
+    color: inherit;
   }
   .chosen .strip-bar > span {
     opacity: 1;

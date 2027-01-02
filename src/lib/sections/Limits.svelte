@@ -270,9 +270,13 @@
   }
   .limits summary {
     cursor: pointer;
-    padding: 10px 0;
+    padding: 10px 8px;
     min-height: 44px;
+    border-radius: 6px;
     font-weight: 600;
+  }
+  .limits summary:hover {
+    background: var(--wash);
   }
   .limits p {
     margin: 0;

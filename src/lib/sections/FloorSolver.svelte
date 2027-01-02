@@ -135,7 +135,6 @@
     font-weight: 700;
   }
   .big {
-    font-family: var(--serif);
     font-size: 2rem;
     line-height: 1.2;
     margin: 0.25rem 0 0.25rem;

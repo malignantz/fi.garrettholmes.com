@@ -295,7 +295,7 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    accent-color: var(--base);
+    accent-color: var(--glaze);
   }
   .read-line {
     margin: 0.75rem 0 0.25rem;
@@ -315,8 +315,9 @@
     width: 8.5em;
     min-height: 36px;
     padding: 4px 8px;
-    border: 1px solid var(--line);
+    border: 0;
     border-radius: var(--radius);
+    box-shadow: var(--sunk);
     background: var(--surface);
     color: var(--ink);
     font: inherit;

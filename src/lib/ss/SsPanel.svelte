@@ -145,7 +145,7 @@
   .ss-panel {
     margin: 1rem 0 0.5rem;
     padding-top: 0.75rem;
-    border-top: 1px dashed var(--line);
+    border-top: 1px solid var(--line);
   }
   .panel-head {
     font-family: var(--sans);
@@ -157,8 +157,9 @@
     margin-bottom: 0.75rem;
   }
   .methods {
-    border: 1px solid var(--line);
     border-radius: var(--radius);
+    box-shadow: var(--sunk);
+    overflow: hidden;
     background: var(--surface);
     margin: 0 0 1rem;
     padding: 0;
@@ -182,7 +183,7 @@
     width: 18px;
     height: 18px;
     flex: none;
-    accent-color: var(--ink);
+    accent-color: var(--glaze);
   }
   .method:has(input:focus-visible) {
     outline: 3px solid var(--focus);
@@ -192,8 +193,15 @@
     outline: none;
   }
   .method.checked {
+    background: var(--clay);
+    color: var(--clay-ink);
+    box-shadow: inset 0 1px 0 var(--clay-hi), inset 0 0 0 1px var(--clay-edge);
+  }
+  .method.checked .method-note {
+    color: inherit;
+  }
+  .method:hover:not(.checked) {
     background: var(--wash);
-    box-shadow: inset 3px 0 0 var(--ink);
   }
   .method-text {
     display: flex;

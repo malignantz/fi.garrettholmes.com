@@ -1,5 +1,5 @@
 <!--
-  One bar per year of a replay: base (pine) under the bonus actually paid (amber), the floor as a
+  One bar per year of a replay: base (cobalt) under the bonus actually paid (honey), the floor as a
   dashed ink line, shock years marked with a filled triangle and recovery years with an open one,
   failed years in brick with a cross. Pointer, touch and arrow keys move `index`.
 -->

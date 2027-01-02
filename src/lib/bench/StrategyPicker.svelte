@@ -1,4 +1,4 @@
-<!-- The strategy, as a row of plain choices with one line about the one chosen. -->
+<!-- The strategy, as a row of tiles: the one chosen is dipped in glaze, with one line about the one chosen. -->
 <script lang="ts">
   import type { RuleName } from '../../engine/types';
   import { app } from '../state/app.svelte';
@@ -11,7 +11,7 @@
 <fieldset class="strategy" aria-describedby="strategy-line">
   <legend class="sr-only">Withdrawal strategy</legend>
   {#each RULES as rule (rule)}
-    <label class={{ checked: app.strategy === rule }}>
+    <label class={['dip', { checked: app.strategy === rule }]}>
       <input type="radio" name="strategy" value={rule} checked={app.strategy === rule} onchange={() => app.setStrategy(rule)} />
       <span>{text(rule).pick}</span>
     </label>
@@ -26,31 +26,29 @@
   .strategy {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     margin: 0;
     padding: 0;
     border: 0;
     min-width: 0;
   }
   label {
-    position: relative;
+    flex: 1 1 auto;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
+    justify-content: center;
+    min-height: 50px;
+    margin-bottom: 4px;
+    padding: 0 14px 4px;
+    box-shadow: var(--raised);
+    font-weight: 600;
+    text-align: center;
     cursor: pointer;
   }
-  label:hover {
-    background: var(--wash);
-  }
+  label:active,
   label.checked {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
+    transform: translateY(2px);
+    box-shadow: var(--pressed);
   }
   label:has(input:focus-visible) {
     outline: 3px solid var(--focus);
@@ -73,10 +71,11 @@
       min-height: 3.2em;
     }
     .strategy {
-      gap: 6px;
+      gap: 7px;
     }
     label {
-      padding: 0 12px;
+      min-height: 46px;
+      padding: 0 11px 4px;
       font-size: 0.95rem;
     }
   }

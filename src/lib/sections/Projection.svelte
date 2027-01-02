@@ -205,11 +205,11 @@
           past year in which this plan could have begun; each is run for {d.horizon} years on what markets actually did next.
         </p>
         <p>
-          The thin pine line is this plan if every year returned exactly the assumed {percent(r.r, 1)} after inflation and fees. It starts at this year’s
+          The thin blue line is this plan if every year returned exactly the assumed {percent(r.r, 1)} after inflation and fees. It starts at this year’s
           figure, {money(r.spend, 100)}.
-          {#if avgMedian > mean(fixedPath) * 1.02}In most past periods returns ran above the assumed rate, which is why the median sits above the pine
+          {#if avgMedian > mean(fixedPath) * 1.02}In most past periods returns ran above the assumed rate, which is why the median sits above the blue
             line; that is the past, not a forecast.{:else if avgMedian < mean(fixedPath) * 0.98}With these inputs the median start year spent less than the
-            pine line: past returns, after any haircut and fees, ran below the assumed rate.{/if}
+            blue line: past returns, after any haircut and fees, ran below the assumed rate.{/if}
         </p>
         {#if Math.abs(pc.spend.p50[0] - r.spend) >= 100}
           <p>
@@ -264,7 +264,6 @@
     color: var(--muted);
   }
   .dec-mid {
-    font-family: var(--serif);
     font-size: 1.25rem;
   }
   .dec-range {

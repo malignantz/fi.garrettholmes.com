@@ -1,101 +1,173 @@
 /*
- * Withdrawal Calculator: shared styles. Colour carries meaning and nothing else (docs/design/ui-brief.md):
- * pine is the base, amber the bonus, brick the bad case, slate the comparison rules.
+ * Withdrawal Calculator: shared styles. The page is a potter's rack of test tiles (docs/design/ui-brief.md):
+ * controls are bare clay, and whatever is chosen has been dipped in glaze; results are fired slabs.
+ * In the results colour means one thing only: cobalt is the base, honey the bonus, oxblood the bad case,
+ * violet the comparison strategies.
  */
 
-/* Fonts are bundled with the build (Latin subsets); no font service is ever contacted. */
+/* The font is bundled with the build (Latin subset); no font service is ever contacted. */
 @font-face {
-  font-family: 'Fraunces';
+  font-family: 'Commissioner';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url('@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2') format('woff2-variations');
+  src: url('@fontsource-variable/commissioner/files/commissioner-latin-flar-normal.woff2') format('woff2-variations');
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
     U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
-}
-@font-face {
-  font-family: 'Atkinson Next';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2')
-    format('woff2-variations');
-  unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2009, U+2013-2014,
-    U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
 }
 
 :root {
   color-scheme: light;
-  --paper: #f8f5ee;
-  --surface: #fffdf8;
-  --ink: #1c2320;
-  --muted: #5a635e;
-  --rule: #e2dcd0;
-  /* Input borders need 3:1 against the paper; the rule colour is too faint for that. */
-  --line: #7f8781;
-  --base: #1f5d4c;
-  --bonus: #bc8017;
-  --bad: #a5412d;
-  --compare: #56697f;
-  --focus: #1b6fd0;
-  --wash: rgba(28, 35, 32, 0.045);
-  --base-wash: rgba(31, 93, 76, 0.1);
-  --bad-wash: rgba(165, 65, 45, 0.08);
-  --bonus-wash: rgba(194, 132, 26, 0.12);
-  /* Start-year strip, "85% to 100%" cells: chosen so the digits pass 4.5:1 in each theme. */
-  --strip-high-bg: color-mix(in srgb, var(--base) 60%, var(--surface));
+  /* Celadon ground, porcelain slabs, pale clay controls. */
+  --ground: #b9ccc1;
+  --tray: #a9bfb3;
+  --paper: #f4f7f2;
+  --surface: #fdfefb;
+  --ink: #14231f;
+  --muted: #3c4e47;
+  --rule: #d3ddd5;
+  --line: #6c7d74;
+  /* Bare clay: the body of every control, its raised rim, its outline and its thickness. */
+  --clay: #ebe3d8;
+  --clay-hi: #fbf7f0;
+  --clay-edge: #6f5745;
+  --clay-side: #b39a84;
+  --clay-ink: #2b211a;
+  /* The glaze on whatever is chosen: thin and pale on the rim, dark where it pools. */
+  --glaze: #1f6150;
+  --glaze-hi: #79b39e;
+  --glaze-lo: #123f34;
+  --glaze-ink: #f5faf6;
+  --base: #23479a;
+  --base-hi: #8ba6e0;
+  --bonus: #b4741a;
+  --bonus-hi: #eac583;
+  --bad: #a0321f;
+  --bad-hi: #dd9a86;
+  --compare: #75567c;
+  --compare-hi: #bda3c3;
+  --held: #7c7268;
+  --held-hi: #c3b9ac;
+  --focus: #0b57c9;
+  --wash: rgba(20, 35, 31, 0.06);
+  --shade: rgba(22, 42, 35, 0.34);
+  --pool: rgba(20, 45, 36, 0.4);
+  --strip-high-bg: color-mix(in srgb, var(--base) 42%, var(--surface));
   --strip-high-ink: var(--ink);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%233b2c21' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 1.5 7 5 3.5 8.5'/%3E%3C/svg%3E");
+  --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%233b2c21' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7 8.5 3.5'/%3E%3C/svg%3E");
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%235b3a22'%3E%3Ccircle cx='169' cy='81' r='0.9' opacity='0.18'/%3E%3Ccircle cx='41' cy='278' r='0.6' opacity='0.4'/%3E%3Ccircle cx='302' cy='33' r='1.1' opacity='0.28'/%3E%3Ccircle cx='23' cy='48' r='0.9' opacity='0.55'/%3E%3Ccircle cx='39' cy='127' r='0.6' opacity='0.55'/%3E%3Ccircle cx='34' cy='293' r='0.6' opacity='0.28'/%3E%3Ccircle cx='302' cy='35' r='1.1' opacity='0.55'/%3E%3Ccircle cx='29' cy='117' r='0.6' opacity='0.28'/%3E%3Ccircle cx='152' cy='218' r='0.7' opacity='0.18'/%3E%3Ccircle cx='296' cy='161' r='1.1' opacity='0.28'/%3E%3Ccircle cx='56' cy='301' r='1.1' opacity='0.28'/%3E%3Ccircle cx='194' cy='53' r='1.1' opacity='0.18'/%3E%3Ccircle cx='292' cy='34' r='1.1' opacity='0.28'/%3E%3Ccircle cx='258' cy='276' r='0.9' opacity='0.4'/%3E%3Ccircle cx='242' cy='303' r='0.9' opacity='0.4'/%3E%3Ccircle cx='157' cy='131' r='0.7' opacity='0.28'/%3E%3Ccircle cx='45' cy='298' r='0.8' opacity='0.55'/%3E%3Ccircle cx='179' cy='233' r='0.8' opacity='0.18'/%3E%3Ccircle cx='64' cy='266' r='0.9' opacity='0.28'/%3E%3Ccircle cx='179' cy='81' r='0.9' opacity='0.55'/%3E%3Ccircle cx='24' cy='43' r='1.1' opacity='0.4'/%3E%3Ccircle cx='178' cy='183' r='1.1' opacity='0.55'/%3E%3Ccircle cx='300' cy='237' r='0.6' opacity='0.18'/%3E%3Ccircle cx='142' cy='246' r='1.5' opacity='0.18'/%3E%3Ccircle cx='35' cy='162' r='1.5' opacity='0.55'/%3E%3Ccircle cx='149' cy='201' r='1.5' opacity='0.4'/%3E%3Ccircle cx='15' cy='240' r='0.8' opacity='0.28'/%3E%3Ccircle cx='316' cy='63' r='0.9' opacity='0.18'/%3E%3Ccircle cx='115' cy='151' r='0.7' opacity='0.28'/%3E%3Ccircle cx='207' cy='204' r='0.9' opacity='0.18'/%3E%3Ccircle cx='89' cy='233' r='0.9' opacity='0.4'/%3E%3Ccircle cx='74' cy='224' r='1.1' opacity='0.4'/%3E%3Ccircle cx='216' cy='187' r='1.5' opacity='0.55'/%3E%3Ccircle cx='122' cy='81' r='0.6' opacity='0.28'/%3E%3Ccircle cx='81' cy='122' r='1.5' opacity='0.28'/%3E%3Ccircle cx='10' cy='252' r='1.1' opacity='0.28'/%3E%3Ccircle cx='138' cy='148' r='0.6' opacity='0.28'/%3E%3Ccircle cx='218' cy='277' r='0.8' opacity='0.4'/%3E%3Ccircle cx='68' cy='267' r='1.1' opacity='0.18'/%3E%3Ccircle cx='237' cy='290' r='0.9' opacity='0.55'/%3E%3Ccircle cx='208' cy='205' r='0.6' opacity='0.55'/%3E%3Ccircle cx='209' cy='35' r='0.7' opacity='0.18'/%3E%3Ccircle cx='110' cy='229' r='0.7' opacity='0.18'/%3E%3Ccircle cx='178' cy='311' r='0.6' opacity='0.18'/%3E%3Ccircle cx='4' cy='294' r='0.7' opacity='0.18'/%3E%3Ccircle cx='190' cy='17' r='0.6' opacity='0.28'/%3E%3C/svg%3E");
 
-  --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --sans: 'Atkinson Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --base-wash: color-mix(in srgb, var(--base) 11%, transparent);
+  --bad-wash: color-mix(in srgb, var(--bad) 11%, transparent);
+  --bonus-wash: color-mix(in srgb, var(--bonus) 15%, transparent);
+
+  /* One light, from above. Raised pieces show a pale rim, their own thickness and a short shadow;
+     hollows are dark under the upper edge. */
+  --raised: inset 0 1px 0 var(--clay-hi), inset 0 0 0 1px var(--clay-edge), 0 3px 0 var(--clay-side), 0 3px 0 1px var(--clay-edge),
+    0 6px 8px 1px var(--shade);
+  --pressed: inset 0 2px 4px var(--pool), inset 0 0 0 1px var(--clay-edge), 0 1px 0 var(--clay-side), 0 1px 0 1px var(--clay-edge);
+  --sunk: inset 0 3px 6px var(--pool), inset 0 0 0 1px var(--clay-edge), 0 1px 0 var(--clay-hi);
+  --slab: inset 0 1.5px 0 var(--slab-rim), 0 4px 0 var(--clay-side), 0 5px 0 var(--clay-edge), 0 12px 20px -4px var(--shade);
+  --slab-rim: #ffffff;
+  --glazing: linear-gradient(to bottom, var(--glaze-hi) 0 1.5px, var(--glaze) 5px 55%, var(--glaze-lo) 100%);
+  /* The uneven line where a dipped glaze stops short of the foot. */
+  --drip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='6' preserveAspectRatio='none' viewBox='0 0 74 6'%3E%3Cpath d='M0 0H74V2.6C66 2.2 62 5.6 54 5.2S42 1.6 34 2.2 22 4.8 14 4.4 6 3 0 2.6Z'/%3E%3C/svg%3E");
+
+  --sans: 'Commissioner', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --measure: 68ch;
-  --gutter: 16px;
-  --radius: 3px;
-  --thumb: 22px;
+  --gutter: 10px;
+  /* Cut by hand: no two corners quite alike. */
+  --radius: 7px 8px 7px 9px;
+  --radius-slab: 15px 19px 16px 21px;
+  --pad: 13px;
+  --thumb: 30px;
   --step: 8px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #131715;
-    --surface: #1a201d;
-    --ink: #ebe7df;
-    --muted: #a3aba5;
-    --rule: #2c3430;
-    --line: #6f7873;
-    --base: #5dbb9d;
-    --bonus: #e4b351;
-    --bad: #e58a73;
-    --compare: #9db0c7;
-    --focus: #7db4ff;
-    --wash: rgba(235, 231, 223, 0.05);
-    --base-wash: rgba(93, 187, 157, 0.12);
-    --bad-wash: rgba(229, 138, 115, 0.1);
-    --bonus-wash: rgba(228, 179, 81, 0.12);
-  --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
-  --strip-high-ink: var(--paper);
+    /* Tenmoku: a near-black iron glaze that breaks to rust on every edge. */
+    --ground: #17100d;
+    --tray: #100a08;
+    --paper: #271c17;
+    --surface: #150e0b;
+    --ink: #f3eae0;
+    --muted: #c3b2a3;
+    --rule: #46352b;
+    --line: #98816f;
+    --clay: #4b3a30;
+    --clay-hi: #86684f;
+    --clay-edge: #a68a74;
+    --clay-side: #2f221b;
+    --clay-ink: #f5ece2;
+    --glaze: #a5cdbb;
+    --glaze-hi: #e4f4ea;
+    --glaze-lo: #73a692;
+    --glaze-ink: #10211b;
+    --base: #7ea2ec;
+    --base-hi: #cfdcfb;
+    --bonus: #e3ab45;
+    --bonus-hi: #fbe3ae;
+    --bad: #f08a6c;
+    --bad-hi: #ffcdbd;
+    --compare: #c3a0cb;
+    --compare-hi: #eadbee;
+    --held: #a5978a;
+    --held-hi: #dad0c5;
+    --focus: #8fc0ff;
+    --wash: rgba(243, 234, 224, 0.07);
+    --shade: rgba(0, 0, 0, 0.6);
+    --pool: rgba(0, 0, 0, 0.62);
+    --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
+    --strip-high-ink: #14100d;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23f5ece2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 1.5 7 5 3.5 8.5'/%3E%3C/svg%3E");
+  --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23f5ece2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7 8.5 3.5'/%3E%3C/svg%3E");
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%23a4592b'%3E%3Ccircle cx='196' cy='80' r='1.5' opacity='0.4'/%3E%3Ccircle cx='181' cy='312' r='0.8' opacity='0.55'/%3E%3Ccircle cx='66' cy='63' r='0.9' opacity='0.55'/%3E%3Ccircle cx='249' cy='251' r='0.8' opacity='0.18'/%3E%3Ccircle cx='77' cy='56' r='1.5' opacity='0.4'/%3E%3Ccircle cx='139' cy='249' r='1.5' opacity='0.28'/%3E%3Ccircle cx='268' cy='15' r='0.7' opacity='0.4'/%3E%3Ccircle cx='79' cy='282' r='0.6' opacity='0.4'/%3E%3Ccircle cx='50' cy='137' r='1.1' opacity='0.4'/%3E%3Ccircle cx='89' cy='186' r='0.7' opacity='0.4'/%3E%3Ccircle cx='118' cy='103' r='0.7' opacity='0.55'/%3E%3Ccircle cx='120' cy='106' r='1.1' opacity='0.55'/%3E%3Ccircle cx='186' cy='18' r='0.6' opacity='0.4'/%3E%3Ccircle cx='245' cy='136' r='0.7' opacity='0.4'/%3E%3Ccircle cx='232' cy='182' r='0.8' opacity='0.18'/%3E%3Ccircle cx='116' cy='56' r='0.7' opacity='0.55'/%3E%3Ccircle cx='104' cy='176' r='0.7' opacity='0.55'/%3E%3Ccircle cx='316' cy='4' r='0.9' opacity='0.4'/%3E%3Ccircle cx='47' cy='65' r='0.9' opacity='0.28'/%3E%3Ccircle cx='248' cy='95' r='0.9' opacity='0.4'/%3E%3Ccircle cx='48' cy='206' r='0.9' opacity='0.55'/%3E%3Ccircle cx='47' cy='85' r='0.7' opacity='0.28'/%3E%3Ccircle cx='18' cy='81' r='1.1' opacity='0.55'/%3E%3Ccircle cx='78' cy='309' r='0.9' opacity='0.4'/%3E%3Ccircle cx='83' cy='284' r='1.1' opacity='0.28'/%3E%3Ccircle cx='14' cy='11' r='1.5' opacity='0.18'/%3E%3Ccircle cx='273' cy='75' r='0.9' opacity='0.28'/%3E%3Ccircle cx='112' cy='18' r='0.8' opacity='0.28'/%3E%3Ccircle cx='153' cy='260' r='0.7' opacity='0.4'/%3E%3Ccircle cx='136' cy='282' r='0.9' opacity='0.28'/%3E%3Ccircle cx='35' cy='185' r='0.9' opacity='0.55'/%3E%3Ccircle cx='260' cy='70' r='1.1' opacity='0.28'/%3E%3Ccircle cx='272' cy='265' r='0.6' opacity='0.55'/%3E%3Ccircle cx='97' cy='315' r='0.6' opacity='0.28'/%3E%3Ccircle cx='92' cy='76' r='0.9' opacity='0.18'/%3E%3Ccircle cx='288' cy='35' r='0.8' opacity='0.55'/%3E%3Ccircle cx='58' cy='290' r='0.6' opacity='0.28'/%3E%3Ccircle cx='101' cy='145' r='0.6' opacity='0.18'/%3E%3Ccircle cx='263' cy='235' r='1.1' opacity='0.18'/%3E%3Ccircle cx='36' cy='230' r='0.8' opacity='0.28'/%3E%3Ccircle cx='145' cy='235' r='1.1' opacity='0.55'/%3E%3Ccircle cx='263' cy='130' r='1.5' opacity='0.4'/%3E%3Ccircle cx='290' cy='107' r='0.9' opacity='0.28'/%3E%3Ccircle cx='217' cy='66' r='0.9' opacity='0.55'/%3E%3Ccircle cx='165' cy='41' r='1.5' opacity='0.28'/%3E%3Ccircle cx='223' cy='41' r='0.7' opacity='0.4'/%3E%3C/svg%3E");
+    --slab-rim: #9c5a31;
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #131715;
-  --surface: #1a201d;
-  --ink: #ebe7df;
-  --muted: #a3aba5;
-  --rule: #2c3430;
-  --line: #6f7873;
-  --base: #5dbb9d;
-  --bonus: #e4b351;
-  --bad: #e58a73;
-  --compare: #9db0c7;
-  --focus: #7db4ff;
-  --wash: rgba(235, 231, 223, 0.05);
-  --base-wash: rgba(93, 187, 157, 0.12);
-  --bad-wash: rgba(229, 138, 115, 0.1);
-  --bonus-wash: rgba(228, 179, 81, 0.12);
+  /* Tenmoku: a near-black iron glaze that breaks to rust on every edge. */
+  --ground: #17100d;
+  --tray: #100a08;
+  --paper: #271c17;
+  --surface: #150e0b;
+  --ink: #f3eae0;
+  --muted: #c3b2a3;
+  --rule: #46352b;
+  --line: #98816f;
+  --clay: #4b3a30;
+  --clay-hi: #86684f;
+  --clay-edge: #a68a74;
+  --clay-side: #2f221b;
+  --clay-ink: #f5ece2;
+  --glaze: #a5cdbb;
+  --glaze-hi: #e4f4ea;
+  --glaze-lo: #73a692;
+  --glaze-ink: #10211b;
+  --base: #7ea2ec;
+  --base-hi: #cfdcfb;
+  --bonus: #e3ab45;
+  --bonus-hi: #fbe3ae;
+  --bad: #f08a6c;
+  --bad-hi: #ffcdbd;
+  --compare: #c3a0cb;
+  --compare-hi: #eadbee;
+  --held: #a5978a;
+  --held-hi: #dad0c5;
+  --focus: #8fc0ff;
+  --wash: rgba(243, 234, 224, 0.07);
+  --shade: rgba(0, 0, 0, 0.6);
+  --pool: rgba(0, 0, 0, 0.62);
   --strip-high-bg: color-mix(in srgb, var(--base) 72%, var(--surface));
-  --strip-high-ink: var(--paper);
+  --strip-high-ink: #14100d;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23f5ece2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 1.5 7 5 3.5 8.5'/%3E%3C/svg%3E");
+  --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23f5ece2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5 5 7 8.5 3.5'/%3E%3C/svg%3E");
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%23a4592b'%3E%3Ccircle cx='196' cy='80' r='1.5' opacity='0.4'/%3E%3Ccircle cx='181' cy='312' r='0.8' opacity='0.55'/%3E%3Ccircle cx='66' cy='63' r='0.9' opacity='0.55'/%3E%3Ccircle cx='249' cy='251' r='0.8' opacity='0.18'/%3E%3Ccircle cx='77' cy='56' r='1.5' opacity='0.4'/%3E%3Ccircle cx='139' cy='249' r='1.5' opacity='0.28'/%3E%3Ccircle cx='268' cy='15' r='0.7' opacity='0.4'/%3E%3Ccircle cx='79' cy='282' r='0.6' opacity='0.4'/%3E%3Ccircle cx='50' cy='137' r='1.1' opacity='0.4'/%3E%3Ccircle cx='89' cy='186' r='0.7' opacity='0.4'/%3E%3Ccircle cx='118' cy='103' r='0.7' opacity='0.55'/%3E%3Ccircle cx='120' cy='106' r='1.1' opacity='0.55'/%3E%3Ccircle cx='186' cy='18' r='0.6' opacity='0.4'/%3E%3Ccircle cx='245' cy='136' r='0.7' opacity='0.4'/%3E%3Ccircle cx='232' cy='182' r='0.8' opacity='0.18'/%3E%3Ccircle cx='116' cy='56' r='0.7' opacity='0.55'/%3E%3Ccircle cx='104' cy='176' r='0.7' opacity='0.55'/%3E%3Ccircle cx='316' cy='4' r='0.9' opacity='0.4'/%3E%3Ccircle cx='47' cy='65' r='0.9' opacity='0.28'/%3E%3Ccircle cx='248' cy='95' r='0.9' opacity='0.4'/%3E%3Ccircle cx='48' cy='206' r='0.9' opacity='0.55'/%3E%3Ccircle cx='47' cy='85' r='0.7' opacity='0.28'/%3E%3Ccircle cx='18' cy='81' r='1.1' opacity='0.55'/%3E%3Ccircle cx='78' cy='309' r='0.9' opacity='0.4'/%3E%3Ccircle cx='83' cy='284' r='1.1' opacity='0.28'/%3E%3Ccircle cx='14' cy='11' r='1.5' opacity='0.18'/%3E%3Ccircle cx='273' cy='75' r='0.9' opacity='0.28'/%3E%3Ccircle cx='112' cy='18' r='0.8' opacity='0.28'/%3E%3Ccircle cx='153' cy='260' r='0.7' opacity='0.4'/%3E%3Ccircle cx='136' cy='282' r='0.9' opacity='0.28'/%3E%3Ccircle cx='35' cy='185' r='0.9' opacity='0.55'/%3E%3Ccircle cx='260' cy='70' r='1.1' opacity='0.28'/%3E%3Ccircle cx='272' cy='265' r='0.6' opacity='0.55'/%3E%3Ccircle cx='97' cy='315' r='0.6' opacity='0.28'/%3E%3Ccircle cx='92' cy='76' r='0.9' opacity='0.18'/%3E%3Ccircle cx='288' cy='35' r='0.8' opacity='0.55'/%3E%3Ccircle cx='58' cy='290' r='0.6' opacity='0.28'/%3E%3Ccircle cx='101' cy='145' r='0.6' opacity='0.18'/%3E%3Ccircle cx='263' cy='235' r='1.1' opacity='0.18'/%3E%3Ccircle cx='36' cy='230' r='0.8' opacity='0.28'/%3E%3Ccircle cx='145' cy='235' r='1.1' opacity='0.55'/%3E%3Ccircle cx='263' cy='130' r='1.5' opacity='0.4'/%3E%3Ccircle cx='290' cy='107' r='0.9' opacity='0.28'/%3E%3Ccircle cx='217' cy='66' r='0.9' opacity='0.55'/%3E%3Ccircle cx='165' cy='41' r='1.5' opacity='0.28'/%3E%3Ccircle cx='223' cy='41' r='0.7' opacity='0.4'/%3E%3C/svg%3E");
+  --slab-rim: #9c5a31;
 }
 
 *,
@@ -112,7 +184,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--ground) var(--speckle);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 17px;
@@ -124,10 +196,11 @@ body {
 }
 @media (min-width: 720px) {
   body {
-    font-size: 18px;
+    font-size: 17.5px;
   }
   :root {
-    --gutter: 32px;
+    --gutter: 28px;
+    --pad: 26px;
   }
 }
 
@@ -135,16 +208,15 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--serif);
-  font-weight: 560;
+  font-weight: 680;
+  font-variation-settings: 'FLAR' 100;
   line-height: 1.2;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
   margin: 0;
   text-wrap: balance;
 }
 h2 {
   font-size: 1.6rem;
-  font-variation-settings: 'opsz' 48;
 }
 h3 {
   font-size: 1.2rem;
@@ -186,7 +258,7 @@ hr {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .sr-only {
@@ -221,7 +293,7 @@ hr {
 /* ---------------------------------------------------------------------------------------- */
 
 .page {
-  max-width: 1240px;
+  max-width: 1260px;
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
@@ -238,19 +310,116 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
+  min-height: 42px;
+  margin-bottom: 4px;
+  padding: 0 16px;
+  border: 0;
   border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--clay-hi) 55%, var(--clay)), var(--clay) 45%);
+  box-shadow: var(--raised);
+  color: var(--clay-ink);
   cursor: pointer;
   font-size: 0.95rem;
+  font-weight: 600;
   text-decoration: none;
+  transition:
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out,
+    background-color 0.12s;
 }
 .button:hover {
-  background: var(--wash);
+  background: color-mix(in srgb, var(--clay-hi) 60%, var(--clay));
 }
+.button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--pressed);
+}
+/* A press would only sink it further: a piece with nothing to do lies flat. */
+.button:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.7;
+}
+.button.primary {
+  background: var(--glazing);
+  color: var(--glaze-ink);
+}
+.button.primary:hover {
+  background: linear-gradient(to bottom, var(--glaze-hi) 0 1.5px, color-mix(in srgb, var(--glaze) 88%, var(--glaze-hi)) 5px, var(--glaze) 100%);
+}
+.button.danger {
+  color: var(--bad);
+}
+@media (pointer: coarse), (max-width: 719px) {
+  .button {
+    min-height: 44px;
+  }
+}
+
+/*
+ * Dipping: how every choice is made. The piece is bare clay; choosing it runs the glaze down from the
+ * top edge and stops short of the foot. Pointing at it wets the rim.
+ */
+.dip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--clay-hi) 55%, var(--clay)), var(--clay) 45%);
+  color: var(--clay-ink);
+  transition:
+    color 0.16s ease-out 0.04s,
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out;
+}
+.dip::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 3px;
+  z-index: -1;
+  background: var(--glazing);
+  -webkit-mask:
+    linear-gradient(#000, #000) top / 100% calc(100% - 5.5px) no-repeat,
+    var(--drip) bottom left / 74px 6px repeat-x;
+  mask:
+    linear-gradient(#000, #000) top / 100% calc(100% - 5.5px) no-repeat,
+    var(--drip) bottom left / 74px 6px repeat-x;
+  transform: translateY(-102%);
+  transition: transform 0.26s cubic-bezier(0.25, 0.9, 0.35, 1);
+}
+.dip:hover::before {
+  transform: translateY(calc(-100% + 9px));
+}
+.dip.checked,
+.dip[aria-selected='true'],
+.dip[aria-pressed='true'] {
+  color: var(--glaze-ink);
+  font-weight: 650;
+}
+.dip.checked::before,
+.dip[aria-selected='true']::before,
+.dip[aria-pressed='true']::before {
+  transform: none;
+}
+@media (forced-colors: active) {
+  .dip.checked,
+  .dip[aria-selected='true'],
+  .dip[aria-pressed='true'] {
+    outline: 3px solid;
+    outline-offset: -3px;
+  }
+}
+
+/* A fired slab: where results are read. */
+.slab {
+  background: var(--paper);
+  border-radius: var(--radius-slab);
+  box-shadow: var(--slab);
+  padding: var(--pad);
+}
+
 .link-button {
   background: none;
   border: 0;
@@ -305,15 +474,30 @@ fieldset.field > .field-head legend {
   min-height: 44px;
   margin-top: 4px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--sunk);
   color: var(--ink);
   font: inherit;
   font-size: 1rem;
+  transition: box-shadow 0.12s;
+}
+.text-input:hover:not(:disabled) {
+  box-shadow:
+    inset 0 2px 5px var(--pool),
+    inset 0 0 0 2px var(--clay-edge),
+    0 1px 0 var(--clay-hi);
+}
+.text-input:focus {
+  box-shadow:
+    inset 0 1px 3px var(--pool),
+    inset 0 0 0 2px var(--glaze);
 }
 .text-input[aria-invalid='true'] {
-  border-color: var(--bad);
+  box-shadow:
+    inset 0 2px 5px var(--pool),
+    inset 0 0 0 2px var(--bad);
 }
 .text-input:disabled {
   opacity: 0.6;
@@ -371,19 +555,26 @@ fieldset.field > .field-head legend {
 .hint-toggle span {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--line);
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--muted);
-  background: var(--surface);
+  /* Stamped into the clay, not standing on it. */
+  box-shadow:
+    inset 0 2px 3px var(--pool),
+    inset 0 0 0 1px var(--line),
+    0 1px 0 var(--slab-rim);
+}
+.hint-toggle:hover span {
+  background: var(--clay);
+  color: var(--clay-ink);
 }
 .hint-toggle[aria-expanded='true'] span {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: var(--glazing);
+  color: var(--glaze-ink);
+  box-shadow: 0 1px 2px var(--shade);
 }
 /* Switch */
 .switch-row {
@@ -404,32 +595,43 @@ fieldset.field > .field-head legend {
   text-align: left;
   flex: 1;
 }
+/* A trough with a bead in it: switched on, the trough fills with glaze. */
 .switch-track {
   flex: none;
   position: relative;
-  width: 40px;
-  height: 24px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  width: 50px;
+  height: 26px;
+  border-radius: 13px;
+  background:
+    linear-gradient(to right, var(--glaze-lo), var(--glaze)) left / 0% 100% no-repeat,
+    var(--surface);
+  box-shadow: var(--sunk);
+  transition: background-size 0.2s ease-out;
 }
 .switch-thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--muted);
-  transition: transform 0.15s ease;
+  background: radial-gradient(circle at 50% 30%, var(--clay-hi), var(--clay) 55%);
+  box-shadow:
+    inset 0 0 0 1px var(--clay-edge),
+    0 2px 3px var(--shade);
+  transition: transform 0.2s cubic-bezier(0.3, 0.8, 0.3, 1.15);
+}
+.switch:hover .switch-thumb {
+  background: var(--clay-hi);
+}
+.switch:active .switch-thumb {
+  box-shadow: inset 0 0 0 1px var(--clay-edge);
 }
 .switch[aria-checked='true'] .switch-track {
-  background: var(--base);
-  border-color: var(--base);
+  background-size: 100% 100%, auto;
 }
 .switch[aria-checked='true'] .switch-thumb {
-  transform: translateX(16px);
-  background: var(--surface);
+  transform: translateX(24px);
 }
 .switch-label {
   font-weight: 600;
@@ -443,34 +645,38 @@ fieldset.field > .field-head legend {
   min-width: 2em;
 }
 .switch-field .hint {
-  margin-left: 52px;
+  margin-left: 62px;
 }
 
-/* Segmented control */
+/* Segmented control: pieces of one row, lying in a shallow tray. */
 .segmented {
   display: flex;
+  gap: 3px;
   margin-top: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
+  padding: 4px 4px 6px;
+  border-radius: 11px 12px 11px 13px;
+  background: color-mix(in srgb, var(--clay-side) 45%, var(--tray));
+  box-shadow: inset 0 3px 5px var(--pool), 0 1px 0 var(--slab-rim);
   clear: both;
 }
 .seg-option {
   flex: 1;
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 8px;
+  min-height: 38px;
+  padding: 0 10px 2px;
   text-align: center;
   cursor: pointer;
   font-size: 0.95rem;
   line-height: 1.2;
+  box-shadow:
+    inset 0 1px 0 var(--clay-hi),
+    inset 0 0 0 1px var(--clay-edge),
+    0 2px 0 var(--clay-edge);
 }
-.seg-option + .seg-option {
-  border-left: 1px solid var(--line);
+.seg-option:active {
+  transform: translateY(1px);
 }
 .seg-option input {
   position: absolute;
@@ -479,20 +685,104 @@ fieldset.field > .field-head legend {
   margin: 0;
   cursor: pointer;
 }
-.seg-option.checked {
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 600;
-}
 .seg-option:has(input:focus-visible) {
   outline: 3px solid var(--focus);
-  outline-offset: -3px;
+  outline-offset: 1px;
 }
 .segmented.small .seg-option {
   font-size: 0.875rem;
+  min-height: 34px;
+}
+@media (pointer: coarse), (max-width: 719px) {
+  .segmented .seg-option,
+  .segmented.small .seg-option {
+    min-height: 44px;
+  }
 }
 
-/* Slider with its number field */
+/*
+ * Sliders: glaze poured along a trough up to the bead. --fill is the share of the track.
+ */
+input[type='range'] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  --end: calc(var(--fill) * (100% - var(--thumb)) + var(--thumb) / 2);
+  --trough:
+    linear-gradient(to bottom, var(--glaze-lo), var(--glaze) 45%, var(--glaze) 70%, var(--glaze-hi)) left / var(--end) 100% no-repeat, var(--surface);
+  --bead:
+    radial-gradient(circle at 50% 30%, var(--glaze-hi) 0 4%, transparent 17%),
+    radial-gradient(circle closest-side, var(--glaze) 0 48%, var(--glaze-lo) 66%, var(--clay-edge) 68% 72%, var(--clay-hi) 75%, var(--clay) 92%);
+}
+input[type='range']:active {
+  cursor: grabbing;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--trough);
+  box-shadow: var(--sunk);
+}
+input[type='range']::-moz-range-track {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--trough);
+  box-shadow: var(--sunk);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc(7px - var(--thumb) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--bead);
+  box-shadow:
+    inset 0 0 0 1px var(--clay-edge),
+    0 2px 0 var(--clay-edge),
+    0 5px 6px var(--shade);
+  transition:
+    transform 0.1s ease-out,
+    box-shadow 0.1s ease-out;
+}
+input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--bead);
+  box-shadow:
+    inset 0 0 0 1px var(--clay-edge),
+    0 2px 0 var(--clay-edge),
+    0 5px 6px var(--shade);
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  transform: translateY(-1.5px) scale(1.06);
+  box-shadow:
+    inset 0 0 0 1px var(--clay-edge),
+    0 3px 0 var(--clay-edge),
+    0 9px 9px var(--shade);
+}
+input[type='range']:active::-webkit-slider-thumb {
+  transform: translateY(1px) scale(0.97);
+  box-shadow:
+    inset 0 0 0 1px var(--clay-edge),
+    0 1px 0 var(--clay-edge),
+    0 2px 3px var(--shade);
+}
+input[type='range']:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+/* A slider with its number field */
 .slider-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 6.5em;
@@ -501,16 +791,7 @@ fieldset.field > .field-head legend {
 }
 .slider-track {
   position: relative;
-  padding: 10px 0 34px;
-}
-.slider-track input[type='range'] {
-  display: block;
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  accent-color: var(--base);
-  background: transparent;
-  cursor: pointer;
+  padding: 2px 0 30px;
 }
 .slider-mark {
   position: absolute;
@@ -553,6 +834,29 @@ fieldset.field > .field-head legend {
   margin-top: -4px;
 }
 
+select,
+select.text-input {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 38px 0 12px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--clay-ink);
+  font: inherit;
+  font-weight: 600;
+  background: var(--chevron-down) right 12px center / 12px no-repeat, var(--clay);
+  box-shadow: var(--raised);
+  cursor: pointer;
+}
+option {
+  background: var(--surface);
+  color: var(--ink);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--glaze);
+}
+
 /* Dated market values */
 .dated {
   margin: 4px 0 0;
@@ -576,9 +880,14 @@ fieldset.field > .field-head legend {
   list-style: none;
   cursor: pointer;
   position: relative;
-  padding: 10px 32px 10px 0;
+  padding: 9px 36px 9px 10px;
+  margin: 0 -10px;
   min-height: 48px;
   line-height: 1.4;
+  border-radius: 6px;
+}
+.group > summary:hover {
+  background: var(--wash);
 }
 .group > summary::-webkit-details-marker {
   display: none;
@@ -586,20 +895,21 @@ fieldset.field > .field-head legend {
 .group > summary::after {
   content: '';
   position: absolute;
-  right: 8px;
-  top: 19px;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: rotate(45deg);
+  right: 10px;
+  top: 15px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--chevron) center / 11px no-repeat, var(--clay);
+  box-shadow:
+    inset 0 1px 0 var(--clay-hi),
+    inset 0 0 0 1px var(--clay-edge);
   transition: transform 0.15s ease;
 }
 .group[open] > summary::after {
-  transform: rotate(-135deg);
-  top: 23px;
+  transform: rotate(90deg);
 }
-.group > summary:hover .group-label {
+.group-label {
   text-decoration: underline;
   text-decoration-color: var(--line);
   text-underline-offset: 0.18em;
@@ -621,12 +931,8 @@ fieldset.field > .field-head legend {
   margin-bottom: 0;
 }
 .subhead {
-  font-family: var(--sans);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 680;
   margin: 1.25rem 0 0.5rem;
 }
 .rows-list {
@@ -645,7 +951,6 @@ fieldset.field > .field-head legend {
   gap: 8px;
 }
 .row-card-head h3 {
-  font-family: var(--sans);
   font-size: 0.95rem;
   font-weight: 700;
 }
@@ -659,21 +964,25 @@ fieldset.field > .field-head legend {
   gap: 12px;
   align-items: flex-start;
   justify-content: space-between;
-  border-left: 3px solid var(--muted);
+  border-radius: var(--radius);
   background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
   padding: 10px 14px;
   margin: 0 0 1rem;
   font-size: 0.925rem;
+}
+main > .notice {
+  background: var(--paper);
 }
 .notice p {
   margin: 0;
 }
 .notice-caution {
-  border-left-color: var(--bonus);
+  box-shadow: inset 0 0 0 1px var(--bonus);
   background: var(--bonus-wash);
 }
 .notice-bad {
-  border-left-color: var(--bad);
+  box-shadow: inset 0 0 0 1px var(--bad);
   background: var(--bad-wash);
 }
 .notice-close {
@@ -692,8 +1001,8 @@ fieldset.field > .field-head legend {
   gap: 6px;
 }
 .figure-value {
-  font-family: var(--serif);
   font-size: 1.5rem;
+  font-weight: 650;
   line-height: 1.2;
 }
 .figure-note {
@@ -704,7 +1013,7 @@ fieldset.field > .field-head legend {
   display: inline-block;
   width: 0.8em;
   height: 0.8em;
-  border-radius: 1px;
+  border-radius: 2px;
   flex: none;
   vertical-align: -0.05em;
 }
@@ -756,21 +1065,49 @@ fieldset.field > .field-head legend {
 .fold-body > :last-child {
   margin-bottom: 0;
 }
+/* A lid: a low strip that says what is under it. Flat, so it never looks like a button. */
 .data-table > summary,
 .fold > summary {
   cursor: pointer;
   min-height: 44px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  font-size: 0.9rem;
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 0.18em;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.data-table > summary::-webkit-details-marker,
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.data-table > summary::before,
+.fold > summary::before,
+.chev {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--chevron) center / 10px no-repeat, var(--clay);
+  box-shadow:
+    inset 0 1px 0 var(--clay-hi),
+    inset 0 0 0 1px var(--clay-edge);
+  transition: transform 0.15s ease;
+}
+.data-table[open] > summary::before,
+.fold[open] > summary::before {
+  transform: rotate(90deg);
+}
+.data-table > summary:hover,
+.fold > summary:hover {
+  background: var(--wash);
 }
 .table-scroll {
   overflow-x: auto;
   margin-top: 8px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
@@ -820,16 +1157,19 @@ tbody tr:last-child > * {
   :root,
   :root[data-theme='dark'] {
     color-scheme: light;
+    --ground: #fff;
+    --speckle: none;
     --paper: #fff;
     --surface: #fff;
+    --slab: 0 0 0 1px #888;
     --ink: #000;
     --muted: #444;
     --rule: #ccc;
     --line: #888;
-    --base: #1f5d4c;
-    --bonus: #bc8017;
-    --bad: #a5412d;
-    --compare: #56697f;
+    --base: #23479a;
+    --bonus: #b4741a;
+    --bad: #a0321f;
+    --compare: #75567c;
   }
   body {
     background: #fff;

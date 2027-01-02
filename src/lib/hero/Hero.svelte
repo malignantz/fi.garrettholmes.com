@@ -74,12 +74,12 @@
   });
 </script>
 
-<section class="answer" id="answer" aria-label="The answer" bind:this={heroEl}>
+<section class="answer slab" id="answer" aria-label="The answer" bind:this={heroEl}>
   <div class="answers">
     <div class="tested">
       <h1 id="hero-title">{most ? 'What fixed costs could you carry?' : 'How often would it have worked?'}</h1>
       <p class="big tabular">
-        {#if !counted.length || !app.floorKnown}…{:else if most}{moneyHero(app.floor)}<small> a year</small>{:else}{percent(worked / counted.length, 0)}{/if}
+        {#if !counted.length || !app.floorKnown}…{:else if most}{moneyHero(app.floor)}<small>&nbsp;a year</small>{:else}{percent(worked / counted.length, 0)}{/if}
       </p>
       <p class="verdict">
         {#if counted.length && most && app.floor > 0 && unpaid === 0}Paid in all {counted.length} past start years. <strong>None failed.</strong>{:else if counted.length && most && app.floor <= 0}No amount was paid in every past start year.{:else if counted.length}{worked} of {counted.length} start years succeeded. <strong class={{ bad: unpaid > 0 }}>{unpaid || 'None'} failed.</strong>{:else}Working through the past…{/if}
@@ -111,7 +111,7 @@
     </div>
   </div>
 
-  <p class="detail tabular">
+  <p class="detail">
     {#if short}
       <span class="bad">When it failed</span>, the money ran out at age {app.plan.person1.age + short.first} at the earliest. After that, the worst year had only {money(short.lowest, 100)} to spend.
     {:else if most && counted.length && app.floor > 0}
@@ -143,7 +143,7 @@
 
 <style>
   .answer {
-    padding-top: 24px;
+    margin: 14px 0;
   }
   .answers {
     display: grid;
@@ -151,9 +151,8 @@
   }
   h1,
   h2 {
-    font-family: var(--sans);
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.05rem;
+    font-weight: 650;
     letter-spacing: 0;
     line-height: 1.4;
     color: var(--muted);
@@ -164,11 +163,12 @@
   }
   .big {
     margin: 0;
-    font-family: var(--serif);
     font-size: clamp(2.5rem, 2rem + 2vw, 3.4rem);
-    font-weight: 600;
-    font-variation-settings: 'opsz' 144;
-    letter-spacing: -0.025em;
+    font-weight: 720;
+    font-variation-settings: 'FLAR' 100;
+    letter-spacing: -0.03em;
+    /* Even digits leave a hole beside every 1 at this size. */
+    font-variant-numeric: proportional-nums lining-nums;
     line-height: 1.1;
     white-space: nowrap;
   }
@@ -217,23 +217,27 @@
   }
   .split-bar {
     display: flex;
-    height: 12px;
-    background: var(--rule);
-    margin: 6px 0 8px;
+    height: 26px;
+    padding-bottom: 5px;
+    border-radius: 5px 6px 4px 6px;
+    overflow: hidden;
+    /* The foot the glaze never reached. */
+    background: linear-gradient(to top, var(--clay-side) 5px, transparent 5px);
+    margin: 10px 0 8px;
   }
   /* The other strategies have no split; the space stays so that nothing below moves. */
   .split-bar.off {
     visibility: hidden;
   }
   .split-base {
-    background: var(--base);
+    background: linear-gradient(to bottom, var(--base-hi) 1.5px, var(--base) 4px);
   }
   .split-bonus {
-    background: var(--bonus);
+    background: linear-gradient(to bottom, var(--bonus-hi) 1.5px, var(--bonus) 4px);
     border-left: 2px solid var(--paper);
   }
   .detail {
-    margin: 14px 0 6px;
+    margin: 12px 0 6px;
     /* Room for the longer wording, when some start years failed. */
     min-height: 4lh;
   }
@@ -245,12 +249,14 @@
   }
   .hero-status {
     margin: 10px 0 0;
-    padding-left: 12px;
-    border-left: 3px solid var(--base);
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    background: var(--base-wash);
     font-size: 0.95rem;
   }
   .hero-status-alert {
-    border-left-color: var(--bad);
+    background: var(--bad-wash);
+    box-shadow: inset 0 0 0 1px var(--bad);
   }
   @media (max-width: 359px) {
     /* The count and the failures take two lines here. */
@@ -282,7 +288,8 @@
     right: 0;
     z-index: 50;
     background: var(--paper);
-    border-top: 1px solid var(--line);
+    border-radius: 14px 17px 0 0;
+    box-shadow: inset 0 1.5px 0 var(--slab-rim), 0 -1px 0 var(--clay-edge), 0 -6px 14px var(--shade);
     transform: translateY(110%);
     transition: transform 0.18s ease;
     visibility: hidden;
@@ -299,9 +306,8 @@
     padding-bottom: 8px;
   }
   .pinned-number {
-    font-family: var(--serif);
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: 1.45rem;
+    font-weight: 720;
     white-space: nowrap;
   }
   .pinned-number small {

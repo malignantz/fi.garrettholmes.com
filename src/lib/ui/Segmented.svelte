@@ -34,7 +34,7 @@
   {#if hint}<Hint part="text" id={`${name}-hint`} {label} text={hint} open={hintOpen} />{/if}
   <div class={['segmented', { small: size === 'small' }]}>
     {#each options as o (o.value)}
-      <label class={['seg-option', { checked: o.value === value }]}>
+      <label class={['seg-option dip', { checked: o.value === value }]}>
         <input type="radio" {name} value={o.value} checked={o.value === value} onchange={() => pick(o.value)} />
         <span>{o.label}</span>
       </label>

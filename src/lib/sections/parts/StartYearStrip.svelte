@@ -148,25 +148,33 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 34px;
+    height: 36px;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 2px;
+    border-radius: 4px 4px 3px 4px;
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums lining-nums;
     cursor: pointer;
     color: var(--ink);
+    /* Each start year a small tile: a pale break at the lip, a bare foot. */
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 var(--clay-side);
+    transition: transform 0.1s ease-out;
   }
   .cell.empty {
+    box-shadow: none;
     background: none;
   }
-  .cell:hover {
+  .cell:hover:not(.empty, .sample) {
+    transform: translateY(-2px);
     border-color: var(--ink);
   }
   .cell.selected {
+    z-index: 1;
     outline: 2px solid var(--ink);
     outline-offset: 1px;
     font-weight: 700;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 5px var(--shade);
   }
   .cell:focus-visible {
     outline: 3px solid var(--focus);

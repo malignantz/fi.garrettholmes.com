@@ -55,6 +55,7 @@
       <button
         type="button"
         role="tab"
+        class="dip"
         id={`tab-${p.id}`}
         aria-controls={`panel-${p.id}`}
         aria-selected={open === p.id}
@@ -78,38 +79,53 @@
 </div>
 
 <style>
+  /* Tiles standing on the front edge of the slab; the open one is glazed and drawn up. */
   .tabs {
     position: relative;
+    z-index: 1;
     display: flex;
-    gap: 4px;
+    gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
-    border-bottom: 2px solid var(--ink);
+    padding: 8px 12px 0;
+    margin-bottom: -2px;
   }
   .tabs button {
     flex: none;
     min-height: 46px;
-    padding: 0 14px;
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
-    background: var(--surface);
+    margin-top: 6px;
+    padding: 0 15px 4px;
+    border: 0;
+    border-radius: 7px 8px 0 0;
+    box-shadow:
+      inset 0 1.5px 0 var(--clay-hi),
+      inset 0 0 0 1px var(--clay-edge),
+      0 0 5px var(--shade);
     font-size: 0.95rem;
+    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
   }
-  .tabs button:hover {
-    background: var(--wash);
+  .tabs button::before {
+    bottom: 5px;
+  }
+  .tabs button:active {
+    transform: translateY(2px);
   }
   .tabs button[aria-selected='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
+    margin-top: 0;
+    min-height: 52px;
   }
   .tabs button:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: -4px;
+  }
+  .panel {
+    position: relative;
+    background: var(--paper);
+    border-radius: var(--radius-slab);
+    box-shadow: var(--slab);
+    padding: 0 var(--pad);
   }
   /* A short panel still fills the screen, so changing tabs never pulls the page up. */
   .panel:not([hidden]) {
